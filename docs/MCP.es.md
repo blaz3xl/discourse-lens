@@ -118,7 +118,7 @@ La orden local tiene su propio espacio de trabajo. No ve los documentos que uste
 | `search_text`, `word_profile`, `frequencies`, `keywords` | Concordancias, colocaciones, listas de frecuencia, palabras clave |
 | `grammar_profile`, `social_actors` | Voz, agencia, marcas discursivas, quién actúa y quién recibe la acción |
 | `compare_groups`, `describe_texts`, `statistics` | Comparaciones entre textos y pruebas estadísticas |
-| `screen_text`, `discourse_markers` | [Cribado](METODO.es.md#el-cribado-y-los-marcadores) de doce preguntas y diez marcadores, para decidir qué textos analizar antes |
+| `screen_text`, `discourse_markers` | [Cribado](METODO.es.md#el-cribado-y-los-marcadores) de trece preguntas y diez marcadores, para decidir qué textos analizar antes. Con `blind`, sin ver el autor, la procedencia ni el nombre |
 | `start_critical_analysis`, `next_analysis_task`, `submit_analysis_task` | Un estudio completo, tarea a tarea |
 | `analysis_report`, `review_proposition` | Leer el informe y registrar sus decisiones |
 

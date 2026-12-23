@@ -5,7 +5,7 @@ English: [README.md](README.md)
 DiscourseLens es una aplicación para lingüistas, pensada sobre todo para el análisis crítico del discurso. Tiene cuatro partes que trabajan con los mismos documentos:
 
 - **Un laboratorio de lingüística de corpus.** Concordancias, frecuencias con su dispersión, palabras clave, colocaciones, perfiles de palabra, gramática y actores sociales, comparación de grupos de textos y pruebas estadísticas. Todas las cifras las calcula el programa, sin modelos de lenguaje.
-- **Un cribado.** Doce preguntas con cita obligatoria y diez marcadores calculados, para decidir qué textos analizar antes. Lea [qué se ha comprobado y qué falta](docs/METODO.es.md#el-cribado-y-los-marcadores).
+- **Un cribado.** Trece preguntas con cita obligatoria y diez marcadores calculados, para decidir qué textos analizar antes. El resultado se ve como un termómetro con su margen de error y dice qué formas de dominación aparecen y contra quién. Lea [qué se ha comprobado y qué falta](docs/METODO.es.md#el-cribado-y-los-marcadores).
 - **Un Estudio para el análisis crítico del discurso.** El documento se lee segmento a segmento: contexto, codificación, actores, hallazgos, ideología, silencios, examen crítico e informe, en un marco sociocognitivo según van Dijk. Cada cita se comprueba en el texto. Usted acepta, corrige o rechaza cada proposición codificada.
 - **Una conexión para asistentes (MCP).** Claude, ChatGPT u otro asistente puede hacer el análisis con las herramientas del programa. No hace falta ninguna clave de API.
 

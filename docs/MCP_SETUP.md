@@ -120,7 +120,7 @@ The local command has its own workspace. It does not see the documents you uploa
 | `search_text`, `word_profile`, `frequencies`, `keywords` | Concordances, collocations, frequency lists, keywords |
 | `grammar_profile`, `social_actors` | Voice, agency, discourse marks, who acts and who is affected |
 | `compare_groups`, `describe_texts`, `statistics` | Comparisons between texts and statistical tests |
-| `screen_text`, `discourse_markers` | [Screen](METHOD.md#the-screen-and-the-markers) of twelve questions and ten markers, to decide which texts to analyse first |
+| `screen_text`, `discourse_markers` | [Screen](METHOD.md#the-screen-and-the-markers) of thirteen questions and ten markers, to decide which texts to analyse first. With `blind`, without seeing the author, source or name |
 | `start_critical_analysis`, `next_analysis_task`, `submit_analysis_task` | A complete study, task by task |
 | `analysis_report`, `review_proposition` | Read the report and record your decisions |
 

@@ -112,14 +112,26 @@ In the program, each measure comes with its name, formula, how to read it, a cau
 
 Analysing a text well takes time. With many texts it helps to know which to start with. The program offers two aids, modelled on clinical nutrition: a short questionnaire, like those that detect the risk of malnutrition, and measures that are computed, like a blood test.
 
-### Twelve questions
+### Thirteen questions
 
-Each question is answered with 0, 1 or 2 points, or “not applicable”: labelled groups, Us and Them, negative traits of a group, dehumanisation, visible and hidden agents, acts versus character, evaluation presented as information, missing voices, blame, threat, what is taken for granted, and the speaker's power. You can answer, or a connected model, or an assistant through MCP.
+Eleven add points. Each is answered with 0, 1 or 2, or “not applicable”: labelled groups, Us and Them, negative traits of a group, dehumanisation, visible and hidden agents, acts versus character, evaluation presented as information, missing voices, blame, threat, and what is taken for granted. The maximum is 22. The other two are on trial and add nothing: denying that there is discrimination, and praising or protecting a group while deciding for it. You can answer, or a connected model, or an assistant through MCP.
 
-- **Every point carries its evidence.** It needs a literal quotation, which the program looks up in the text. For “missing voices” and “the speaker's power” a note is enough, because the evidence is an absence or lies outside the text.
-- **The sum ranks texts.** It does not measure a hidden trait or say that a text is racist, manipulative or ideological. With fewer than eight applicable questions it is not compared.
-- **There is no cut-off.** Once you have fully analysed at least ten texts that deserved it and ten that did not, the program looks for the cut-off in yours (under “Does it work?”). That cut-off holds for your kind of texts.
+- **Every point carries its evidence.** It needs a literal quotation, which the program looks up in the text. For “missing voices” a note is enough, because the evidence is an absence.
+- **Every answer with points says against whom, on what ground and who does it.** Against whom: the group that comes out worse, in the words of the text, or nobody in particular. The ground is the form of domination, from a closed list: racism and xenophobia, sexism, social class, religion, sexuality and gender identity, disability and health, age, nation and language, political ideas, or none in particular. The second form is only for attacks that join two. Who does it: the author, someone quoted and accepted, or someone quoted in order to reject what they say.
+- **What a text quotes in order to reject adds no points.** It is counted apart, as “denounces”.
+- **The power of each group is judged once per text.** Less, similar, more or cannot tell, only on the ground on which it is attacked, and with a reason, a place and a date. What the text says about a group is not evidence of its power.
+- **You can answer without knowing whose text it is.** A box hides its author, source and name, and the screen records it.
 - **Agreement is measured.** If two people screen the same texts, the program computes Krippendorff's alpha for each question. A model's answers that you have corrected do not count, because they no longer belong to either of you.
+
+### The critical discourse thermometer
+
+This is the name of the drawing that shows the result: the total and, always, its margin of error. A high total means that the text is worth reading in depth. A zero means that nothing was found with these questions. It does not say that a text is racist, manipulative or ideological. With fewer than eight applicable questions it is not compared.
+
+- **The profile.** Each form of domination is isolated (one question with 1 point), repeated (two questions, or one with 2 points) or organises the text (at least two questions with 2 points), with the passages behind it. They are grouped by whether the attack goes against groups with less, similar or more power. Forms are not added up, taken away or ranked. For almost every form present, two things to look at in the full analysis are shown.
+- **The margin of error.** Two raters do not always give the same text the same total. The program measures how far apart yours are once they share at least 30 texts. Until then it uses the figures of our study, and says so.
+- **The comparison.** You can put several finished screens side by side. If fewer points separate them than the smallest difference, the program says “no difference shown”. It also warns when the language, genre, length or rater changes.
+- **The cut-off.** There is no general one. Once you have fully analysed at least ten texts that deserved it and ten that did not, the program looks in yours (under “Does it work?”) for the highest cut-off that finds at least 90 of every 100 that deserved it. It then corrects the figure, because a cut-off always looks better in the texts it was chosen with. If you type how many of every 100 texts like yours you think deserve it, it says how many you would read and how many you would miss. That cut-off holds for your kind of texts.
+- **Earlier screens.** The first questionnaire had twelve questions and 24 points. Its screens still open and keep their total, but they are not compared with new ones.
 
 ### Ten markers
 
@@ -148,9 +160,26 @@ Three lessons:
 2. **Length misleads.** In that corpus partisan texts are longer, and length alone reaches an AUC of 0.72. Compare texts of similar length.
 3. **The questions separate better than the markers.** In 60 of those articles, paired by length, the score of the screen reached an AUC of 0.86 (0.76-0.96), and loaded words 0.71.
 
-Two language models screened those 60 articles without knowing their origin or label. They agreed well on the total (intraclass correlation 0.88; 0.77-0.94) and only provisionally on the questions (alpha 0.76). “Missing voices” (0.45) and “the speaker's power” (0.37) are the least reliable. Without those two questions the result does not change (AUC 0.86).
+Two language models screened those 60 articles with the first questionnaire, without knowing their origin or label. The least reliable questions were “missing voices” (alpha 0.45) and “the speaker's power” (0.37). The second no longer adds points: power is now judged apart, for each group. Without it the result does not change (AUC 0.87).
 
-In 48 texts in Spanish (political speeches, news and encyclopaedia articles), the same raters agreed equally well on the total (0.91; 0.83-0.94) and the score separated the speeches from the rest (AUC 0.94; 0.84-1.00). It is an easy contrast, because genre changes too. “Missing voices” was not reliable in Spanish (alpha 0.06): take that point as a note, not as a measure.
+The same models screened 48 texts in Spanish (political speeches, news and encyclopaedia articles). The score separated the speeches from the rest (AUC 0.94; 0.84-1.00; without “the speaker's power”, 0.90). It is an easy contrast, because genre changes too. “Missing voices” was not reliable in Spanish (alpha 0.06): take that point as a note, not as a measure.
+
+| Agreement between the two models | English, 59 texts | Spanish, 48 texts |
+|---|---|---|
+| Intraclass correlation of the total (95% CI) | 0.88 (0.77-0.94) | 0.89 (0.80-0.94) |
+| Alpha of the questions, mean (extremes) | 0.64 (0.37-0.85) | 0.62 (0.06-0.81) |
+| Total of 24 points: limits of agreement | −4.5 to 4.8 | −2.6 to 4.6 |
+| Total of 24 points: error of measurement (SEM) | 1.68 | 1.29 |
+| Total of 24 points: smallest difference (95% CI) | 4.67 (3.3-6.0) | 3.57 (2.4-4.8) |
+| Total of 22 points: limits of agreement | −4.2 to 4.9 | −2.3 to 4.2 |
+| Total of 22 points: error of measurement (SEM) | 1.64 | 1.17 |
+| Total of 22 points: smallest difference (95% CI) | 4.55 (3.1-6.1) | 3.25 (2.2-4.3) |
+
+The smallest difference is the number of points that must separate two texts to say that they differ, with one rater each. The total of 22 points was computed from the same answers, without the question that no longer counts. The program rounds up and asks for 5 points, or 7 if both texts reach 10, because the models were further apart when totals were high. It uses the figures of the English texts for every language: they are the larger ones.
+
+With the total of 22, the cut-off that finds at least 90 of every 100 partisan articles is at 4 points, and it rules out 57 of every 100 of the others. It is an example, not a rule.
+
+**These figures come from two language models, not from people.** Besides, the group, the form of domination, who does it, power and the two questions on trial were not in that questionnaire. Nobody knows yet how well two raters agree on them.
 
 **What is missing.** Being partisan is not the same as deserving a critical analysis. Nobody has yet compared the screen with the judgement of discourse analysts or measured agreement between people. The models may also have seen those public corpora in training. Until that validation is done, use the score to order your reading, not to conclude.
 
