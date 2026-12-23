@@ -12,6 +12,7 @@ import math
 import random
 from collections import Counter, defaultdict
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
+from functools import lru_cache
 from itertools import combinations
 from typing import Any
 
@@ -461,25 +462,64 @@ def odds_ratio(a: int, b: int, c: int, d: int, z: float = 1.959963984540054) -> 
 
 
 def mann_whitney(left: Sequence[float], right: Sequence[float]) -> dict[str, float]:
-    """Mann-Whitney U with tie correction and Cliff's delta as effect size."""
+    """Mann-Whitney U with Cliff's delta as effect size.
+
+    The p value counts every way of splitting the values in small groups, ties included, and uses the
+    normal approximation with tie correction in larger ones.
+    """
     n1, n2 = len(left), len(right)
     if not n1 or not n2:
         raise ValueError("both samples need at least one value")
     pooled = sorted([(value, 0) for value in left] + [(value, 1) for value in right])
-    ranks_left, ties, index = 0.0, 0.0, 0
+    ranks_left, ties, index = 0.0, [], 0
     while index < len(pooled):
         end = index
         while end + 1 < len(pooled) and pooled[end + 1][0] == pooled[index][0]:
             end += 1
-        rank, size = (index + end) / 2 + 1, end - index + 1
-        ties += size**3 - size
-        ranks_left += rank * sum(1 for item in pooled[index : end + 1] if item[1] == 0)
+        ties.append(end - index + 1)
+        ranks_left += ((index + end) / 2 + 1) * sum(1 for item in pooled[index : end + 1] if item[1] == 0)
         index = end + 1
     u = ranks_left - n1 * (n1 + 1) / 2
     n = n1 + n2
-    variance = n1 * n2 / 12 * ((n + 1) - ties / (n * (n - 1))) if n > 1 else 0.0
-    z = 0.0 if variance <= 0 else (abs(u - n1 * n2 / 2) - 0.5) / math.sqrt(variance)
-    return {"u": u, "p": min(1.0, 2 * normal_sf(max(0.0, z))), "cliffs_delta": 2 * u / (n1 * n2) - 1}
+    if n1 * n2 <= _EXACT_PAIRS:
+        p = _rank_sum_tails(min(n1, n2), tuple(ties))[round(abs(2 * u - n1 * n2))] / math.comb(n, n1)
+    else:
+        variance = n1 * n2 / 12 * ((n + 1) - sum(size**3 - size for size in ties) / (n * (n - 1)))
+        z = 0.0 if variance <= 0 else (abs(u - n1 * n2 / 2) - 0.5) / math.sqrt(variance)
+        p = min(1.0, 2 * normal_sf(max(0.0, z)))
+    return {"u": u, "p": p, "cliffs_delta": 2 * u / (n1 * n2) - 1}
+
+
+_EXACT_PAIRS = 400  # twenty texts against twenty
+
+
+@lru_cache(maxsize=512)
+def _rank_sum_tails(n1: int, ties: tuple[int, ...]) -> list[int]:
+    """In how many draws of n1 values the doubled rank sum lies at least d away from the middle, for each d.
+
+    ``ties`` holds how many values share each rank, in order. The number of draws for every sum is one
+    coefficient of a polynomial kept in a single integer, with room for ``width`` bits each.
+    """
+    n = sum(ties)
+    width = math.comb(n, n1).bit_length()
+    draws, seen = [1] + [0] * n1, 0
+    for size in ties:
+        rank = 2 * seen + size + 1
+        for _ in range(size):
+            for taken in range(min(n1, seen + 1), max(0, n1 - n + seen), -1):
+                draws[taken] += draws[taken - 1] << rank * width
+            seen += 1
+    middle, mask = n1 * (n + 1), (1 << width) - 1
+    tails, total = [0] * (n1 * (n - n1) + 1), 0
+    for distance in range(len(tails) - 1, -1, -1):
+        total += sum(draws[n1] >> at * width & mask for at in {middle - distance, middle + distance})
+        tails[distance] = total
+    return tails
+
+
+def least_p(n1: int, n2: int) -> float:
+    """The smallest two-sided p that groups of these sizes can give: every value of one above the other."""
+    return min(1.0, 2 / math.comb(n1 + n2, n1))
 
 
 def permutation_test(

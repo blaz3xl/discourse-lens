@@ -1,6 +1,7 @@
 """Statistics checked against published worked examples and hand-computed tables."""
 
 import math
+from itertools import combinations
 
 import pytest
 
@@ -106,8 +107,27 @@ def test_multiple_comparisons():
 def test_rank_tests():
     result = stats.mann_whitney([5, 7, 9], [1, 2, 3])
     assert result["cliffs_delta"] == pytest.approx(1)
+    assert result["p"] == stats.least_p(3, 3) == pytest.approx(0.10, abs=1e-9)
     assert stats.permutation_test([5, 7, 9], [1, 2, 3]) == pytest.approx(0.10, abs=1e-9)
     assert stats.permutation_test([1, 1, 1], [1, 1, 1]) == pytest.approx(1)
+
+
+def test_small_groups_get_the_exact_rank_probability():
+    # Hollander and Wolfe (1973), permeability of the chorioamnion: one-sided p = .1272
+    term = [0.80, 0.83, 1.89, 1.04, 1.45, 1.38, 1.91, 1.64, 0.73, 1.46]
+    early = [1.15, 0.88, 0.90, 0.74, 1.21]
+    assert stats.mann_whitney(term, early) == {"u": 35, "p": pytest.approx(0.2544, abs=1e-4), "cliffs_delta": pytest.approx(0.4)}
+    # With ties, the same as trying every split of the ranks.
+    left, right = [0, 0, 3, 3, 5], [0, 0, 0, 1, 3, 0]
+    ranks = {0: 3.5, 1: 7, 3: 9, 5: 11}
+    pooled = [ranks[v] for v in [*left, *right]]
+    away = abs(sum(pooled[:5]) - 30)
+    splits = [abs(sum(chosen) - 30) >= away for chosen in combinations(pooled, 5)]
+    assert stats.mann_whitney(left, right)["p"] == pytest.approx(sum(splits) / len(splits), abs=1e-12)
+    assert stats.mann_whitney(right, left)["p"] == stats.mann_whitney(left, right)["p"]
+    # Large groups go on with the normal approximation.
+    many = [*range(21)]
+    assert stats.mann_whitney(many, [v + 0.5 for v in many])["p"] == pytest.approx(0.8016, abs=1e-3)
 
 
 def test_chi_square_fisher_and_distribution_tails():
