@@ -4,7 +4,7 @@ Revisión de la bibliografía que orienta el diseño de DiscourseLens. Está ord
 
 ## Alcance y búsqueda
 
-No es una revisión sistemática. Las búsquedas se hicieron en diciembre de 2026. **No se pudieron consultar Web of Science ni Scopus**, porque requieren suscripción. Tampoco PsycINFO, LLBA, MLA ni Google Académico. Se usaron fuentes abiertas: Crossref, OpenAlex (hasta agotar su cuota gratuita), ERIC, PubMed, Europe PMC, ACL Anthology, arXiv, Dialnet, repositorios institucionales y búsqueda web. No se afirma nada sobre dónde está indexada cada revista.
+No es una revisión sistemática. Las búsquedas se hicieron en diciembre de 2026. **No se pudieron consultar Web of Science ni Scopus**, porque requieren suscripción. Tampoco PsycINFO, LLBA ni MLA. Google Académico no permite consultas automáticas. Las tres primeras búsquedas del [apartado 12](#12-lo-que-falta-y-búsquedas-que-conviene-repetir) están listas para pegar en esas bases. Se usaron fuentes abiertas: Crossref, OpenAlex (hasta agotar su cuota gratuita), Semantic Scholar, DOAJ, ERIC, PubMed, Europe PMC, ACL Anthology, arXiv, Dialnet, repositorios institucionales y búsqueda web. No se afirma nada sobre dónde está indexada cada revista.
 
 Las fuentes no se han leído con la misma profundidad. La tabla final, [Cómo se ha leído cada fuente](#cómo-se-ha-leído-cada-fuente), lo indica una por una. Lo que descansa en un resumen o en los datos bibliográficos debe comprobarse en el original antes de citarlo.
 
@@ -100,6 +100,8 @@ Curry et al. (2024) repitieron con ChatGPT tres estudios de corpus: la agrupaci�
 
 En un piloto con el marco de van Dijk sobre 30 artículos de opinión, con tres jueces expertos, la exactitud consensuada varió entre 0,67 y 0,97. El modelo fue bien en la macroestructura y peor en el eufemismo y la deshumanización, y sus ejecuciones coincidían entre sí más que las personas, también en los errores (Cristiano y Giovannetti, 2026; Giovannetti y Cristiano, 2026). Sobre categorías de valoración, Imamovic et al. (2024) observan una precisión alta al delimitar pero una cobertura muy baja, además de elementos inventados. En identificación de metáforas, Fuoli et al. (2026) alcanzan resultados notables con ajuste específico, lejos todavía de la infalibilidad. Atwell et al. (2025) encuentran que el acuerdo en juicios de presuposición varía según el activador y el género, con sesgos asociados a la ideología. Ashwin et al. (2025) muestran que los errores de codificación pueden ser sistemáticos y depender de rasgos de los participantes.
 
+En español, Gambetta Abella et al. (2026) compararon su propio análisis de 431 tuits sobre un caso político uruguayo con el de ChatGPT. El modelo sirvió en las tareas técnicas, pero se equivocó al clasificar las posturas de los usuarios y solo vio parte de los ejes temáticos. Garofalo (2026) hizo que dos modelos anotaran por separado doce sentencias penales: el acuerdo entre ellos fue sustancial en unos marcos (κ de 0,66 a 0,68) y débil en el de las pruebas (0,39).
+
 Las citas son un problema propio. Mehta et al. (2025) comprobaron que muchas citas de apoyo generadas por un modelo no eran fieles. Liu et al. (2023) hallaron, en buscadores generativos, que solo en torno a la mitad de las frases estaban respaldadas por sus fuentes. Los resúmenes de textos científicos tienden a generalizar más que el original (Peters y Chin-Yee, 2025).
 
 No se encontró ningún estudio que valide la codificación automática de topoi, de la transitividad o de la estructura temática en español o en catalán. Tampoco ningún artículo de investigación de van Dijk sobre el análisis con modelos de lenguaje.
@@ -135,7 +137,7 @@ Sobre las anotaciones de un modelo, Pangakis et al. (2023) concluyen que hay que
 
 ## 10. Cribar antes de analizar
 
-No se ha localizado ningún instrumento publicado que puntúe un texto para decidir si merece un análisis crítico completo, ni en español, ni en inglés, ni en portugués. Es el resultado de búsquedas en Crossref, PubMed, Europe PMC, Dialnet y la web, no una prueba de que no exista. Lo más próximo puntúa otra cosa: populismo en discursos (Hawkins, 2009), calidad de la deliberación (Steenbergen et al., 2003), marcos de las noticias (Semetko y Valkenburg, 2000), estigma de la enfermedad mental en prensa (Rukavina et al., 2012) o discurso de odio en comentarios (Kennedy et al., 2020). ProtAnt ordena los textos de un corpus por su tipicidad (Anthony y Baker, 2015), que no es lo mismo que su interés crítico.
+No se ha localizado ningún instrumento publicado que puntúe un texto para decidir si merece un análisis crítico completo, ni en español, ni en inglés, ni en portugués. Es el resultado de búsquedas en Crossref, PubMed, Europe PMC, ERIC, DOAJ, Dialnet y la web, no una prueba de que no exista. Lo más próximo puntúa otra cosa: populismo en discursos (Hawkins, 2009), calidad de la deliberación (Steenbergen et al., 2003), marcos de las noticias (Semetko y Valkenburg, 2000), estigma de la enfermedad mental en prensa (Rukavina et al., 2012) o discurso de odio en comentarios (Kennedy et al., 2020). ProtAnt ordena los textos de un corpus por su tipicidad (Anthony y Baker, 2015), que no es lo mismo que su interés crítico.
 
 La nutrición clínica aporta el modelo y la advertencia. Seis preguntas bastan para decidir a quién se le hace una valoración completa (Rubenstein et al., 2001). La albúmina, en cambio, se usó como marcador de desnutrición, y la sociedad estadounidense de nutrición la desaconseja: refleja la inflamación (Evans et al., 2021). Una medida puede acompañar a un problema sin medirlo.
 
@@ -151,13 +153,38 @@ Los modelos alojados por empresas comprometen la reproducibilidad y la confidenc
 
 Nada de lo anterior valida el programa en su conjunto. Harían falta un corpus de referencia codificado por al menos dos analistas, cifras de precisión y cobertura por categoría y lengua, y una comparación a ciegas de análisis hechos con y sin el programa.
 
-Conviene repetir en Web of Science, Scopus y LLBA estas búsquedas:
+Estas son las cadenas para Web of Science (búsqueda avanzada), Scopus (búsqueda avanzada) y Google Académico.
+
+**Instrumentos de cribado para el análisis crítico del discurso**
+
+```text
+WoS      TS=("critical discourse analysis" AND ("screening tool" OR "screening instrument" OR triage OR checklist OR rubric OR "text selection"))
+Scopus   TITLE-ABS-KEY("critical discourse analysis" AND ("screening tool" OR "screening instrument" OR triage OR checklist OR rubric OR "text selection"))
+Scholar  "critical discourse analysis" "screening instrument" OR "screening tool" OR "text selection" checklist
+Scholar  "análisis crítico del discurso" cribado OR "lista de cotejo" OR "validez de contenido"
+```
+
+**Modelos de lenguaje frente a analistas**
+
+```text
+WoS      TS=("critical discourse analysis" AND ("large language model*" OR ChatGPT OR "generative AI") AND (agreement OR reliab* OR valid* OR expert*))
+Scopus   TITLE-ABS-KEY("critical discourse analysis" AND ("large language model*" OR chatgpt OR "generative AI") AND (agreement OR reliab* OR valid* OR expert*))
+Scholar  "critical discourse analysis" "large language models" agreement experts
+```
+
+**Análisis de supervivencia aplicado al discurso**
+
+```text
+WoS      TS=(("survival analysis" OR "event history" OR "Kaplan-Meier" OR "Cox regression") AND (discourse OR framing OR rhetoric) AND (news* OR speech*))
+Scopus   TITLE-ABS-KEY(("survival analysis" OR "event history" OR "Kaplan-Meier" OR "Cox regression") AND (discourse OR framing OR rhetoric) AND (news* OR speech*))
+Scholar  "survival analysis" "news framing" OR "political discourse" "Kaplan-Meier"
+```
+
+El resto de lo que conviene buscar:
 
 1. Análisis sociocognitivo o enfoque de van Dijk combinado con modelos de lenguaje.
 2. Validación de la codificación automática de topoi, actores sociales y transitividad, en especial en español y catalán.
-3. Análisis de supervivencia aplicado al orden de la información en noticias o discursos.
-4. Instrumentos de cribado para el análisis crítico del discurso.
-5. Trabajos que citen a Baker y Levon (2015) y a van Leeuwen (2007), para recoger lo posterior.
+3. Trabajos que citen a Baker y Levon (2015) y a van Leeuwen (2007), para recoger lo posterior.
 
 ## Referencias
 
@@ -200,6 +227,8 @@ Conviene repetir en Web of Science, Scopus y LLBA estas búsquedas:
 - Fuoli, M., Huang, W., Littlemore, J., Turner, S. y Wilding, E. (2026). Metaphor identification using large language models: A comparison of RAG, prompt engineering, and fine-tuning. *Applied Corpus Linguistics, 6*(2), 100204. https://doi.org/10.1016/j.acorp.2026.100204
 - Gablasova, D., Brezina, V. y McEnery, T. (2017). Collocations in corpus-based language learning research: Identifying, comparing, and interpreting the evidence. *Language Learning, 67*(S1), 155-179. https://doi.org/10.1111/lang.12225
 - Gabrielatos, C. (2018). Keyness analysis. En *Corpus approaches to discourse* (pp. 225-258). Routledge. https://doi.org/10.4324/9781315179346-11
+- Gambetta Abella, L., Abdala, A. y Huertas Rehermann, A. (2026). La agentividad del analista crítico del discurso frente a ChatGPT: un estudio comparativo a partir del #casoAstesiano en Uruguay. *Texto Livre, 19*, e63166. https://doi.org/10.1590/1983-3652.2026.63166
+- Garofalo, G. (2026). Hacer visible lo implícito: la construcción discursiva del acusado en sentencias sobre chemsex mediante marcos, presuposición e IA generativa. *Círculo de Lingüística Aplicada a la Comunicación, 107*, 151-168. https://doi.org/10.5209/clac.108775
 - Gillings, M., Kohn, T. y Mautner, G. (2025). The rise of large language models: challenges for critical discourse studies. *Critical Discourse Studies, 22*(6), 625-641. https://doi.org/10.1080/17405904.2024.2373733
 - Giovannetti, E. y Cristiano, F. (2026). Exploring the use of large language models in critical discourse analysis: A consensus-based pilot study. En *Proceedings of the Language Resources and Evaluation Conference* (pp. 18-22). https://doi.org/10.63317/46h2k27ufevn
 - Gries, S. Th. (2008). Dispersions and adjusted frequencies in corpora. *International Journal of Corpus Linguistics, 13*(4), 403-437. https://doi.org/10.1075/ijcl.13.4.02gri
@@ -320,6 +349,8 @@ Conviene repetir en Web of Science, Scopus y LLBA estas búsquedas:
 | Fuoli et al. (2026) | Texto (versión preliminar en arXiv) |
 | Gablasova et al. (2017) | Resumen |
 | Gabrielatos (2018) | Texto |
+| Gambetta Abella et al. (2026) | Resumen |
+| Garofalo (2026) | Resumen |
 | Gillings et al. (2025) | Texto (partes) |
 | Giovannetti y Cristiano (2026) | Texto |
 | Gries (2008, 2013, 2021) | Texto |
