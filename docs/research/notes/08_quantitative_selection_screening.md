@@ -106,7 +106,7 @@ No questionnaire, scale, index or checklist was found, in English, Spanish, Port
 
 ### 5.2 The closest in form: TEMPOS
 
-Sorensen et al. (2022) [F] score news articles on suicide against ten recommendations. Each criterion is 0, 1 or 2; those that do not apply lower the maximum; the result is a percentage. The unit is the whole article (220, in English). Agreement: 81.3% and a mean linear-weighted κ of .62, down to .45 for the more abstract criteria.
+Sorensen et al. (2022) [F] score news articles on suicide against ten recommendations. Each criterion is 0, 1 or 2; those that do not apply lower the maximum; the result is a percentage. The unit is the whole article (220, in English). Agreement: 81.3% and a mean linear-weighted κ of .62. By criterion it goes from .98 (details of a suicide note) to .38 (sensational language) and .17 (glamorisation): the more a criterion asks the rater to judge, the lower it is, and κ falls further when almost every text gets the same mark.
 
 **This is our design, on another subject, already published.** It belongs in section 10 of the review as the first relative. It shows that a sum of 0/1/2 questions with a variable maximum can pass peer review, and that the questions that need inference are the weak ones, as `voices` is in ours (α .45 in English, .06 in Spanish).
 
@@ -114,7 +114,7 @@ Sorensen et al. (2022) [F] score news articles on suicide against ten recommenda
 
 - **Measuring Hate Speech** (Kennedy et al. 2020 [F]; Sachdeva et al. 2022 [F]). Ten ordinal questions on one comment, joined by a Rasch model that also estimates how severe each rater is; about 50,000 comments and 11,000 raters. The scale reaches .94 although single questions stay under α = .5. Weak questions can still make a good scale if there are many raters and a model of their severity. We have two raters, so we do not have that rescue. For the extreme questions (dehumanising, violence) two levels worked better than five.
 - **Populism.** Rondiat et al. (2026) [A] report strong agreement on descriptors of form and weak agreement on inferential ones: the same pattern as TEMPOS and as ours.
-- **School materials.** The Washington Models (2009) [F] are a form for reviewers with blocks for gender, disability, culture, class and family and a total for each block: the nearest published *profile by form of domination*. Their successor, Screening for Biased Content (version 2.5, 2026) [F], drops the numbers, asks for evidence for every criterion and advises reviewers to compare their marks. Neither gives a reliability figure. A review of 27 such tools adds that the direction of the scoring is often unclear (Region 8 Comprehensive Center 2020 [F]).
+- **School materials.** The Washington Models (2009) [F] are a form for reviewers with blocks for gender, disability, culture, class and family and a total for each block: the nearest published *profile by form of domination*. Their successor, Screening for Biased Content (version 2.5, 2026) [F], drops the numbers, asks for evidence for every criterion and advises reviewers to compare their marks. Neither gives a reliability figure. A review of such tools finds the scale of the 2009 form hard to follow and says that it is not clear whether a high or a low score is the good one (Region 8 Comprehensive Center 2020 [F]).
 - Scales for one form of domination are in §7.1.
 
 ## 6. What gets criticised in quantitative discourse studies
