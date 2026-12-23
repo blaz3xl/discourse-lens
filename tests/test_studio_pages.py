@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from discourselens.cda.screening import ITEMS, MODES
+from discourselens.cda.screening import ITEMS, MODES, QUESTIONS
 from discourselens.linguistics.markers import MARKERS
 from discourselens.locales import catalog
 from discourselens.studio.pages import ASSETS, _as_script, register_pages
@@ -174,8 +174,8 @@ def test_every_code_has_its_text():
 def test_the_screen_and_the_markers_have_every_text_they_need():
     for language in ("es", "en"):
         texts, given = catalog(language, "studio")["screening"], catalog(language, "screening")
-        assert set(given["items"]) == set(ITEMS) and set(given["markers"]) == set(MARKERS)
-        for problem in ("missing", "quote", "no_quote", "no_note"):
+        assert set(given["items"]) == set(QUESTIONS[1]) | set(ITEMS) and set(given["markers"]) == set(MARKERS)
+        for problem in ("missing", "quote", "no_quote", "no_note", "no_target", "no_form", "crossing", "no_voice", "no_relation", "no_reason", "no_place", "no_date"):
             assert texts[f"problem_{problem}"]
         for mode in MODES:
             assert texts[f"mode_{mode}"]
@@ -192,7 +192,7 @@ def test_the_screen_and_the_markers_have_every_text_they_need():
 
 def test_the_scripts_name_no_marker_or_question():
     """Both lists belong to the server: the page shows whatever arrives."""
-    for name in ("markers.js", "screening.js", "answers.js", "tools.js"):
+    for name in ("markers.js", "screening.js", "answers.js", "thermometer.js", "compare.js", "tools.js"):
         for key in {*MARKERS, *ITEMS} - {"groups", "opposition", "power", "agency"}:
             assert not re.search(rf"\b{key}\b", SCRIPTS[name]), f"{name}: {key}"
 
@@ -231,6 +231,7 @@ def test_no_text_is_left_unused():
                 "screening.mode_",
                 "screening.status_",
                 "screening.problem_",
+                "screening.warn_",
                 "screening.as_",
             )
         ):

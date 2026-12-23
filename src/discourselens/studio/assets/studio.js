@@ -1,6 +1,7 @@
 /** Start of the studio: navigation, session and the view of each address. */
 
 import { LANG, LANGUAGES, button, events, failure, fill, h, link, openPicker, quiet, refresh, request, selection, t, tn, toast, workspace } from "./core.js";
+import { compare } from "./compare.js";
 import { closePanel } from "./evidence.js";
 import { index as labIndex, tool as labTool } from "./lab.js";
 import { connections, literature, method } from "./library.js";
@@ -25,7 +26,7 @@ const NAVIGATION = ["texts", "screening", "analysis", "lab", "literature", "meth
 function view(parts, query) {
   const [area, id, detail] = parts;
   if (area === "texts") return texts;
-  if (area === "screening") return !id ? screenings : id === "new" ? newScreening : (host) => answers(host, id, detail === "answers");
+  if (area === "screening") return !id ? screenings : id === "new" ? newScreening : id === "compare" ? (host) => compare(host, query.get("ids") ?? "") : (host) => answers(host, id, detail === "answers");
   if (area === "analysis") return !id ? studies : id === "new" ? compose : (host) => study(host, id, detail, query);
   if (area === "reading" && id) return (host) => reading(host, id, query);
   if (area === "lab") return id ? (host) => labTool(host, id, query) : labIndex;
