@@ -683,7 +683,7 @@
   "unsigned": "Revisión sin origen registrado",
   "model": "Quién analizó",
   "unfit": "Contradicciones del cuadrado",
-  "unfit_value": "En {n} sin revisar no encaja con el bando o la evaluación de los actores.",
+  "unfit_value": "Sin revisar: {n}. Lo codificado no encaja con el bando o la evaluación de los actores.",
   "hidden": "Nombres ocultos",
   "hidden_value": "Al codificar no se dio el nombre del documento ni el de quien habla.",
   "hypothesis": "Hipótesis",

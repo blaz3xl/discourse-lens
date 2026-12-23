@@ -392,7 +392,7 @@ def test_coding_knows_who_has_power_and_only_the_interpretation_knows_the_orient
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
     analyst = Analyst()
-    relation = "los recién llegados: menos poder que quien habla; no puede responder en el mismo sitio"
+    relation = "los recién llegados: menos poder que quien habla, sin posibilidad de responder en el mismo sitio"
     for kind in ("segment", "consolidation"):
         material = _until(engine, study, analyst, kind).material
         assert relation in material
@@ -523,8 +523,9 @@ def test_an_ideology_belongs_to_a_group_and_rests_on_attitudes_that_survive(proj
     assert "hay que ayudar a las tiendas" not in task.material
     _complete(engine, study, analyst)
     markdown = render(engine, study, "md").decode()
-    assert "**La comparte:** vecinos asociados. **Se apoya en las actitudes sobre:** convivencia. No consta nada de ese grupo" in markdown
+    assert "**La comparte:** vecinos asociados. **Se apoya en las actitudes sobre:** convivencia. Fuera de este texto no consta nada de ese grupo" in markdown
     assert "comercio: hay que ayudar a las tiendas — o" in markdown  # among the discarded, with its objection
+    assert "- **Convivencia**: el orden ha de ser de todos" in markdown  # the corrected wording, under its label and without repeating it
 
 
 def test_what_is_taken_as_known_and_the_way_to_the_global_idea_can_be_checked(project, revision):
@@ -542,7 +543,7 @@ def test_what_is_taken_as_known_and_the_way_to_the_global_idea_can_be_checked(pr
     assert engine.submit(study, "findings", answer)["accepted"]
     _complete(engine, study, analyst)
     markdown = render(engine, study, "md").decode()
-    assert "**Da por sabido:** la tranquilidad se ha perdido (se discute; la policía local; fuente consultada: memoria anual)." in markdown
+    assert "**Da por sabido:** la tranquilidad se ha perdido. Se discute (la policía local). Fuente consultada: memoria anual." in markdown
     assert "- **Se integra en una acción mayor**: quejas y propuestas forman una llamada" in markdown
     assert "- **Conclusión**: el barrio volverá a ser lo que fue" in markdown
 
@@ -809,7 +810,7 @@ def test_the_report_says_which_model_read_and_how_many_requests_it_took(project,
     StudyRunner(engine, Model(), parallel=1).run(study)
     markdown = render(engine, study, "md").decode()
     # Twelve tasks, an answer that could not be read and another that came back.
-    assert "en 14 peticiones separadas, sin memoria de una a otra. Respuestas devueltas para corregir: 1. Peticiones sin respuesta válida: 1." in markdown
+    assert "Cada petición fue independiente, sin memoria de las demás. Peticiones: 14. Respuestas devueltas para corregir: 1. Peticiones sin respuesta válida: 1." in markdown
     assert "Modelo: modelo-9, de proveedor. Ajustes: reasoning high, max_tokens 16000. Versión del programa: " in markdown
     assert "Nadie ha revisado en la página las proposiciones." in markdown
     assert "Instrucciones: las que trae el programa, sin cambios." in markdown
@@ -915,7 +916,7 @@ def test_the_report_opens_in_every_format(project, revision):
     assert "| Recursos | " in markdown
     assert "el acuerdo es la parte en común" in markdown
     # Who has power over whom comes first, and where each fact of the context comes from.
-    assert "Los recién llegados: menos poder que quien habla; no puede responder en el mismo sitio." in markdown
+    assert "Los recién llegados: menos poder que quien habla, sin posibilidad de responder en el mismo sitio." in markdown
     assert "**Orientación:** sostiene una dominación. Habla de quien no puede contestar." in markdown
     assert "| Norma que lo protege | habla en nombre del barrio | lo aportó el investigador: notas |" in markdown
     # Each finding is told as an explanation, with what speaks against it.

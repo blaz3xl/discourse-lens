@@ -78,7 +78,7 @@ def test_a_study_runs_in_the_background_and_exports(client):
     assert len(results["essay"]) == 5
     assert 'data-id="P' in results["essay"][0]["html"]
     assert results["tables"]["coding"]["actors"]
-    assert "sin memoria de una a otra" in client.get(f"/api/studio/studies/{study}/results?lang=es").json()["readers"][0]
+    assert "sin memoria de las demás" in client.get(f"/api/studio/studies/{study}/results?lang=es").json()["readers"][0]
     for fmt in ("md", "html", "docx", "pdf"):
         response = client.get(f"/api/studio/studies/{study}/report.{fmt}")
         assert response.status_code == 200

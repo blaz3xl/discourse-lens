@@ -160,9 +160,9 @@
   "unclear": "how much power it has is not known"
  },
  "answers": {
-  "yes": "it can answer in the same place",
-  "no": "it cannot answer in the same place",
-  "unclear": "whether it can answer is not known"
+  "yes": "able to answer in the same place",
+  "no": "unable to answer in the same place",
+  "unclear": "not known whether an answer is possible"
  },
  "orientations": {
   "supports": "supports domination",

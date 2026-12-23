@@ -683,7 +683,7 @@
   "unsigned": "Review of unrecorded origin",
   "model": "Who analysed",
   "unfit": "Contradictions in the square",
-  "unfit_value": "In {n} not reviewed it does not fit the side or the evaluation of the actors.",
+  "unfit_value": "Not reviewed: {n}. What is coded does not fit the side or the evaluation of the actors.",
   "hidden": "Hidden names",
   "hidden_value": "While coding, the name of the document and of whoever speaks were not given.",
   "hypothesis": "Hypothesis",

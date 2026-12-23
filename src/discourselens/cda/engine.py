@@ -447,7 +447,7 @@ class StudyEngine:
         fields = [context["speaker"]["who"], context["speaker"]["roles"], context["genre"]["value"], context["date"]["value"],
                   context["place"]["value"], context["occasion"]["value"]]
         power, answers = labels(config.language, "power"), labels(config.language, "answers")
-        relations = [f"{g['who']}: {power[g['power']]}; {answers[g['answers']]}" for g in context.get("power", {}).get("groups", ())]
+        relations = [f"{g['who']}: {power[g['power']]}, {answers[g['answers']]}" for g in context.get("power", {}).get("groups", ())]
         if config.hide_source:
             fields, relations = ([x for x in part if not self._names_speaker(study_id, x)] for part in (fields[1:], relations))
         return "\n- ".join(["; ".join(f for f in fields if f), *relations])
@@ -577,12 +577,12 @@ class StudyEngine:
         language = self.study(study_id)["config"]["language"]
         relations, moves = labels(language, "relations"), labels(language, "square")
         items = [{"id": f"F{i}", "kind": "finding", "statement": f["claim"], **f} for i, f in enumerate(findings["findings"], 1)]
-        items += [{"id": f"A{i}", "kind": "attitude", "statement": f"{x['issue']}: {x['content']}", **x} for i, x in enumerate(ideology["attitudes"], 1)]
-        items += [{"id": f"Q{i}", "kind": "move", "statement": f"{moves[x['cell']]}: {x['content']}", **x} for i, x in enumerate(ideology["square"], 1)]
+        items += [{"id": f"A{i}", "kind": "attitude", "label": x["issue"], "statement": f"{x['issue']}: {x['content']}", **x} for i, x in enumerate(ideology["attitudes"], 1)]
+        items += [{"id": f"Q{i}", "kind": "move", "label": moves[x["cell"]], "statement": f"{moves[x['cell']]}: {x['content']}", **x} for i, x in enumerate(ideology["square"], 1)]
         items += [{"id": f"R{i}", "kind": "argument", "statement": x["claim"], **x} for i, x in enumerate(ideology["arguments"], 1)]
-        items += [{"id": f"I{i}", "kind": "ideology", "statement": f"{x['name']} ({x['strength']}): {'; '.join(x['beliefs'])}", **x}
+        items += [{"id": f"I{i}", "kind": "ideology", "label": f"{x['name']} ({x['strength']})", "statement": f"{x['name']} ({x['strength']}): {'; '.join(x['beliefs'])}", **x}
                   for i, x in enumerate(ideology["ideologies"], 1)]
-        items += [{"id": f"C{i}", "kind": "link", "statement": f"{x['source']} {relations[x['relation']]} {x['target']}: {x['how']}", **x}
+        items += [{"id": f"C{i}", "kind": "link", "label": (label := f"{x['source']} {relations[x['relation']]} {x['target']}"), "statement": f"{label}: {x['how']}", **x}
                   for i, x in enumerate(ideology["configuration"], 1)]
         items += [{"id": f"S{i}", "kind": "silence", "statement": x["expected"], "evidence": [], **x}
                   for i, x in enumerate(silences["silences"], 1)]
@@ -623,7 +623,8 @@ class StudyEngine:
             if item["kind"] == "ideology":
                 item["attitudes"] = [a for a in item.get("attitudes", ()) if a.casefold() not in dropped]
             if verdict["verdict"] == "revise" and verdict["revised"]:
-                item["statement"] = verdict["revised"]
+                item["revised"] = _unlabelled(item.get("label", ""), verdict["revised"])
+                item["statement"] = ": ".join(filter(None, (item.get("label"), item["revised"])))
             result.append(item | {"objection": verdict["objection"], "verdict": verdict["verdict"],
                                   "counterevidence": list(dict.fromkeys([*item.get("counterevidence", ()), *verdict["counterevidence"]]))})
         return result
@@ -936,6 +937,12 @@ def _ordinal(pid: str) -> int:
     if not segment.isdigit() or not number.isdigit():
         raise LocalizedError("cda.unknown_proposition")
     return (int(segment) - 1) * 1000 + int(number)
+
+
+def _unlabelled(label: str, revised: str) -> str:
+    """The corrected wording without the label it was shown with, which the answer tends to repeat."""
+    names = "|".join(map(re.escape, (label, label.partition(" (")[0])))
+    return re.sub(rf"^\W*(?:{names})\W*?: *", "", revised, flags=re.IGNORECASE) if label else revised
 
 
 def _entry(item: Mapping[str, Any]) -> str:

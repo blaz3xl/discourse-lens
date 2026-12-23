@@ -29,7 +29,7 @@ const search = (query, documents) => `#/lab/concordance?query=${encodeURICompone
 /** The items that survived the critical examination; before it, everything proposed. */
 const examined = (context, kind, proposed) => (context.results.challenge ? context.results.approved.filter((item) => item.kind === kind) : proposed);
 /** The wording that the examination corrected, or the original one. */
-const said = (item, ...otherwise) => (item.verdict === "revise" ? item.statement : otherwise);
+const said = (item, ...otherwise) => item.revised ?? otherwise;
 const basis = (fact) => code("basis", fact.basis) + (fact.evidence ? `: ${fact.evidence}` : "");
 const provisional = (context) => !context.results.challenge && h("p", { class: "notice" }, t("study.provisional"));
 
@@ -43,7 +43,7 @@ export function findings(host, context) {
     const step = (name, ...said) => said.some(Boolean) && h("p", {}, h("strong", {}, `${t(`finding.${name}`)}. `), joined(...said));
     const node = h("article", { class: "finding" }, h("h2", { tabindex: "-1" }, f.title), h("p", { class: "help" }, capital(code("levels", f.level))), h("p", { class: "claim" }, f.statement ?? f.claim, " ", cites(context, f.evidence)),
       step("form", f.form, f.relation), step("model", f.model), step("society", f.society), step("function", f.function),
-      facts([[t("finding.alternative"), f.alternative], [t("finding.knowledge"), f.knowledge?.map((k) => h("div", {}, k.content, h("small", {}, capital([code("knowledge", k.status), k.who, basis(k)].filter(Boolean).join("; ")))))],
+      facts([[t("finding.alternative"), f.alternative], [t("finding.knowledge"), f.knowledge?.map((k) => h("div", {}, k.content, h("small", {}, joined(code("knowledge", k.status) + (k.who ? ` (${k.who})` : ""), basis(k)))))],
         [t("finding.comparison"), f.comparison], [t("finding.rival"), f.rival], [t("finding.objection"), f.verdict && f.objection],
         [t("finding.counter"), f.counterevidence?.length ? cites(context, f.counterevidence) : t("finding.no_counter")]]));
     places.push([f.title, node]);
@@ -70,7 +70,7 @@ export function ideology(host, context) {
     power && h("p", { class: "measure" }, h("strong", {}, `${t("context.orientation")}. `), joined(code("orientations", power.orientation), power.why, power.provisional && t("context.provisional"))),
     attitudes.length > 0 && part(t("ideology.attitudes"), t("ideology.attitudes_help"), h("dl", { class: "facts" }, attitudes.map((a) => h("div", {}, h("dt", {}, a.issue), h("dd", {}, said(a, a.content), " ", cites(context, a.evidence, { limit: 4 }), orientation(a) && h("small", {}, capital(orientation(a)))))))),
     part(t("ideology.ideologies"), t("ideology.ideologies_help"), ideologies.length === 0 && h("p", {}, joined(t("ideology.none"), model.no_ideology)), ideologies.map((i) => h("article", { class: "ideology" }, h("h3", {}, i.name, " ", h("span", { class: `strength ${i.strength}` }, code("strengths", i.strength))),
-      i.definition && h("p", {}, i.definition), i.verdict === "revise" && i.statement ? h("p", {}, i.statement, " ", cites(context, i.evidence)) : [h("ul", {}, i.beliefs.map((b) => h("li", {}, b))), h("p", {}, cites(context, i.evidence))],
+      i.definition && h("p", {}, i.definition), i.revised ? h("p", {}, i.revised, " ", cites(context, i.evidence)) : [h("ul", {}, i.beliefs.map((b) => h("li", {}, b))), h("p", {}, cites(context, i.evidence))],
       facts([[t("ideology.group"), i.group], [t("ideology.from_attitudes"), i.attitudes?.join("; ")], [t("ideology.outside"), i.group && (i.outside ? [i.outside.value, h("small", {}, capital(basis(i.outside)))] : t("ideology.only_text"))],
         [t("finding.rival"), i.rival], [t("finding.objection"), i.verdict && i.objection], [t("finding.counter"), i.counterevidence?.length > 0 && cites(context, i.counterevidence)]])))),
     links.length > 0 && part(t("ideology.configuration"), t("ideology.configuration_help"), h("ul", { class: "relations" }, links.map((x) => h("li", {}, h("p", { class: "relation" }, h("strong", {}, x.source), h("span", { class: x.relation }, code("relations", x.relation)), h("strong", {}, x.target)), h("p", {}, said(x, x.how), " ", cites(context, x.evidence)))))),
@@ -187,12 +187,12 @@ export function methodOf(host, context) {
   const known = (label, item) => item?.value && [label, item.value, h("small", {}, capital(basis(item)))];
   const several = (label, items) => (items ?? []).filter((i) => i.value).map((i) => known(label, i));
   const person = (label, p) => p?.who && [label, [p.who, p.roles, p.relation].filter(Boolean).join(". "), h("small", {}, capital(basis(p)))];
-  const powers = (p) => (p ? [known(t("context.power"), p.speaker), ...p.groups.map((g) => known(t("context.relation"), { value: `${g.who}: ${code("power", g.power)}; ${code("answers", g.answers)}`, basis: g.basis, evidence: g.evidence })), known(t("context.stake"), p.stake), known(t("context.norm"), p.norm),
+  const powers = (p) => (p ? [known(t("context.power"), p.speaker), ...p.groups.map((g) => known(t("context.relation"), { value: `${g.who}: ${code("power", g.power)}, ${code("answers", g.answers)}`, basis: g.basis, evidence: g.evidence })), known(t("context.stake"), p.stake), known(t("context.norm"), p.norm),
     [t("context.orientation"), joined(code("orientations", p.orientation), p.why, p.provisional && t("context.provisional"))]] : []);
 
   fill(host, h("div", { class: "column" },
     h("section", { class: "part" }, heading(t("reliability.coverage")), facts([
-      [t("reliability.read"), t("reliability.read_value", { read: num(read), total: num(total), share: percent(total ? read / total : 0) }), failed > 0 && ` ${tn("reliability.failed", failed)}`],
+      [t("reliability.read"), joined(t("reliability.read_value", { read: num(read), total: num(total), share: percent(total ? read / total : 0) }), failed > 0 && tn("reliability.failed", failed))],
       [t("reliability.propositions"), num(all.length)], [t("reliability.unverified"), sum("unverified") ? t("reliability.unverified_value", { n: num(sum("unverified")) }) : "0"], [t("reliability.devices"), sum("devices_dropped") ? t("reliability.devices_value", { n: num(sum("devices_dropped")) }) : "0"], [t("reliability.triggers"), sum("triggers_dropped") > 0 && t("reliability.triggers_value", { n: num(sum("triggers_dropped")) })],
       [t("reliability.replaced"), all.some((p) => p.replaced) && (replaced.length ? t("reliability.replaced_value", { items: replaced.map(([key, n]) => `${t(`reliability.field_${key}`)}: ${num(n)}`).join("; ") }) : "0")],
       [t("reliability.unfit"), unfit.length > 0 && [t("reliability.unfit_value", { n: num(unfit.length) }), " ", cites(context, unfit)]],

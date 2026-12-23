@@ -160,9 +160,9 @@
   "unclear": "no se sabe cuánto poder tiene"
  },
  "answers": {
-  "yes": "puede responder en el mismo sitio",
-  "no": "no puede responder en el mismo sitio",
-  "unclear": "no se sabe si puede responder"
+  "yes": "con posibilidad de responder en el mismo sitio",
+  "no": "sin posibilidad de responder en el mismo sitio",
+  "unclear": "no se sabe si hay posibilidad de responder"
  },
  "orientations": {
   "supports": "sostiene una dominación",

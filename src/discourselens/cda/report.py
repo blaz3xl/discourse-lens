@@ -81,7 +81,7 @@ def build(engine: StudyEngine, study_id: str) -> Report:
         blocks += [Block("heading", say("summary")), Block("paragraph", findings["macroproposition"])]
     context = engine.stage(study_id, "context")
     if context and "power" in context:
-        blocks += _power(context["power"], language, say)
+        blocks += _power(context, language, say)
 
     for key, *_ in SECTIONS:
         if section := engine.stage(study_id, f"essay:{key}"):
@@ -162,7 +162,7 @@ def build(engine: StudyEngine, study_id: str) -> Report:
         several = len(names) > 1
         for p in sorted(used, key=lambda p: (p["segment"], p["start"])):
             place = f"{p['document']}, {p['location']}" if several else p["location"]
-            blocks.append(Block("evidence", f"«{p['quote']}» ({place}). {p['proposition']}", anchor=p["id"]))
+            blocks.append(Block("evidence", f"{say('quoted', quote=p['quote'])} ({place}). {p['proposition']}", anchor=p["id"]))
     if modified:
         blocks.append(Block("heading", say("annex")))
         for name, followed in modified.items():
@@ -235,11 +235,12 @@ def _checks(engine: StudyEngine, study_id: str, language: str, say: Callable[...
             yield Block("bullet", problem)
 
 
-def _power(power: Mapping[str, Any], language: str, say: Callable[..., str]) -> list[Block]:
+def _power(context: Mapping[str, Any], language: str, say: Callable[..., str]) -> list[Block]:
     """Who has power over whom, what is at stake and where the text stands: without it nothing else can be judged."""
     names = catalog(language, "studio")["context"]
+    power, own = context["power"], context["power"]["speaker"]["value"]
     paragraphs = [
-        _joined(power["speaker"]["value"], *_relations(power, language)),
+        _joined(f"**{context['speaker']['who']}:** {own}" if own and context["speaker"]["who"] else own, *_relations(power, language)),
         _joined(*(f"**{names[k]}:** {power[k]['value']}" for k in ("stake", "norm") if power[k]["value"])),
         _joined(f"**{names['orientation']}:** {labels(language, 'orientations')[power['orientation']]}", power["why"], names["provisional"] if power["provisional"] else "")]
     return [Block("heading", say("power")), *(Block("paragraph", p) for p in paragraphs if p)]
@@ -247,7 +248,7 @@ def _power(power: Mapping[str, Any], language: str, say: Callable[..., str]) -> 
 
 def _relations(power: Mapping[str, Any], language: str) -> list[str]:
     more, answers = labels(language, "power"), labels(language, "answers")
-    return [f"{g['who']}: {more[g['power']]}; {answers[g['answers']]}" for g in power["groups"]]
+    return [f"{g['who']}: {more[g['power']]}, {answers[g['answers']]}" for g in power["groups"]]
 
 
 def _context(context: Mapping[str, Any], language: str) -> Iterable[list[str]]:
@@ -274,10 +275,10 @@ def _basis(fact: Mapping[str, Any], language: str) -> str:
 def _finding(f: Mapping[str, Any], language: str, say: Callable[..., str]) -> list[Block]:
     """The thesis, how the form works, what it does to readers and in society, and what speaks against it."""
     known = labels(language, "knowledge")
-    assumed = [f"**{say('assumed')}:** {k['content']} ({'; '.join(filter(None, (known[k['status']], k['who'], _basis(k, language))))})" for k in f.get("knowledge", ())]
+    assumed = [_joined(f"**{say('assumed')}:** {k['content']}", known[k["status"]] + (f" ({k['who']})" if k["who"] else ""), _basis(k, language)) for k in f.get("knowledge", ())]
     against = [f"**{say(key)}:** {value}" for key, value in (
         ("rival", f["rival"]), ("objection", f["objection"]), ("counter", _refs(f["counterevidence"]).strip())) if value]
-    paragraphs = [f"{f['statement']}{_refs(f['evidence'])}", _joined(f["form"], f["alternative"], f.get("relation", ""), f["comparison"]),
+    paragraphs = [f"{f['statement']}{_refs(f['evidence'])}", _joined(f["form"], f.get("relation", ""), f["alternative"], f["comparison"]),
                   _joined(f.get("model", ""), f.get("society", ""), f.get("function", "")), _joined(*assumed), _joined(*against)]
     return [Block("heading", f["title"], 3), *(Block("paragraph", p) for p in paragraphs if p)]
 
@@ -288,17 +289,17 @@ def _ideology(model: Mapping[str, Any], approved: Sequence[Mapping[str, Any]] | 
         return model[key] if approved is None else [i for i in approved if i["kind"] == kind]
 
     def said(item: Mapping[str, Any], otherwise: str) -> str:
-        return item["statement"] if item.get("verdict") == "revise" else otherwise
+        return item.get("revised") or otherwise
 
     strengths, relations, categories, moves = (labels(language, group) for group in ("strengths", "relations", "categories", "square"))
     yield Block("heading", say("configuration"))
     if attitudes := kept("attitude", "attitudes"):
         yield Block("heading", say("attitudes"), 3)
         for a in attitudes:
-            yield Block("bullet", said(a, f"**{a['issue']}**: {a['content']}") + _refs(a["evidence"][:4]) + _stand(a, language))
+            yield Block("bullet", f"**{_capital(a['issue'])}**: {said(a, a['content'])}" + _refs(a["evidence"][:4]) + _stand(a, language))
     ideologies = kept("ideology", "ideologies")
     for i in ideologies:
-        yield Block("heading", f"{i['name']} ({strengths[i['strength']]})", 3)
+        yield Block("heading", f"{_capital(i['name'])} ({strengths[i['strength']]})", 3)
         yield Block("paragraph", f"{_joined(i['definition'])} **{say('beliefs')}:** {said(i, '; '.join(i['beliefs']))}{_refs(i['evidence'][:6])}".strip())
         if i.get("group"):
             outside = i["outside"]
@@ -310,7 +311,7 @@ def _ideology(model: Mapping[str, Any], approved: Sequence[Mapping[str, Any]] | 
     if links := kept("link", "configuration"):
         yield Block("heading", say("relations"), 3)
         for x in links:
-            yield Block("bullet", said(x, f"**{x['source']}** {relations[x['relation']]} **{x['target']}**: {x['how']}") + _refs(x["evidence"][:3]))
+            yield Block("bullet", f"**{x['source']}** {relations[x['relation']]} **{x['target']}**: {said(x, x['how'])}" + _refs(x["evidence"][:3]))
     if arguments := kept("argument", "arguments"):
         yield Block("heading", say("arguments"), 3)
         yield Block("table", rows=[[say("claim"), say("warrant"), say("weak")],
@@ -318,11 +319,11 @@ def _ideology(model: Mapping[str, Any], approved: Sequence[Mapping[str, Any]] | 
     if model["schema"]:
         yield Block("heading", say("field.category"), 3)
         for x in model["schema"]:
-            yield Block("bullet", f"**{categories[x['category']].capitalize()}**: {x['content']}{_refs(x['evidence'][:4])}")
+            yield Block("bullet", f"**{_name(categories[x['category']])}**: {x['content']}{_refs(x['evidence'][:4])}")
     if square := kept("move", "square"):
         yield Block("heading", say("field.square"), 3)
         for x in square:
-            yield Block("bullet", said(x, f"**{moves[x['cell']].capitalize()}**: {_joined(x['content'], x['means'])}") + _refs(x["evidence"][:4]))
+            yield Block("bullet", f"**{_name(moves[x['cell']])}**: {_joined(said(x, x['content']), f"{say('means')}: {x['means']}" if x['means'] else '')}" + _refs(x["evidence"][:4]))
     if model["not_ideologies"]:
         yield Block("heading", say("not_ideology"), 3)
         for x in model["not_ideologies"]:
@@ -333,6 +334,16 @@ def _stand(item: Mapping[str, Any], language: str) -> str:
     """Whether an attitude or an argument supports or resists domination, when that is known."""
     orientation = item.get("orientation", "unclear")
     return "" if orientation == "unclear" else f" *({labels(language, 'orientations')[orientation]})*"
+
+
+def _capital(label: str) -> str:
+    """With a capital at the start: the rest keeps its own, as Us and Them do."""
+    return label[:1].upper() + label[1:]
+
+
+def _name(code: str) -> str:
+    """The name of a code without the explanation that follows it."""
+    return _capital(code.partition(":")[0])
 
 
 def _joined(*pieces: str) -> str:
@@ -438,7 +449,7 @@ def render_markdown(report: Report) -> bytes:
     lines = [f"# {report.title}", "", text(report.language, "report.kind"), ""]
     for block in report.blocks:
         if block.kind == "heading":
-            lines += [f"{'#' * block.level} {inline(block.text)}", ""]
+            lines += ["", f"{'#' * block.level} {inline(block.text)}", ""]
         elif block.kind == "bullet":
             lines.append(f"- {inline(block.text)}")
         elif block.kind == "table":
