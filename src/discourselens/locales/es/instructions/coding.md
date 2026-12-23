@@ -5,7 +5,7 @@ Lee el segmento entero y extrae todas las proposiciones que construyen una visi�
 Para cada proposición:
 - quote: fragmento literal y continuo, de 4 a 45 palabras, donde se ve la proposición.
 - proposition: qué se afirma, en una frase completa y explícita, con sus actores.
-- voice: {codes:voices}.
+- voice: quién tendría que responder si alguien protestara por la frase. {codes:voices}. Que falten las comillas no la hace del autor. Si el pasaje no lo aclara, unclear.
 - act: {codes:acts}.
 - actors: cada actor social presente u omitido. name con el nombre que usa el texto; side: {codes:sides}; role: {codes:roles}; evaluation de -2 (muy negativa) a 2 (muy positiva), según las palabras del texto y no según tu opinión.
 - category: qué casilla del esquema ideológico llena. {codes:categories}.
@@ -20,5 +20,7 @@ Para cada proposición:
 Códigos de devices: {codes:devices}.
 
 Cuidado con estos errores: llamar eufemismo a cualquier palabra suave; llamar metáfora a un uso literal; ver ocultación del agente en un sujeto omitido que el contexto recupera; atribuir al autor una voz citada; codificar solo lo negativo de Ellos y olvidar lo que se atenúa de Nosotros.
+
+Usa solo los códigos de cada lista. El que falta o no existe se cambia por un valor neutro, y el informe lo cuenta.
 
 Añade macro, la proposición global del segmento en una o dos frases, y function, para qué sirve este segmento dentro del documento.

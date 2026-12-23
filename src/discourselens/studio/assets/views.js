@@ -176,6 +176,7 @@ export function methodOf(host, context) {
     const taken = all.filter((p) => p.review && (p.review_by ?? null) === origin);
     return taken.length > 0 && t("reliability.reviewed_value", Object.fromEntries(["accepted", "edited", "rejected"].map((key) => [key, num(taken.filter((p) => p.review === key).length)])));
   };
+  const replaced = Object.entries(all.flatMap((p) => p.replaced ?? []).reduce((counts, key) => ({ ...counts, [key]: (counts[key] ?? 0) + 1 }), {}));
   const statements = new Map([...(found?.findings ?? []).map((f, i) => [`F${i + 1}`, f.claim]), ...(model?.attitudes ?? []).map((x, i) => [`A${i + 1}`, `${x.issue}: ${x.content}`]), ...(model?.square ?? []).map((x, i) => [`Q${i + 1}`, `${capital(code("square", x.cell))}: ${x.content}`]), ...(model?.arguments ?? []).map((x, i) => [`R${i + 1}`, x.claim]),
     ...(model?.ideologies ?? []).map((x, i) => [`I${i + 1}`, x.name]), ...(model?.configuration ?? []).map((x, i) => [`C${i + 1}`, `${x.source} ${code("relations", x.relation)} ${x.target}`]), ...(missing?.silences ?? []).map((x, i) => [`S${i + 1}`, x.expected])]);
   const dropped = (challenge?.verdicts ?? []).filter((v) => v.verdict === "drop");
@@ -192,6 +193,7 @@ export function methodOf(host, context) {
     h("section", { class: "part" }, heading(t("reliability.coverage")), facts([
       [t("reliability.read"), t("reliability.read_value", { read: num(read), total: num(total), share: percent(total ? read / total : 0) }), failed > 0 && ` ${tn("reliability.failed", failed)}`],
       [t("reliability.propositions"), num(all.length)], [t("reliability.unverified"), sum("unverified") ? t("reliability.unverified_value", { n: num(sum("unverified")) }) : "0"], [t("reliability.devices"), sum("devices_dropped") ? t("reliability.devices_value", { n: num(sum("devices_dropped")) }) : "0"],
+      [t("reliability.replaced"), all.some((p) => p.replaced) && (replaced.length ? t("reliability.replaced_value", { items: replaced.map(([key, n]) => `${t(`reliability.field_${key}`)}: ${num(n)}`).join("; ") }) : "0")],
       [t("reliability.reviewed"), reviews("page")], [t("reliability.recorded"), reviews("assistant")], [t("reliability.unsigned"), reviews(null)], [t("review.none"), num(all.filter((p) => !p.review).length)],
       [t("reliability.model"), readers.map((who) => h("p", {}, who))], [t("reliability.hypothesis"), config.hypothesis && t("study.hypothesis_blind")]])),
     h("section", { class: "part" }, heading(t("reliability.consistency"), t("reliability.consistency_help")), consistency ? [

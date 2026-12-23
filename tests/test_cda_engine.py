@@ -219,6 +219,28 @@ def test_invented_quotations_come_back_once_and_are_then_counted(project, revisi
     assert engine.segments(study)[0]["macro"] == "El barrio está en peligro"
 
 
+def test_a_voice_nobody_gave_is_not_the_authors(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    task = _until(engine, study, analyst, "segment")
+    assert '"voice": "author|endorsed|quoted|denied|hypothetical|unclear"' in task.output
+    answer = analyst.answer(task)
+    first, second, third = answer["propositions"][:3]
+    del first["voice"]
+    second["voice"] = "narrator"
+    third["actors"][0] |= {"side": "ours", "evaluation": None}
+    third["voice"] = "Quoted"  # a matter of spelling, not an unknown code
+    engine.submit(study, task.id, answer)
+    propositions = engine.propositions(study)
+    assert [p["voice"] for p in propositions[:4]] == ["unclear", "unclear", "quoted", "author"]
+    assert [p["replaced"] for p in propositions[:4]] == [["voice"], ["voice"], ["side", "evaluation"], []]
+    assert engine.tables(study)["coding"]["own_voice"] == len(propositions) - 3
+    # A correction gives the voice, but does not hide that the analyst had not given it.
+    assert engine.update_proposition(study, "P1.1", by="page", changes={"voice": "author"})["replaced"] == ["voice"]
+    assert "quedaron en el valor neutro: Voz, 2; Lado, 1; Evaluación, 1." in render(engine, study, "md").decode()
+
+
 def test_unread_stretches_are_pointed_out(project, revision):
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")

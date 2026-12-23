@@ -4,7 +4,8 @@
   "endorsed": "another voice that the text adopts",
   "quoted": "quoted voice",
   "denied": "position the text rejects",
-  "hypothetical": "hypothesis or condition"
+  "hypothetical": "hypothesis or condition",
+  "unclear": "it is not clear whose voice it is"
  },
  "acts": {
   "assertion": "assertion",

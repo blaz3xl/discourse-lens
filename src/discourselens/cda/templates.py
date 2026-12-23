@@ -1,4 +1,6 @@
-"""Shapes requested from the analyst, written as compact JSON skeletons."""
+"""Shapes requested from the analyst, written as compact JSON skeletons. A filled-in code would be copied: they list the options."""
+
+from .schema import ACTS, CATEGORIES, IMPLICIT, ROLES, SIDES, SQUARE, VOICES
 
 CONTEXT_ITEM = '{"value": "…", "basis": "text|researcher|source|background", "evidence": "…"}'
 
@@ -14,18 +16,18 @@ TEMPLATES: dict[str, str] = {
   "stake": {CONTEXT_ITEM}, "norm": {CONTEXT_ITEM},
   "orientation": "supports|resists|solidarity|accountability|equals|unclear", "why": "…"}}
 }}""",
-    "coding": """{
+    "coding": f"""{{
  "macro": "…", "function": "…",
- "propositions": [{
-  "quote": "…", "proposition": "…", "voice": "author", "act": "assertion",
-  "actors": [{"name": "…", "side": "us", "role": "agent", "evaluation": 1}],
-  "category": "goals", "square": "us_good", "issue": "…", "stance": "…",
-  "implicit": [{"content": "…", "trigger": "…", "kind": "presupposition"}],
-  "devices": [{"code": "lexicalization", "form": "…", "function": "…"}],
-  "topos": {"name": "danger", "data": "…", "warrant": "…", "conclusion": "…"},
-  "alternative": "…", "salience": 2
- }]
-}""",
+ "propositions": [{{
+  "quote": "…", "proposition": "…", "voice": "{'|'.join(VOICES)}", "act": "{'|'.join(ACTS)}",
+  "actors": [{{"name": "…", "side": "{'|'.join(SIDES)}", "role": "{'|'.join(ROLES)}", "evaluation": "-2|-1|0|1|2"}}],
+  "category": "{'|'.join(CATEGORIES)}", "square": "{'|'.join(SQUARE)}", "issue": "…", "stance": "…",
+  "implicit": [{{"content": "…", "trigger": "…", "kind": "{'|'.join(IMPLICIT)}"}}],
+  "devices": [{{"code": "…", "form": "…", "function": "…"}}],
+  "topos": null | {{"name": "…", "data": "…", "warrant": "…", "conclusion": "…"}},
+  "alternative": "…", "salience": "1|2|3"
+ }}]
+}}""",
     "consolidation": """{
  "actors": [{"label": "…", "members": ["…"], "side": "us|them|third|unclear", "why": "…", "queries": ["@…"]}],
  "issues": [{"label": "…", "members": ["…"]}]

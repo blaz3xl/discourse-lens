@@ -4,7 +4,8 @@
   "endorsed": "voz ajena que el texto hace suya",
   "quoted": "voz ajena citada",
   "denied": "posición que el texto rechaza",
-  "hypothetical": "hipótesis o condición"
+  "hypothetical": "hipótesis o condición",
+  "unclear": "no queda claro de quién es la voz"
  },
  "acts": {
   "assertion": "aserción",

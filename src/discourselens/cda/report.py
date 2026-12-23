@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import re
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from html import escape
@@ -199,6 +200,8 @@ def _checks(engine: StudyEngine, study_id: str, language: str, say: Callable[...
     """What the program checked, what the two codings share, and what was discarded or stayed wrong."""
     if unverified := sum(s.get("unverified", 0) for s in engine.segments(study_id)):
         yield Block("paragraph", say("unverified", n=unverified))
+    if replaced := Counter(k for p in engine.propositions(study_id, rejected=True) for k in p.get("replaced", ())):
+        yield Block("paragraph", say("replaced", items="; ".join(f"{say(f'field.{k}')}, {n}" for k, n in replaced.most_common())))
     if engine.stage(study_id, "hypothesis"):
         yield Block("paragraph", say("hypothesis_blind"))
     if consistency := engine.consistency(study_id):

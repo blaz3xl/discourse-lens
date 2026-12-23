@@ -98,6 +98,7 @@ Para cada proposición codificada, el programa busca la cita dentro de su segmen
 - Lo que se guarda y se muestra es el texto del documento, no la copia del analista.
 - Una cita que no aparece se devuelve una vez para que se corrija. Si vuelve a fallar, se descarta y se cuenta en el informe.
 - Un recurso cuya forma exacta no está en el segmento se descarta.
+- Un código que falta o no está en la lista se cambia por un valor neutro, y el informe dice cuántos fueron. Una voz sin indicar queda como «no queda claro», nunca como la del autor, y no entra en los recuentos de la voz propia.
 - Si un tercio o más de un segmento largo queda sin ninguna proposición, se pide una vez que se lea ese tramo.
 
 En el informe, cada referencia como [P3.7] remite al pasaje literal con su página o párrafo. P3.7 es la séptima proposición guardada del segmento 3.

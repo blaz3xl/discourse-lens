@@ -275,7 +275,7 @@ class StudyEngine:
         payload = json.loads(row["payload_json"])
         if changes:
             allowed = {k: v for k, v in changes.items() if k in Proposition.model_fields and k != "quote"}
-            payload |= Proposition.model_validate({**payload, **allowed}).model_dump(exclude={"quote"})
+            payload |= Proposition.model_validate({**payload, **allowed}).model_dump(exclude={"quote", "replaced"})
             review = "edited"
         if review:
             payload["review_by"] = by

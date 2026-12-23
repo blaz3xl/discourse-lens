@@ -98,6 +98,7 @@ For each coded proposition the program looks for the quotation inside its segmen
 - What is stored and shown is the text of the document, not the analyst's copy.
 - A quotation that is not found is returned once for correction. If it fails again it is discarded and counted in the report.
 - A device whose exact form is not in the segment is discarded.
+- A code that is missing or not in the list is changed for a neutral value, and the report says how many there were. A voice that is not given stays as "not clear", never as the author's, and is left out of the counts of the text's own voice.
 - If a third or more of a long segment has no proposition, the analyst is asked once to read that stretch.
 
 In the report, each reference such as [P3.7] leads to the literal passage with its page or paragraph. P3.7 is the seventh proposition stored for segment 3.

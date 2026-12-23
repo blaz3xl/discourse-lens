@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 from collections.abc import Collection
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    model_validator,
+)
 
 # Labels live in locales/<language>/codes.json under the same names.
-VOICES = ("author", "endorsed", "quoted", "denied", "hypothetical")
+VOICES = ("author", "endorsed", "quoted", "denied", "hypothetical", "unclear")
 ACTS = ("assertion", "accusation", "promise", "demand", "warning", "praise", "question", "justification", "definition", "narration", "proposal", "recommendation")
 CATEGORIES = ("identity", "activities", "goals", "norms_values", "group_relations", "resources", "none")
 SIDES = ("us", "them", "third", "unclear")
@@ -37,11 +43,15 @@ def _clean(value: object) -> object:
 Text = Annotated[str, BeforeValidator(_clean)]
 
 
+def _key(value: object) -> str:
+    return str(value or "").strip().casefold().replace(" ", "_").replace("-", "_")
+
+
 def _code(options: Collection[str], default: str):
     """Accept the code whatever its case; an unknown one becomes the neutral value."""
 
     def normalise(value: object) -> str:
-        key = str(value or "").strip().casefold().replace(" ", "_").replace("-", "_")
+        key = _key(value)
         return key if key in options else default
 
     return BeforeValidator(normalise)
@@ -80,7 +90,7 @@ class Topos(Model):
 class Proposition(Model):
     quote: Text = Field(min_length=3)
     proposition: Text = Field(min_length=5)
-    voice: Annotated[str, _code(VOICES, "author")] = "author"
+    voice: Annotated[str, _code(VOICES, "unclear")] = "unclear"  # never the author's for want of an answer
     act: Annotated[str, _code(ACTS, "assertion")] = "assertion"
     actors: list[Actor] = Field(default_factory=list)
     category: Annotated[str, _code(CATEGORIES, "none")] = "none"
@@ -92,6 +102,18 @@ class Proposition(Model):
     topos: Topos | None = None
     alternative: Text = ""
     salience: Annotated[int, BeforeValidator(lambda v: max(1, min(3, round(float(v or 1)))))] = 1
+    replaced: list[str] = Field(default_factory=list)  # codes that were missing or unknown: a neutral value stands in their place
+
+    @model_validator(mode="before")
+    @classmethod
+    def _note_replaced(cls, value: Any) -> Any:
+        if not isinstance(value, dict):
+            return value
+        actors = [a for a in value["actors"] if isinstance(a, dict)] if isinstance(value.get("actors"), list) else []
+        return value | {"replaced": [
+            *(k for k, codes in (("voice", VOICES), ("act", ACTS), ("category", CATEGORIES), ("square", SQUARE)) if _key(value.get(k)) not in codes),
+            *(k for a in actors for k, codes in (("side", SIDES), ("role", ROLES)) if _key(a.get(k)) not in codes),
+            *("evaluation" for a in actors if a.get("evaluation") is None)]}
 
 
 class SegmentCoding(Model):
