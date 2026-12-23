@@ -294,7 +294,7 @@
   "collinear": "Dos rasgos dicen lo mismo o uno no varía. Quita uno.",
   "no_event": "El suceso no ocurre en ningún texto.",
   "small_group": "Hay grupos con menos de 5 textos: el resultado es solo descriptivo.",
-  "lengths_differ": "Los textos tienen longitudes muy distintas. Los cortos se censuran pronto y pesan menos al final de la curva.",
+  "lengths_differ": "Los textos tienen longitudes muy distintas. En uno largo hay más sitio para que algo aparezca, así que parte de la diferencia puede deberse a la longitud.",
   "in_sample": "El corte se eligió con estos mismos textos: su acierto será algo menor con textos nuevos.",
   "marker_not_diagnosis": "Un marcador dice que algo es frecuente, no por qué. Lee los ejemplos antes de interpretarlo.",
   "small_reference": "Hay menos de 120 textos de referencia: los límites de lo habitual son provisionales.",

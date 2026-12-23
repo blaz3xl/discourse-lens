@@ -61,6 +61,8 @@
   "all_texts": "All texts",
   "censored": "censored: observation ends before it happens",
   "at_risk": "At risk",
+  "ended": "a text that ends without mentioning it",
+  "running": "Texts still going that have not mentioned it",
   "cut": "cut-off",
   "sensitivity": "Sensitivity",
   "specificity": "specificity",
@@ -963,7 +965,8 @@
    "units": "The two codings",
    "level": "Type of data",
    "focus": "Groups of interest",
-   "quotations": "Count quotations too"
+   "quotations": "Count quotations too",
+   "axis": "Measure by"
   },
   "help": {
    "query": "A word, or @ and a lemma to find all its forms.",
@@ -988,7 +991,12 @@
    "groups_optional": "Optional. With two or more groups, their curves are compared.",
    "usual": "They give the usual values. With 20 or more the range is calculated; with 120 it is solid.",
    "focus": "Names separated by commas, for example: migrants, young people. If left empty, the groups named in the text are used.",
-   "quotations": "What is in quotation marks usually belongs to someone else."
+   "quotations": "What is in quotation marks usually belongs to someone else.",
+   "axis": "Words show how much has to be read. Position lets you compare texts of different length."
+  },
+  "axis": {
+   "words": "Words from the start",
+   "position": "Position in the text (%)"
   },
   "col": {
    "item": "Word",
@@ -1068,7 +1076,10 @@
    "share": "Proportion",
    "state": "Against the usual",
    "percentile": "Percentile",
-   "harm": "Name a harm"
+   "harm": "Name a harm",
+   "never": "Does not appear",
+   "half": "Half of them mention it by",
+   "position": "Position"
   },
   "apart": "The groups hardly overlap in time, so the hazard ratio cannot be calculated. Compare the curves and the log-rank test.",
   "no_others": "You have chosen every text. Take some out of the selection to use them here."
@@ -1200,10 +1211,11 @@
   "first_occurrence": {
    "name": "First occurrence",
    "does": "How long each text takes to mention something for the first time.",
-   "more": "Time is measured in words. A text that ends without mentioning it is not discarded: it counts as censored, because all that is known is that it had not appeared by then.",
-   "axis": "words from the start",
-   "chart": "Texts that have not mentioned it yet",
-   "note": "Kaplan-Meier curve with its 95% confidence band. It drops each time a text mentions it.",
+   "more": "The curve counts every text, including those that end without mentioning it: it is already known that they do not. That is why it can stay below 100%. If those texts were removed as they end, it would seem to appear more often than it does.",
+   "summary": "It appears in {events} of {n} texts ({share}).",
+   "chart": "Texts where it has already appeared",
+   "note": "Share of all the texts, with its 95% interval. It rises each time a text mentions it.",
+   "rate": "What follows compares something else: the rate. That is, how often it appears at each moment among the texts that have not ended and do not mention it yet.",
    "table": "First occurrence in each text"
   },
   "survival": {

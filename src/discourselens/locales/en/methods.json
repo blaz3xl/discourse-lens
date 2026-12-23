@@ -132,11 +132,18 @@
   "caution": "The cut-off is optimistic in the texts used to choose it: confirm it with new ones.",
   "source": "Hanley and McNeil (1982); Youden (1950)"
  },
+ "incidence": {
+  "name": "Cumulative incidence",
+  "formula": "texts where it has already appeared / all the texts",
+  "reads": "The share of all the texts in which it has already appeared at each point. Half of them is where the curve reaches 50%.",
+  "caution": "A finished text has been seen whole: if it does not mention it, it never will, so it stays in the count. The Kaplan-Meier curve would remove it at its end and give too high a share.",
+  "source": "Austin, Lee and Fine (2016)"
+ },
  "kaplan_meier": {
   "name": "Kaplan-Meier",
   "formula": "S(t) = Π (1 − events / at risk)",
   "reads": "Share of texts in which the event has not happened yet at each point, counted in words or days.",
-  "caution": "Texts where it never happens are censored at their end. Reading ends because the text ends, so compare texts of similar length.",
+  "caution": "It assumes that a case no longer observed would have gone on like the rest. It does not suit what ended for good without the event, such as a finished text: use First occurrence for that.",
   "source": "Kaplan and Meier (1958)"
  },
  "log_rank": {
@@ -149,7 +156,7 @@
  "hazard_ratio": {
   "name": "Hazard ratio (Cox)",
   "formula": "exp(β) in h(t) = h0(t)·exp(βx)",
-  "reads": "How many times faster the event occurs in one group at any given moment. Above 1, sooner.",
+  "reads": "How many times faster the event occurs in one group at any given moment, among the cases still running. Above 1, sooner.",
   "caution": "It needs a time axis and proportional hazards. It does not measure how much of something a text has.",
   "source": "Cox (1972)"
  },

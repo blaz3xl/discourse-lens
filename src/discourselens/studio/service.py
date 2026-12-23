@@ -225,9 +225,9 @@ class Workspace:
         texts = self.texts([*(documents or ()), *positive] if documents else None)
         return outcome_lab.outcome_model(texts, [int(t.revision_id in chosen) for t in texts], features)
 
-    def _lab_first_occurrence(self, documents, query, groups=None):
+    def _lab_first_occurrence(self, documents, query, groups=None, axis="words"):
         found = self.groups(groups) if groups else {"": self.texts(documents)}
-        return outcome_lab.first_occurrence(found, query)
+        return outcome_lab.first_occurrence(found, query, axis)
 
     def _lab_survival(self, documents, times, events, groups):
         return outcome_lab.survival(times, events, groups)

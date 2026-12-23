@@ -294,7 +294,7 @@
   "collinear": "Two features say the same thing or one does not vary. Remove one.",
   "no_event": "The event does not occur in any text.",
   "small_group": "Some groups have fewer than 5 texts: the result is only descriptive.",
-  "lengths_differ": "The texts differ greatly in length. Short ones are censored early and weigh less at the end of the curve.",
+  "lengths_differ": "The texts differ greatly in length. A long one has more room for something to appear, so part of a difference may come from length.",
   "in_sample": "The cut-off was chosen with these same texts: its accuracy will be somewhat lower with new ones.",
   "marker_not_diagnosis": "A marker says that something is frequent, not why. Read the examples before interpreting it.",
   "small_reference": "There are fewer than 120 reference texts: the limits of what is usual are provisional.",

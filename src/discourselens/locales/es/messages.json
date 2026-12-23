@@ -81,6 +81,7 @@
  "lab.two_groups": "Define al menos dos grupos de documentos.",
  "lab.unit": "La unidad debe ser forma, lema o lema con categoría.",
  "lab.unnamed": "texto",
+ "outcomes.axis": "El eje es words (palabras leídas) o position (posición en el texto).",
  "outcomes.both": "Hacen falta textos con y sin el resultado.",
  "outcomes.counts": "Escribe cuatro recuentos enteros, sin negativos.",
  "outcomes.features": "Elige entre 1 y 8 rasgos.",

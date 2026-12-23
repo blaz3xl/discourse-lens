@@ -61,6 +61,8 @@
   "all_texts": "Todos los textos",
   "censored": "censurado: la observación acaba sin que ocurra",
   "at_risk": "En riesgo",
+  "ended": "un texto que acaba sin mencionarlo",
+  "running": "Textos que siguen y aún no lo mencionan",
   "cut": "corte",
   "sensitivity": "Sensibilidad",
   "specificity": "especificidad",
@@ -963,7 +965,8 @@
    "units": "Las dos codificaciones",
    "level": "Tipo de datos",
    "focus": "Grupos que interesan",
-   "quotations": "Contar también las citas"
+   "quotations": "Contar también las citas",
+   "axis": "Medir por"
   },
   "help": {
    "query": "Una palabra, o @ y un lema para encontrar todas sus formas.",
@@ -988,7 +991,12 @@
    "groups_optional": "Opcional. Con dos grupos o más, se comparan sus curvas.",
    "usual": "Dan los valores habituales. Con 20 o más se calcula el intervalo; con 120, es sólido.",
    "focus": "Nombres separados por comas, por ejemplo: migrantes, jóvenes. Si lo dejas vacío, se buscan los grupos que nombra el texto.",
-   "quotations": "Lo que va entre comillas suele ser de otra persona."
+   "quotations": "Lo que va entre comillas suele ser de otra persona.",
+   "axis": "En palabras se ve cuánto hay que leer. La posición permite comparar textos de distinta longitud."
+  },
+  "axis": {
+   "words": "Palabras desde el comienzo",
+   "position": "Posición en el texto (%)"
   },
   "col": {
    "item": "Palabra",
@@ -1068,7 +1076,10 @@
    "share": "Proporción",
    "state": "Respecto a lo habitual",
    "percentile": "Percentil",
-   "harm": "Nombran un daño"
+   "harm": "Nombran un daño",
+   "never": "No aparece",
+   "half": "La mitad ya lo menciona en",
+   "position": "Posición"
   },
   "apart": "Los grupos apenas coinciden en el tiempo, así que el hazard ratio no se puede calcular. Compara las curvas y la prueba log-rank.",
   "no_others": "Has elegido todos los textos. Quita alguno de la selección para usarlo aquí."
@@ -1200,10 +1211,11 @@
   "first_occurrence": {
    "name": "Primera aparición",
    "does": "Cuánto tarda cada texto en mencionar algo por primera vez.",
-   "more": "El tiempo se mide en palabras. Un texto que termina sin mencionarlo no se descarta: cuenta como censurado, porque solo se sabe que hasta ahí no apareció.",
-   "axis": "palabras desde el comienzo",
-   "chart": "Textos que aún no lo han mencionado",
-   "note": "Curva de Kaplan-Meier con su banda de confianza del 95 %. Baja cada vez que un texto lo menciona.",
+   "more": "La curva cuenta todos los textos, también los que terminan sin mencionarlo: ya se sabe que no lo mencionan. Por eso puede quedarse por debajo del 100 %. Si esos textos se retiraran al terminar, parecería que aparece más a menudo de lo que aparece.",
+   "summary": "Aparece en {events} de {n} textos ({share}).",
+   "chart": "Textos en los que ya ha aparecido",
+   "note": "Parte de todos los textos, con su intervalo del 95 %. Sube cada vez que un texto lo menciona.",
+   "rate": "Lo que sigue compara otra cosa: el ritmo. Es decir, con qué frecuencia aparece en cada momento entre los textos que no han terminado y aún no lo mencionan.",
    "table": "Primera aparición en cada texto"
   },
   "survival": {

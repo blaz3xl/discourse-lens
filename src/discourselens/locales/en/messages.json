@@ -81,6 +81,7 @@
  "lab.two_groups": "Define at least two groups of documents.",
  "lab.unit": "The unit must be form, lemma or lemma with part of speech.",
  "lab.unnamed": "text",
+ "outcomes.axis": "The axis is words (words read) or position (position in the text).",
  "outcomes.both": "Texts with and without the outcome are both needed.",
  "outcomes.counts": "Enter four whole counts, none negative.",
  "outcomes.features": "Choose between 1 and 8 features.",

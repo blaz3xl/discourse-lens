@@ -44,6 +44,8 @@ const groupsOf = (values) => {
   return found;
 };
 const inside = (context, found) => { const ids = new Set(context.documents()); return Object.fromEntries(Object.entries(found).map(([name, members]) => [name, members.filter((id) => ids.has(id))]).filter(([, members]) => members.length)); };
+/** The groups when there are two or more; without them, the chosen texts go together. */
+const grouped = (values, context) => { const found = inside(context, groupsOf(values)); return Object.keys(found).length > 1 ? { groups: found } : {}; };
 const named = (rows) => {
   const kept = rows.filter((r) => r.query.trim());
   if (!kept.length) throw new Error(t("lab.need_query"));
@@ -253,9 +255,17 @@ export const TOOLS = {
     show: (r) => cuts(r),
   },
   first_occurrence: {
-    group: "statistics", warnings: APART, fields: [word(), { key: "groups", kind: "groups", default: { names: [], of: {} }, optional: true }], build(v, context) { const found = inside(context, groupsOf(v)); return Object.keys(found).length > 1 ? { query: v.query, groups: found } : { query: v.query }; },
-    show: (r) => [...times(r, t("tool.first_occurrence.axis"), t("tool.first_occurrence.chart"), t("tool.first_occurrence.note")),
-      table({ caption: t("tool.first_occurrence.table"), name: "first-occurrence", rows: r.rows, sort: [2, "ascending"], columns: [col("document", (x) => x.document, { show: (x) => link(x.document, `#/reading/${x.revision_id}`) }), r.groups.length > 1 && col("group", (x) => x.group), amount("words_before", (x) => x.time), col("event", (x) => t(x.event ? "lab.appears" : "lab.never")), col("location", (x) => x.location || "—")] })],
+    group: "statistics", warnings: APART, fields: [word(), { key: "axis", kind: "select", default: "words", options: () => ["words", "position"].map((key) => [key, t(`lab.axis.${key}`)]), help: "axis" }, { key: "groups", kind: "groups", default: { names: [], of: {} }, optional: true }],
+    build: (v, context) => ({ query: v.query, axis: v.axis, ...grouped(v, context) }),
+    show(r) {
+      const place = (value) => (r.axis === "position" ? percent(value / 100) : num(value));
+      const [n, events] = ["n", "events"].map((key) => r.groups.reduce((sum, g) => sum + g[key], 0));
+      return [summary(t("tool.first_occurrence.summary", { events: num(events), n: num(n), share: percent(events / n) })),
+        survivalCurves(r.groups, { title: t("tool.first_occurrence.chart"), note: t("tool.first_occurrence.note"), name: "first-occurrence", axis: t(`lab.axis.${r.axis}`), rising: true }),
+        table({ caption: t("lab.groups_table"), name: "groups", rows: r.groups, columns: [col("group", (g) => g.group || t("chart.all_texts")), amount("texts", (g) => g.n), amount("events", (g) => g.events), col("share", (g) => g.share, { number: true, show: (g) => percent(g.share) }), col("never", (g) => g.never / g.n, { number: true, show: (g) => percent(g.never / g.n) }), col("half", (g) => g.half, { number: true, show: (g) => (g.half === null ? t("lab.not_reached") : place(g.half)) })] }),
+        rates(r, t("tool.first_occurrence.rate")),
+        table({ caption: t("tool.first_occurrence.table"), name: "first-occurrence", rows: r.rows, sort: [r.groups.length > 1 ? 2 : 1, "ascending"], columns: [col("document", (x) => x.document, { show: (x) => link(x.document, `#/reading/${x.revision_id}`) }), r.groups.length > 1 && col("group", (x) => x.group), amount("words_before", (x) => (x.event ? x.words : null)), col("position", (x) => (x.event ? x.position : null), { number: true, show: (x) => percent(x.event ? x.position / 100 : null) }), amount("words", (x) => x.length), col("event", (x) => t(x.event ? "lab.appears" : "lab.never")), col("location", (x) => x.location || "—")] })];
+    },
   },
   survival: {
     group: "statistics", warnings: APART, texts: false, example: ["rows"], fields: [{ key: "rows", kind: "lines", default: "", help: "survival" }],
@@ -293,6 +303,12 @@ function times(r, axis, title, note) {
   const label = (g) => g.group || t("chart.all_texts");
   return [survivalCurves(r.groups, { title, note, name: "kaplan-meier", axis }),
     table({ caption: t("lab.groups_table"), name: "groups", rows: r.groups, columns: [col("group", label), amount("n", (g) => g.n), amount("events", (g) => g.events), amount("censored", (g) => g.censored), col("median", (g) => g.median, { number: true, show: (g) => (g.median === null ? t("lab.not_reached") : num(g.median)) })] }),
+    rates(r)];
+}
+
+/** How fast it happens in each group, among the cases still running. */
+function rates(r, note) {
+  return [note && (r.log_rank || r.hazard) && h("p", { class: "help measure" }, note),
     r.log_rank && results([[t("lab.col.log_rank"), fixed(r.log_rank.statistic)], [t("lab.col.p"), pvalue(r.log_rank.p)]]),
     r.hazard && intervals(r.hazard.terms.map((x) => ({ label: x.term, value: x.hazard_ratio, low: x.low, high: x.high, p: x.p })), { title: t("lab.hazard"), note: t("lab.hazard_note", { reference: r.hazard.reference }), name: "hazard-ratio", log: true, axis: t("lab.hazard_axis") })];
 }

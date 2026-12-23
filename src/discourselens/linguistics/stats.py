@@ -848,6 +848,27 @@ def kaplan_meier(times: Sequence[float], events: Sequence[int]) -> dict[str, Any
     return {"steps": steps, "median": median, "n": len(times), "events": sum(events), "censored": len(times) - sum(events)}
 
 
+def cumulative_incidence(times: Sequence[float], events: Sequence[int]) -> dict[str, Any]:
+    """Share of all the units where the event has already happened, when each one was followed to its end.
+
+    A unit that ends without the event will never have it: its end is a competing event, not censoring
+    (Austin, Lee & Fine 2016). With nothing censored the estimate is this share, with a Wilson interval.
+    """
+    if len(times) != len(events) or not times:
+        raise ValueError("each unit needs a time and an event indicator")
+    happened, half = 0, None
+    steps: list[dict[str, float]] = []
+    for time in sorted({t for t, e in zip(times, events, strict=True) if e}):
+        new = sum(1 for t, e in zip(times, events, strict=True) if e and t == time)
+        happened += new
+        low, high = wilson_interval(happened, len(times))
+        steps.append({"time": time, "at_risk": sum(1 for t in times if t >= time), "events": new,
+                      "share": happened / len(times), "low": low, "high": high})
+        if half is None and 2 * happened >= len(times):
+            half = time
+    return {"steps": steps, "half": half, "n": len(times), "events": happened}
+
+
 def log_rank(groups: Sequence[tuple[Sequence[float], Sequence[int]]]) -> dict[str, float]:
     """Log-rank test for two groups of (times, events)."""
     if len(groups) != 2:

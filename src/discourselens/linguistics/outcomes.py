@@ -94,22 +94,35 @@ def survival(times: Sequence[float], events: Sequence[int], groups: Sequence[str
     """Kaplan-Meier per group, log-rank and hazard ratio against the first group."""
     if not times or not len(times) == len(events) == len(groups) or min(times) < 0 or not set(events) <= {0, 1}:
         raise LocalizedError("outcomes.length")
-    names = list(dict.fromkeys(groups))
-    warnings: list[str] = [] if sum(events) else ["no_event"]
-    curves, samples = [], []
-    for name in names:
-        t = [v for v, g in zip(times, groups, strict=True) if g == name]
-        e = [v for v, g in zip(events, groups, strict=True) if g == name]
-        samples.append((t, e))
+    curves = []
+    for name, (t, e) in _samples(times, events, groups).items():
         curve: dict[str, Any] = stats.kaplan_meier(t, e)
         curves.append({"group": name, "n": curve["n"], "events": curve["events"], "censored": curve["censored"], "median": curve["median"],
                        "last": max(t), "censored_at": sorted(v for v, happened in zip(t, e, strict=True) if not happened),
-                       "steps": [{k: round(v, 4) for k, v in step.items()} for step in curve["steps"]]})
-    result: dict[str, Any] = {"groups": curves, "log_rank": None, "hazard": None, "warnings": warnings, "methods": ["kaplan_meier"]}
-    if len(names) > 1 and min(len(t) for t, _ in samples) < 5:
+                       "steps": _rounded(curve["steps"])})
+    rates = _rates(times, events, groups)
+    return {"groups": curves, **rates, "methods": ["kaplan_meier", *rates["methods"]]}
+
+
+def _samples(times: Sequence[float], events: Sequence[int], groups: Sequence[str]) -> dict[str, tuple[list[float], list[int]]]:
+    return {name: ([v for v, g in zip(times, groups, strict=True) if g == name], [v for v, g in zip(events, groups, strict=True) if g == name])
+            for name in dict.fromkeys(groups)}
+
+
+def _rounded(steps: Sequence[Mapping[str, float]]) -> list[dict[str, float]]:
+    return [{k: round(v, 4) for k, v in step.items()} for step in steps]
+
+
+def _rates(times: Sequence[float], events: Sequence[int], groups: Sequence[str]) -> dict[str, Any]:
+    """How fast the event comes among the units still running: log-rank and hazard ratio against the first group."""
+    samples = _samples(times, events, groups)
+    names = list(samples)
+    warnings: list[str] = [] if sum(events) else ["no_event"]
+    result: dict[str, Any] = {"log_rank": None, "hazard": None, "warnings": warnings, "methods": []}
+    if len(names) > 1 and min(len(t) for t, _ in samples.values()) < 5:
         warnings.append("small_group")
     if len(names) == 2 and sum(events):
-        test = stats.log_rank(samples)
+        test = stats.log_rank(list(samples.values()))
         result["log_rank"] = {"statistic": round(test["statistic"], 3), "p": round(test["p"], 5)}
         result["methods"].append("log_rank")
     if len(names) > 1 and sum(events):
@@ -122,26 +135,37 @@ def survival(times: Sequence[float], events: Sequence[int], groups: Sequence[str
     return result
 
 
-def first_occurrence(groups: Mapping[str, Sequence[AnnotatedText]], query: str) -> dict[str, Any]:
-    """Words read until something first appears; texts where it never does are censored at their end."""
+def first_occurrence(groups: Mapping[str, Sequence[AnnotatedText]], query: str, axis: str = "words") -> dict[str, Any]:
+    """Share of all the texts where something has already appeared, by words read or by position in the text.
+
+    A finished text without it never has it, so it stays in the count to the end.
+    """
+    if axis not in {"words", "position"}:
+        raise LocalizedError("outcomes.axis")
     compiled = compile_query(query)
     rows = []
     for name, texts in groups.items():
         for text in texts:
-            before = 0
             hit = next(iter(compiled.find(text.tokens, text.sentences, text.index)), None)
-            if hit is not None:
-                before = sum(1 for token in text.tokens[: hit[0]] if token.is_word)
+            size = len(text.words)
+            before = size if hit is None else sum(1 for token in text.tokens[: hit[0]] if token.is_word)
             rows.append({"document": text.name, "revision_id": text.revision_id, "group": name, "event": int(hit is not None),
-                         "time": before if hit is not None else len(text.words),
+                         "words": before, "position": round(100 * before / max(1, size), 1), "length": size,
                          "location": text.location(text.tokens[hit[0]].start) if hit is not None else ""})
     if not rows:
         raise LocalizedError("lab.no_texts")
-    result = survival([r["time"] for r in rows], [r["event"] for r in rows], [r["group"] for r in rows])
-    sizes = [len(t.words) for texts in groups.values() for t in texts]
-    if max(sizes) > 3 * max(1, min(sizes)):
-        result["warnings"].append("lengths_differ")
-    return result | {"rows": rows, "query": query}
+    times, events, names = [r[axis] for r in rows], [r["event"] for r in rows], [r["group"] for r in rows]
+    curves = []
+    for name, (t, e) in _samples(times, events, names).items():
+        curve: dict[str, Any] = stats.cumulative_incidence(t, e)
+        curves.append({"group": name, "n": curve["n"], "events": curve["events"], "never": curve["n"] - curve["events"],
+                       "share": round(curve["events"] / curve["n"], 4), "half": curve["half"],
+                       "last": 100 if axis == "position" else max(r["length"] for r in rows if r["group"] == name),
+                       "ended_at": sorted(v for v, happened in zip(t, e, strict=True) if not happened), "steps": _rounded(curve["steps"])})
+    rates = _rates(times, events, names)
+    if max(r["length"] for r in rows) > 3 * max(1, min(r["length"] for r in rows)):
+        rates["warnings"].append("lengths_differ")
+    return {"groups": curves, **rates, "methods": ["incidence", *rates["methods"]], "rows": rows, "query": query, "axis": axis}
 
 
 def _mean(values: Sequence[float]) -> float:

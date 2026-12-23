@@ -132,11 +132,18 @@
   "caution": "El punto de corte sale optimista en los textos con los que se eligió: confírmalo con otros nuevos.",
   "source": "Hanley y McNeil (1982); Youden (1950)"
  },
+ "incidence": {
+  "name": "Incidencia acumulada",
+  "formula": "textos en los que ya ha aparecido / todos los textos",
+  "reads": "En qué parte de todos los textos ha aparecido ya en cada punto. La mitad se alcanza cuando la curva llega al 50 %.",
+  "caution": "Un texto acabado se ha visto entero: si no lo menciona, ya no lo hará, y por eso sigue en la cuenta. La curva de Kaplan-Meier lo retiraría al terminar y daría una parte demasiado alta.",
+  "source": "Austin, Lee y Fine (2016)"
+ },
  "kaplan_meier": {
   "name": "Kaplan-Meier",
   "formula": "S(t) = Π (1 − sucesos / en riesgo)",
   "reads": "Proporción de textos en los que el suceso aún no ha ocurrido en cada punto, contado en palabras o en días.",
-  "caution": "Los textos donde nunca ocurre quedan censurados en su final. El texto se acaba, así que compara textos de longitud parecida.",
+  "caution": "Supone que un caso que se deja de observar habría seguido como los demás. No sirve para lo que terminó del todo sin que ocurriera, como un texto acabado: para eso está Primera aparición.",
   "source": "Kaplan y Meier (1958)"
  },
  "log_rank": {
@@ -149,7 +156,7 @@
  "hazard_ratio": {
   "name": "Hazard ratio (Cox)",
   "formula": "exp(β) en h(t) = h0(t)·exp(βx)",
-  "reads": "Cuántas veces más rápido ocurre el suceso en un grupo en cada momento. Por encima de 1, antes.",
+  "reads": "Cuántas veces más rápido ocurre el suceso en un grupo en cada momento, entre los casos que siguen en marcha. Por encima de 1, antes.",
   "caution": "Necesita un eje de tiempo y riesgos proporcionales. No mide cuánto de algo tiene un texto.",
   "source": "Cox (1972)"
  },

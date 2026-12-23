@@ -147,6 +147,15 @@ def test_survival_analysis_on_remission_data():
     assert cox["terms"][0]["error"] == pytest.approx(0.412, abs=1e-3)
 
 
+def test_incidence_is_the_share_of_all_the_units_and_the_other_curve_is_higher():
+    times, events = [200] * 5 + [500] * 5, [0] * 5 + [1] * 5
+    curve = stats.cumulative_incidence(times, events)
+    assert curve["steps"][-1]["share"] == 0.5
+    assert (curve["steps"][-1]["low"], curve["steps"][-1]["high"]) == stats.wilson_interval(5, 10)
+    assert stats.kaplan_meier(times, events)["steps"][-1]["survival"] == 0
+    assert stats.cumulative_incidence(PLACEBO, [1] * 21)["half"] == stats.kaplan_meier(PLACEBO, [1] * 21)["median"]
+
+
 def test_logistic_regression_equals_the_odds_ratio_of_a_two_by_two_table():
     cases = [[1]] * 40 + [[0]] * 40
     outcomes = [1] * 30 + [0] * 10 + [1] * 15 + [0] * 25
