@@ -20,6 +20,16 @@ A study first builds a **context model**: genre, date, place, occasion, the acti
 
 The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. All four cells must be filled, even to say that one is empty. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
 
+### From label to explanation
+
+Saying that a text uses a metaphor is not analysing it. Van Dijk asks three things of every form, and here each finding has to give them:
+
+1. **Which other forms it works with.** It must cite another passage, where the other form is.
+2. **What it invites readers to picture, take as known or think.** It is what the text proposes. Whether readers accept it cannot be known by reading the text.
+3. **What it does in society**: which group gains or loses, in which conflict, and whether that supports domination, resists it or neither. It must name an actor of the study or say that it cannot be established.
+
+The program checks that all three are there, that the passage exists and that the group has a name. It cannot check that the explanation is good. The critical examination, the essay and the report receive the three steps.
+
 ### Practical argumentation
 
 Political texts argue for doing something. For three to six main arguments, the analyst writes down the claim, circumstances, goal, value, means, warrant and weakest premise. This follows the premise scheme of Fairclough and Fairclough. Their critical questions are not run one by one: the weakest premise stands in for them.
@@ -40,7 +50,7 @@ A topos is a general rule that lets an argument pass from data to conclusion. He
 | 2. Coding | Codes every segment: literal quotation, proposition, voice, speech act, actors, schema category, square cell, issue, implicit meaning, devices, topos, alternative wording, salience | Quotations, devices, topoi and uncovered stretches |
 | 3. Second coding | Codes one segment in five again (not in MCP studies) | Compares both codings |
 | 4. Actors and issues | Groups names that refer to the same actor or issue and writes searches for each actor | That the searches are valid |
-| 5. Findings | Writes 8 to 12 claims about how the text builds its version of reality | At least five findings, three levels, two passages each, an alternative, a function and a rival reading |
+| 5. Findings | Writes 8 to 12 claims about how the text builds its version of reality and explains each one in three steps | At least five findings, three levels, two passages each, the three steps, an alternative and a rival reading |
 | 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | All slots and cells; a rival ideology; a "central" ideology needs four passages from at least two thirds of the text |
 | 7. Silences and surprises | Proposes what is missing but could be expected, with searches that would find it | Runs those searches on the documents |
 | 8. Critical examination | Tries to prove each finding, ideology, relation and silence wrong: keep, revise or drop | That every item gets a verdict |

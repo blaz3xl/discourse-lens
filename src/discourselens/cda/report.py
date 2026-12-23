@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import io
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from html import escape
+from typing import Any
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from ..locales import instruction, labels, text
@@ -85,8 +86,13 @@ def build(engine: StudyEngine, study_id: str) -> Report:
             blocks += [Block("heading", text(language, f"cda.section.{key}")), *_prose(section["text"], 3)]
             problems += section.get("problems", [])
 
+    approved = {item["id"]: item for item in engine.approved(study_id)} if challenge else None
+    if approved and (explained := [i for i in approved.values() if i["kind"] == "finding"]):
+        blocks += [Block("heading", say("findings")), Block("paragraph", say("findings_help"))]
+        for finding in explained:
+            blocks += _finding(finding, say)
+
     if ideology:
-        approved = {item["id"]: item for item in engine.approved(study_id)} if challenge else None
         shown = (ideology["ideologies"] if approved is None else [i for i in approved.values() if i["kind"] == "ideology"])
         blocks.append(Block("heading", say("configuration")))
         if shown:
@@ -183,6 +189,21 @@ def build(engine: StudyEngine, study_id: str) -> Report:
             place = f"{p['document']}, {p['location']}" if several else p["location"]
             blocks.append(Block("evidence", f"«{p['quote']}» ({place}). {p['proposition']}", anchor=p["id"]))
     return Report(study["title"], language, blocks, {p["id"]: p["location"] for p in every})
+
+
+def _finding(f: Mapping[str, Any], say: Callable[..., str]) -> list[Block]:
+    """The thesis, how the form works, what it does to readers and in society, and what speaks against it."""
+    against = [f"**{say(key)}:** {value}" for key, value in (
+        ("rival", f["rival"]), ("objection", f["objection"]), ("counter", _refs(f["counterevidence"]).strip())) if value]
+    paragraphs = [f"{f['statement']}{_refs(f['evidence'])}", _joined(f["form"], f["alternative"], f.get("relation", ""), f["comparison"]),
+                  _joined(f.get("model", ""), f.get("society", ""), f.get("function", "")), _joined(*against)]
+    return [Block("heading", f["title"], 3), *(Block("paragraph", p) for p in paragraphs if p)]
+
+
+def _joined(*pieces: str) -> str:
+    """Fields written apart, read as one paragraph: each begins with a capital and ends with a stop."""
+    kept = [piece.strip() for piece in pieces if piece.strip()]
+    return " ".join(piece[0].upper() + piece[1:] + ("" if piece[-1] in ".!?…" else ".") for piece in kept)
 
 
 def _refs(identifiers: Sequence[str]) -> str:

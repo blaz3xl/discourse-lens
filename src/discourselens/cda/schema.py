@@ -146,8 +146,10 @@ class Finding(Model):
     claim: Text = Field(min_length=20)
     evidence: list[Text]
     form: Text = ""
+    relation: Text = ""  # with which other form of the text it works
+    model: Text = ""  # what it invites readers to picture, take as known or think
+    society: Text = ""  # which group gains or loses, and where
     alternative: Text = ""
-    function: Text = ""
     comparison: Text = ""
     rival: Text = ""
     counterevidence: list[Text] = Field(default_factory=list)

@@ -20,6 +20,16 @@ El estudio construye primero un **modelo de contexto**: género, fecha, lugar, o
 
 La reconstrucción ideológica usa el esquema de seis casillas de van Dijk (identidad, actividades, metas, normas y valores, relaciones entre grupos, recursos) y el **cuadrado ideológico**: destacar lo bueno de Nosotros y lo malo de Ellos, atenuar lo malo de Nosotros y lo bueno de Ellos. Las cuatro casillas deben rellenarse, aunque sea para decir que una está vacía. El populismo, el autoritarismo y la polarización no se admiten como nombres de ideologías: se anotan aparte, como estrategias, formas de ejercer el poder o recursos.
 
+### De la etiqueta a la explicación
+
+Decir que un texto usa una metáfora no es analizarlo. Van Dijk pide tres cosas de cada forma, y aquí cada hallazgo tiene que darlas:
+
+1. **Con qué otras formas trabaja.** Ha de citar otro pasaje, donde está la otra forma.
+2. **Qué invita a imaginar, a dar por sabido o a opinar.** Es lo que el texto propone. Si los lectores lo aceptan no se puede saber leyendo el texto.
+3. **Qué hace en la sociedad**: qué grupo gana o pierde, en qué conflicto, y si eso sostiene una dominación, la resiste o ninguna de las dos cosas. Ha de nombrar a un actor del estudio o decir que no se puede establecer.
+
+El programa comprueba que las tres estén, que el pasaje exista y que el grupo tenga nombre. No puede comprobar que la explicación sea buena. El examen crítico, el ensayo y el informe reciben los tres pasos.
+
 ### Argumentación práctica
 
 Los textos políticos argumentan a favor de hacer algo. De tres a seis argumentos principales, el analista anota la conclusión, las circunstancias, la meta, el valor, los medios, la garantía y la premisa más débil. Sigue el esquema de premisas de Fairclough y Fairclough. Sus preguntas críticas no se aplican una por una: la premisa más débil hace ese papel.
@@ -40,7 +50,7 @@ Un topos es una regla general que permite pasar de un dato a una conclusión. Aq
 | 2. Codificación | Codifica cada segmento: cita literal, proposición, voz, acto de habla, actores, casilla del esquema, casilla del cuadrado, tema, sentido implícito, recursos, topos, formulación alternativa y relevancia | Citas, recursos, topoi y tramos sin codificar |
 | 3. Segunda codificación | Vuelve a codificar un segmento de cada cinco (no en los estudios por MCP) | Compara las dos codificaciones |
 | 4. Actores y temas | Agrupa los nombres de un mismo actor o tema y escribe búsquedas para cada actor | Que las búsquedas sean válidas |
-| 5. Hallazgos | Formula de 8 a 12 tesis sobre cómo construye el texto su versión de la realidad | Al menos cinco hallazgos, tres niveles, dos pasajes cada uno, una alternativa, una función y una lectura rival |
+| 5. Hallazgos | Formula de 8 a 12 tesis sobre cómo construye el texto su versión de la realidad y explica cada una en tres pasos | Al menos cinco hallazgos, tres niveles, dos pasajes cada uno, los tres pasos, una alternativa y una lectura rival |
 | 6. Ideología | Esquema, cuadrado, actitudes, ideologías, sus relaciones y los argumentos | Todas las casillas; una ideología rival; una ideología «central» necesita cuatro pasajes de al menos dos tercios del texto |
 | 7. Silencios y sorpresas | Propone lo que falta y cabía esperar, con las búsquedas que lo encontrarían | Ejecuta esas búsquedas en los documentos |
 | 8. Examen crítico | Intenta demostrar que cada hallazgo, ideología, relación y silencio está mal: mantener, revisar o descartar | Que todos los elementos tengan veredicto |

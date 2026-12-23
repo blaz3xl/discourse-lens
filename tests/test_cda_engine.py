@@ -14,6 +14,7 @@ from defusedxml.ElementTree import fromstring
 
 from discourselens import Project
 from discourselens.cda.engine import SECTIONS, StudyConfig, StudyEngine, Task, locate
+from discourselens.cda.quality import check_findings
 from discourselens.cda.report import render
 from discourselens.cda.runner import StudyRunner, parse_json
 from discourselens.linguistics.annotate import annotate_text
@@ -101,7 +102,9 @@ class Analyst:
         return {"macroproposition": "Hay que recuperar el barrio", "topics": ["convivencia"], "findings": [
             {"title": f"Hallazgo {i}", "level": level, "claim": f"El texto presenta el barrio como víctima ({i})", "evidence": [ids[i], ids[-i - 1]],
              "form": "sujeto colectivo", "alternative": "Decir «la asociación» habría limitado la voz a sus socios.",
-             "function": "Convierte una queja en defensa de todos y favorece a quien habla en su nombre.",
+             "relation": f"El sujeto colectivo se opone al responsable con nombre de [{ids[len(ids) // 2]}].",
+             "model": "Quien lee da por sabido que todo el barrio piensa lo mismo.",
+             "society": "Ganan los vecinos que hablan en nombre de todos; pierden los recién llegados, que no pueden contestar.",
              "comparison": "Los afectados se nombran y los recién llegados no.", "rival": "Puede ser costumbre del género vecinal.", "counterevidence": []}
             for i, level in enumerate(levels)]}
 
@@ -145,6 +148,12 @@ def _complete(engine, study, analyst, limit=80):
         outcome = engine.submit(study, tasks[0].id, analyst.answer(tasks[0]))
         assert outcome["accepted"], (tasks[0].id, outcome["problems"])
     pytest.fail("the study does not end")
+
+
+def _until(engine, study, analyst, kind):
+    while (task := engine.tasks(study)[0]).kind != kind:
+        engine.submit(study, task.id, analyst.answer(task))
+    return task
 
 
 def test_a_study_runs_from_context_to_hypothesis(project, revision):
@@ -226,6 +235,56 @@ def test_weak_findings_are_returned_and_unknown_evidence_is_removed(project, rev
     assert "P99.9" in " ".join(first["problems"])
     assert engine.submit(study, "findings", weak)["accepted"]
     assert len(engine.stage(study, "findings")["findings"]) == 5
+
+
+def test_a_label_comes_back_and_an_explanation_passes(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    answer = analyst.answer(_until(engine, study, analyst, "findings"))
+    explained, others = answer["findings"][0], answer["findings"][1:]
+
+    def problems(**changes):
+        return check_findings([explained | changes, *others], positions=engine._positions(study), actors={"los vecinos"}, language="es")
+
+    assert not problems()
+    label = {"relation": "Se refuerza con otros recursos.", "model": "Convence.", "society": "Favorece a unos y perjudica a otros."}
+    assert len(problems(**label)) == 3
+    # The other form is in another passage, and it exists.
+    assert len(problems(relation=f"Se refuerza en [{explained['evidence'][0]}].")) == 1
+    assert "P99.9" in problems(relation="Se refuerza en [P99.9].")[0]
+    # Saying that no effect can be established is an answer too.
+    assert not problems(society="No se puede establecer: el texto no dice a quién afecta.")
+    assert not engine.submit(study, "findings", answer | {"findings": [explained | label, *others]})["accepted"]
+    assert engine.submit(study, "findings", answer)["accepted"]
+
+
+def test_the_examiner_and_the_writer_receive_the_whole_explanation(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    for kind in ("challenge", "essay"):
+        material = _until(engine, study, analyst, kind).material
+        finding = engine.stage(study, "findings")["findings"][0]
+        assert all(finding[step] in material for step in ("relation", "model", "society"))
+        other = re.search(r"P\d+\.\d+", finding["relation"])
+        assert other and f"[{other[0]}] «" in material
+
+
+def test_studies_from_before_the_three_steps_still_open(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    _until(engine, study, analyst, "ideology")
+    old = engine.stage(study, "findings")
+    for finding in old["findings"]:
+        for step in ("relation", "model", "society"):
+            finding.pop(step)
+        finding["function"] = "Convierte una queja en defensa de todos."
+    engine.save_stage(study, "findings", old)
+    assert "Convierte una queja" in _until(engine, study, analyst, "challenge").material
+    _complete(engine, study, analyst)
+    assert "Convierte una queja en defensa de todos." in render(engine, study, "md").decode()
 
 
 def test_a_rejected_proposition_leaves_the_tables(project, revision):
@@ -324,6 +383,9 @@ def test_the_report_opens_in_every_format(project, revision):
     markdown = render(engine, study, "md").decode()
     assert "## Actores y agencia" in markdown
     assert "Es clasista" in markdown
+    # Each finding is told as an explanation, with what speaks against it.
+    assert "Quien lee da por sabido que todo el barrio piensa lo mismo. Ganan los vecinos" in markdown
+    assert "**Objeción más fuerte:** o." in markdown
     with ZipFile(io.BytesIO(render(engine, study, "docx"))) as archive:
         for name in archive.namelist():
             fromstring(archive.read(name))

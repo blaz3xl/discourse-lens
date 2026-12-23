@@ -21,6 +21,8 @@ export function linkCodes(context, root) {
   }
 }
 
+/** Fields written apart, read as one paragraph. */
+const joined = (...pieces) => pieces.filter(Boolean).map((piece) => capital(piece) + (/[.!?…]$/.test(piece) ? "" : ".")).join(" ");
 const heading = (title, help) => [h("h2", { tabindex: "-1" }, title), help && h("p", { class: "measure help" }, help)];
 const facts = (rows) => { const kept = rows.filter(([, ...content]) => content.flat().some(Boolean)); return kept.length > 0 && h("dl", { class: "facts" }, kept.map(([label, ...content]) => h("div", {}, h("dt", {}, label), h("dd", {}, content)))); };
 const search = (query, documents) => `#/lab/concordance?query=${encodeURIComponent(query)}${documents ? `&in=${documents.join(",")}` : ""}`;
@@ -35,8 +37,10 @@ export function findings(host, context) {
   if (!found) { fill(host, pending(context, "findings")); return; }
   const places = [];
   const articles = examined(context, "finding", found.findings).map((f) => {
+    const step = (name, ...said) => said.some(Boolean) && h("p", {}, h("strong", {}, `${t(`finding.${name}`)}. `), joined(...said));
     const node = h("article", { class: "finding" }, h("h2", { tabindex: "-1" }, f.title), h("p", { class: "help" }, capital(code("levels", f.level))), h("p", { class: "claim" }, f.statement ?? f.claim, " ", cites(context, f.evidence)),
-      facts([[t("finding.form"), f.form], [t("finding.alternative"), f.alternative], [t("finding.function"), f.function], [t("finding.comparison"), f.comparison], [t("finding.rival"), f.rival], [t("finding.objection"), f.verdict && f.objection],
+      step("form", f.form, f.relation), step("model", f.model), step("society", f.society), step("function", f.function),
+      facts([[t("finding.alternative"), f.alternative], [t("finding.comparison"), f.comparison], [t("finding.rival"), f.rival], [t("finding.objection"), f.verdict && f.objection],
         [t("finding.counter"), f.counterevidence?.length ? cites(context, f.counterevidence) : t("finding.no_counter")]]));
     places.push([f.title, node]);
     return node;

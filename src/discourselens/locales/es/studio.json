@@ -496,8 +496,10 @@
   "pick": "Elige una proposición para ver su codificación completa y revisarla."
  },
  "finding": {
-  "help": "Cada hallazgo une una forma lingüística con lo que consigue en el texto. Compruébalo en sus pasajes.",
-  "form": "Forma",
+  "help": "Cada hallazgo explica una forma en tres pasos: con qué otras formas trabaja, qué invita a pensar y qué hace en la sociedad. Compruébalo en sus pasajes.",
+  "form": "Cómo trabaja la forma",
+  "model": "Qué invita a pensar",
+  "society": "Qué hace en la sociedad",
   "alternative": "Lo que se podría haber dicho",
   "function": "Qué hace",
   "comparison": "Comparación",

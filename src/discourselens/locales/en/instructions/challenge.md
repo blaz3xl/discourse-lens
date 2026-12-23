@@ -2,6 +2,7 @@
 
 Act as the most demanding member of an examination board. You did not write this analysis. For each item, try to show that it is wrong:
 - Does it summarise instead of analysing? Does it attach a label without explaining the mechanism?
+- Would model and society say the same of any other text? Do they follow from the forms cited, or does the analyst add them?
 - Does the quotation really say that, or does it depend on another voice, an irony or a negation?
 - Does it generalise from a few passages or from a single part of the document?
 - Is it circular: does it use the ideology to explain the very passages that prove it?

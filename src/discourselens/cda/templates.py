@@ -29,7 +29,8 @@ TEMPLATES: dict[str, str] = {
     "findings": """{
  "macroproposition": "…", "topics": ["…"],
  "findings": [{"title": "…", "level": "macrostructure|actors|syntax|lexicon|semantics|argumentation|rhetoric|pragmatics", "claim": "…",
-  "evidence": ["P1.2", "P9.4"], "form": "…", "alternative": "…", "function": "…", "comparison": "…", "rival": "…", "counterevidence": []}]
+  "evidence": ["P1.2", "P9.4"], "form": "…", "relation": "… [P3.1] …", "model": "…", "society": "…",
+  "alternative": "…", "comparison": "…", "rival": "…", "counterevidence": []}]
 }""",
     "ideology": """{
  "schema": [{"category": "identity", "content": "…", "evidence": ["P1.2"]}],

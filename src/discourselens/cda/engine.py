@@ -52,6 +52,8 @@ SECTIONS: tuple[tuple[str, int, int, tuple[str, ...]], ...] = (
     ("cierre", 320, 2, ()),
 )
 SYNTHESIS = ("consolidation", "findings", "ideology", "silences", "challenge")
+# How a finding explains its form. Studies from before the three steps have only a function.
+STEPS = ("form", "relation", "model", "society", "function")
 _MAX_DIGEST = 90_000
 
 
@@ -549,8 +551,8 @@ class StudyEngine:
         say = _Say(config.language)
         lines, used = [], []
         for item in self.items(study["id"]):
-            used += [*item.get("evidence", ()), *item.get("counterevidence", ())]
-            extra = "".join(f"\n   {k}: {item[k]}" for k in ("form", "function", "comparison", "rival", "basis", "consequence") if item.get(k))
+            used += _passages(item)
+            extra = "".join(f"\n   {k}: {item[k]}" for k in (*STEPS, "comparison", "rival", "basis", "consequence") if item.get(k))
             hits = f"\n   {self._hits_text(item, config.language)}" if item["kind"] == "silence" else ""
             lines.append(f"{item['id']}. {item['statement']} [{', '.join(item.get('evidence', ()))}]{extra}{hits}")
         return "\n\n".join([say.block("context", self._context_line(study["id"])), say.block("tables", self.tables_text(study["id"])),
@@ -591,9 +593,9 @@ class StudyEngine:
         used: list[str] = []
         lines = []
         for item in findings:
-            used += [*item["evidence"], *item["counterevidence"]]
+            used += _passages(item)
             lines.append(f"{item['id']}. {item['statement']} [{', '.join(item['evidence'])}]" + "".join(
-                f"\n   {k}: {item[k]}" for k in ("form", "alternative", "function", "comparison", "rival", "objection") if item.get(k)))
+                f"\n   {k}: {item[k]}" for k in (*STEPS, "alternative", "comparison", "rival", "objection") if item.get(k)))
         if lines:
             parts.append(say.block("approved", "\n".join(lines)))
         if detail in {"estrategias", "ideologia"}:
@@ -720,7 +722,8 @@ class StudyEngine:
     def _accept_findings(self, study_id: str, config: StudyConfig, _: str, result: object, attempt: int) -> tuple[list[str], bool]:
         payload = Findings.model_validate(result).model_dump()
         positions = self._positions(study_id)
-        problems = quality.check_findings(payload["findings"], positions=positions, language=config.language)
+        actors = {name for group in self.stage(study_id, "consolidation")["actors"] for name in (group["label"], *group["members"])}
+        problems = quality.check_findings(payload["findings"], positions=positions, actors=actors, language=config.language)
         if problems and attempt == 1:
             return problems, False
         for finding in payload["findings"]:
@@ -834,6 +837,11 @@ def _ordinal(pid: str) -> int:
     if not segment.isdigit() or not number.isdigit():
         raise LocalizedError("cda.unknown_proposition")
     return (int(segment) - 1) * 1000 + int(number)
+
+
+def _passages(item: Mapping[str, Any]) -> list[str]:
+    """What the writer and the examiner need to see of an item: its evidence, what is against it and the other form."""
+    return [*item.get("evidence", ()), *item.get("counterevidence", ()), *quality.citations(item.get("relation", ""))]
 
 
 def _keep_known(item: dict[str, Any], positions: Mapping[str, float]) -> None:

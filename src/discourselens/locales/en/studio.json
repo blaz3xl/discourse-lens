@@ -496,8 +496,10 @@
   "pick": "Choose a proposition to see its full coding and review it."
  },
  "finding": {
-  "help": "Each finding joins a linguistic form to what it achieves in the text. Check it against its passages.",
-  "form": "Form",
+  "help": "Each finding explains a form in three steps: which other forms it works with, what it invites readers to think and what it does in society. Check it against its passages.",
+  "form": "How the form works",
+  "model": "What it invites readers to think",
+  "society": "What it does in society",
   "alternative": "What could have been said",
   "function": "What it does",
   "comparison": "Comparison",

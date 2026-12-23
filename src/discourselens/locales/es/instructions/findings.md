@@ -4,6 +4,13 @@ A partir de todas las proposiciones codificadas y de las tablas calculadas, form
 
 Un hallazgo es una tesis sobre este texto que podría ser falsa. «El texto usa metáforas» no lo es. «El Estado aparece como obstáculo cuando gobiernan otros y como mano firme cuando gobierna el hablante» sí.
 
-En cada uno: claim, la tesis en dos o tres frases; evidence, de 3 a 8 identificadores que la sostienen, de partes distintas del documento; form, las formas lingüísticas exactas y cómo funcionan; alternative, qué otra formulación era posible y qué habría cambiado; function, a quién favorece y qué hace pensar; comparison, qué dato de las tablas lo apoya o lo matiza, copiando la cifra; rival, la mejor lectura alternativa y por qué convence menos; counterevidence, identificadores que apuntan en contra, si los hay.
+Una etiqueta nombra; un hallazgo explica. Explica en tres pasos, con frases completas que digan algo de este texto y no de cualquiera:
+- relation: con qué otra forma del texto trabaja esta y cómo se refuerzan o se contradicen. Cita la proposición donde está la otra forma, que no sea una de evidence.
+- model: qué invita a imaginar, a dar por sabido o a opinar a quien lee, y sobre qué asunto.
+- society: qué grupo gana o pierde, con el nombre que lleva en las tablas; en qué institución o conflicto; qué acción prepara; y si eso sostiene una dominación, la resiste o ninguna de las dos cosas. Si no se puede establecer, escríbelo así y di por qué.
+
+Si no puedes decir las tres cosas, tienes una etiqueta y no un hallazgo. Ejemplo: una empresa anuncia «una reestructuración de la plantilla». Etiqueta: «eufemismo que suaviza los despidos». Hallazgo: relation, el nombre borra quién despide y la frase siguiente agradece «el esfuerzo de todos» [P2.3], así que la plantilla solo aparece como quien colabora; model, quien lee se imagina un ajuste técnico que nadie ha decidido y sobre el que no cabe opinar; society, gana la dirección y pierde la plantilla, que en la negociación no tiene a quién pedir cuentas: sostiene esa relación de poder.
+
+Los demás campos: claim, la tesis en dos o tres frases; evidence, de 3 a 8 identificadores que la sostienen, de partes distintas del documento; form, las palabras o construcciones exactas y cómo funcionan; alternative, qué otra formulación era posible y qué habría cambiado; comparison, qué dato de las tablas lo apoya o lo matiza, copiando la cifra; rival, la mejor lectura alternativa y por qué convence menos; counterevidence, identificadores que apuntan en contra, si los hay.
 
 Usa solo cifras de las tablas. Añade macroproposition, la idea global del documento en una frase, y topics, de 4 a 8 temas ordenados por peso.
