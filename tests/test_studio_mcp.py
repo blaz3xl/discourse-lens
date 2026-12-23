@@ -138,8 +138,11 @@ async def test_an_assistant_completes_a_study(root, monkeypatch, size):
             failed, body = await _call(client, "analysis_report", study=study, section=section)
             assert not failed
             assert body.strip()
-        failed, body = await _call(client, "review_proposition", study=study, proposition="P1.1", decision="accepted")
+        failed, body = await _call(client, "review_proposition", study=study, proposition="P1.1", decision="edited", changes={"issue": "vivienda"})
         assert not failed
+        _, found = await _call(client, "analysis_report", study=study, section="propositions", query="convivencia")
+        assert "P1.2 " in found
+        assert "P1.1 " not in found, "a corrected code still finds the proposition"
 
 
 @pytest.mark.anyio

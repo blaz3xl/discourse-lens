@@ -287,7 +287,7 @@ def build_server(
             progress = engine.progress(study_id)
             if section == "propositions":
                 wanted = query.casefold()
-                found = [p for p in engine.propositions(study_id) if not wanted or wanted in json.dumps(p, ensure_ascii=False).casefold()]
+                found = [p for p in engine.propositions(study_id) if not wanted or wanted in json.dumps(p | {"original": None}, ensure_ascii=False).casefold()]
                 body = "\n".join(f"- {p['id']} ({p['location']}) «{p['quote']}» → {p['proposition']}" for p in found) or say("no_results")
             elif section == "tables":
                 body = engine.tables_text(study_id)

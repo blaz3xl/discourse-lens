@@ -518,6 +518,65 @@ def test_a_rejected_proposition_leaves_the_tables(project, revision):
     assert engine.tasks(study)[0].kind == "ideology"
 
 
+def test_a_correction_keeps_what_the_analyst_had_coded(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=1_500), mode="api")
+    _until(engine, study, Analyst(), "consolidation")
+    stability = engine.consistency(study)
+    assert stability is not None
+    segment = next(s["ordinal"] for s in engine.segments(study) if engine.stage(study, f"recode:{s['ordinal']}"))
+    pid = f"P{segment + 1}.1"
+    before = {p["id"]: p for p in engine.propositions(study)}[pid]
+    for number in range(1, 4):
+        engine.update_proposition(study, f"P{segment + 1}.{number}", by="page", changes={"devices": [], "voice": "quoted"})
+    after = {p["id"]: p for p in engine.propositions(study)}[pid]
+    assert (after["devices"], after["voice"], after["quote"]) == ([], "quoted", before["quote"])
+    assert (after["original"]["devices"], after["original"]["voice"]) == (before["devices"], "author")
+    assert engine.consistency(study) == stability
+    # A second correction does not pass for the original.
+    engine.update_proposition(study, pid, by="page", changes={"voice": "denied"})
+    assert {p["id"]: p for p in engine.propositions(study)}[pid]["original"]["voice"] == "author"
+    assert "Qué se corrigió: Voz, 3; Recursos, 3." in render(engine, study, "md").decode()
+    # An earlier version corrected without keeping anything: nothing is made up.
+    other = f"P{segment + 1}.5"
+    engine.db.execute("UPDATE cda_propositions SET review='edited' WHERE ordinal=?", (segment * 1000 + 5,))
+    assert "original" not in engine.update_proposition(study, other, by="page", changes={"voice": "denied"})
+
+
+@pytest.mark.parametrize("changes", [
+    {"devices": [{"code": "metaphor", "form": "marea humana", "function": "asusta"}]},
+    {"devices": [{"code": "metaphor", "form": "barrio", "function": ""}]},
+    {"implicit": [{"content": "Antes había orden", "trigger": "de nuevo", "kind": "presupposition"}]},
+    {"topos": {"name": "danger", "data": "hay peligro", "warrant": "", "conclusion": "actuar"}},
+])
+def test_a_person_cannot_attribute_to_the_text_what_it_does_not_say(project, revision, changes):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    _until(engine, study, Analyst(), "consolidation")
+    before = engine.propositions(study)[0]
+    with pytest.raises(LocalizedError) as raised:
+        engine.update_proposition(study, "P1.1", by="page", changes=changes)
+    assert raised.value.key == "cda.unfounded"
+    assert engine.propositions(study)[0] == before
+    literal = {"devices": [{"code": "metaphor", "form": "Barrio", "function": "reúne a todos"}], "implicit": [{"content": "Antes también", "trigger": "SIEMPRE", "kind": "presupposition"}],
+               "topos": {"name": "danger", "warrant": "si hay peligro, hay que actuar", "conclusion": "actuar"}}
+    stored = engine.update_proposition(study, "P1.1", by="page", changes={k: literal[k] for k in changes})
+    assert all(stored[k] != before[k] for k in changes)
+
+
+def test_a_trigger_that_is_not_in_the_text_is_not_kept(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    task = _until(engine, study, analyst, "segment")
+    answer = analyst.answer(task)
+    answer["propositions"][0]["implicit"] = [{"content": "Antes también lo era", "trigger": trigger, "kind": "presupposition"} for trigger in ("siempre", "todavía", "")]
+    engine.submit(study, task.id, answer)
+    kept = engine.propositions(study)[0]["implicit"]
+    assert [(i["content"], i["trigger"]) for i in kept] == [("Antes también lo era", trigger) for trigger in ("siempre", "", "")]
+    assert engine.segments(study)[0]["triggers_dropped"] == 1
+
+
 def test_studies_survive_until_they_or_their_document_are_deleted(project, revision):
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(), mode="host")

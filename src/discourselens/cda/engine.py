@@ -267,7 +267,10 @@ class StudyEngine:
 
     def update_proposition(self, study_id: str, pid: str, *, by: str, changes: Mapping[str, Any] | None = None,
                            review: str | None = None, note: str | None = None) -> dict[str, Any]:
-        """A researcher's decision on one proposition, taken on the page or recorded by an assistant. The quotation never changes."""
+        """A researcher's decision on one proposition, taken on the page or recorded by an assistant.
+
+        The quotation never changes, and the first correction keeps what the analyst had coded.
+        """
         ordinal = _ordinal(pid)
         row = self.db.execute("SELECT * FROM cda_propositions WHERE study_id=? AND ordinal=?", (study_id, ordinal)).fetchone()
         if row is None:
@@ -275,7 +278,13 @@ class StudyEngine:
         payload = json.loads(row["payload_json"])
         if changes:
             allowed = {k: v for k, v in changes.items() if k in Proposition.model_fields and k != "quote"}
-            payload |= Proposition.model_validate({**payload, **allowed}).model_dump(exclude={"quote", "replaced"})
+            corrected = Proposition.model_validate({**payload, **allowed}).model_dump(exclude={"quote", "replaced"})
+            annotated, first, last, _ = self._segment(study_id, payload["segment"])
+            if lost := [x for found in _unfounded(corrected, _stream(annotated, first, last)[0]).values() for x in found]:
+                raise LocalizedError("cda.unfounded", items=", ".join(lost))
+            if "original" not in payload and row["review"] != "edited":  # what an earlier version corrected has lost it
+                payload["original"] = {k: payload[k] for k in corrected}
+            payload |= corrected
             review = "edited"
         if review:
             payload["review_by"] = by
@@ -722,7 +731,7 @@ class StudyEngine:
         coding = SegmentCoding.model_validate(result)
         annotated, first, last, row = self._segment(study_id, ordinal)
         stored = [p for p in self.propositions(study_id, rejected=True) if p["segment"] == ordinal]
-        accepted, failed, dropped = _verify(annotated, first, last, coding.propositions)
+        accepted, failed, lost = _verify(annotated, first, last, coding.propositions)
         taken = {(p["start"], p["end"]) for p in stored}
         fresh = [p for p in accepted if (p["start"], p["end"]) not in taken]
         with self.db:
@@ -742,7 +751,8 @@ class StudyEngine:
             problems.append(text(config.language, "cda.resend_only"))
         payload = {"tokens": [first, last], "macro": coding.macro or row.get("macro", ""), "function": coding.function or row.get("function", ""),
                    "unverified": row.get("unverified", 0) + (len(failed) if final else 0),
-                   "devices_dropped": row.get("devices_dropped", 0) + dropped}
+                   "devices_dropped": row.get("devices_dropped", 0) + lost["devices"],
+                   "triggers_dropped": row.get("triggers_dropped", 0) + lost["triggers"]}
         with self.db:
             self.db.execute("UPDATE cda_segments SET status=?,payload_json=? WHERE study_id=? AND ordinal=?",
                             ("done" if final else "repair", json.dumps(payload, ensure_ascii=False), study_id, ordinal))
@@ -865,7 +875,7 @@ class StudyEngine:
         for ordinal in self._recoded(len(self.segments(study_id)), config):
             second = self.stage(study_id, f"recode:{ordinal}")
             if second is not None:
-                pairs.append(([p for p in propositions if p["segment"] == ordinal], second))
+                pairs.append(([p | p.get("original", {}) for p in propositions if p["segment"] == ordinal], second))
         return coding_consistency(pairs) if pairs else None
 
 
@@ -991,11 +1001,11 @@ def _hints(annotated: AnnotatedText, first: int, last: int, language: str) -> st
 
 
 def _verify(annotated: AnnotatedText, first: int, last: int, propositions: Sequence[Proposition]
-            ) -> tuple[list[dict[str, Any]], list[tuple[int, str]], int]:
-    """Keep what is literally in the segment; report failed quotations and count dropped devices."""
+            ) -> tuple[list[dict[str, Any]], list[tuple[int, str]], Counter[str]]:
+    """Keep what is literally in the segment; report failed quotations and count what each proposition lost."""
     accepted: list[dict[str, Any]] = []
     failed: list[tuple[int, str]] = []
-    dropped = 0
+    lost: Counter[str] = Counter()
     reached = first
     segment_text = _stream(annotated, first, last)[0]
     for number, item in enumerate(propositions, 1):
@@ -1005,21 +1015,31 @@ def _verify(annotated: AnnotatedText, first: int, last: int, propositions: Seque
             continue
         reached = max(reached, found[0])
         payload = item.model_dump()
-        devices = []
-        for device in payload["devices"]:
-            form = "".join(c for c in device["form"].casefold() if c.isalnum())
-            if device["code"] and device["function"] and form and form in segment_text:
-                devices.append(device)
-            else:
-                dropped += 1
-        topos = payload["topos"]
-        if topos and not (topos["name"] and topos["warrant"] and topos["conclusion"]):
-            topos = None
+        lost.update({kind: len(items) for kind, items in _unfounded(payload, segment_text).items()})
         start, end = annotated.tokens[found[0]].start, annotated.tokens[found[1] - 1].end
-        accepted.append(payload | {"quote": annotated.render(*found), "devices": devices, "topos": topos, "start": start, "end": end,
-                                   "location": annotated.location(start)})
+        accepted.append(payload | {"quote": annotated.render(*found), "start": start, "end": end, "location": annotated.location(start)})
     accepted.sort(key=lambda p: p["start"])
-    return accepted, failed, dropped
+    return accepted, failed, lost
+
+
+def _unfounded(payload: dict[str, Any], segment_text: str) -> dict[str, list[str]]:
+    """Take out of a coding what the segment does not carry: devices without their words or function, triggers, half-built arguments."""
+    def literal(words: str) -> bool:
+        needle = "".join(c for c in words.casefold() if c.isalnum())
+        return bool(needle) and needle in segment_text
+
+    devices = [d for d in payload["devices"] if d["code"] and d["function"] and literal(d["form"])]
+    triggers = [i for i in payload["implicit"] if i["trigger"] and not literal(i["trigger"])]
+    topos = payload["topos"]
+    broken = topos and not (topos["name"] and topos["warrant"] and topos["conclusion"])
+    lost = {"devices": [d["form"] or d["code"] for d in payload["devices"] if d not in devices], "triggers": [i["trigger"] for i in triggers],
+            "topos": [topos["name"] or topos["data"]] if broken else []}
+    payload["devices"] = devices
+    for item in triggers:
+        item["trigger"] = ""
+    if broken:
+        payload["topos"] = None
+    return lost
 
 
 def _gap(annotated: AnnotatedText, first: int, last: int, propositions: Sequence[Mapping[str, Any]]) -> tuple[int, int] | None:

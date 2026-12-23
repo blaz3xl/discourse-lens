@@ -97,7 +97,7 @@ Para cada proposición codificada, el programa busca la cita dentro de su segmen
 - La coincidencia debe empezar y terminar en límite de palabra y tener al menos seis letras o cifras.
 - Lo que se guarda y se muestra es el texto del documento, no la copia del analista.
 - Una cita que no aparece se devuelve una vez para que se corrija. Si vuelve a fallar, se descarta y se cuenta en el informe.
-- Un recurso cuya forma exacta no está en el segmento se descarta.
+- Un recurso cuya forma exacta no está en el segmento se descarta. Si lo que no está es la palabra que activaría un sentido implícito, se quita la palabra y se conserva el sentido. El programa cuenta los dos casos.
 - Un código que falta o no está en la lista se cambia por un valor neutro, y el informe dice cuántos fueron. Una voz sin indicar queda como «no queda claro», nunca como la del autor, y no entra en los recuentos de la voz propia.
 - Si un tercio o más de un segmento largo queda sin ninguna proposición, se pide una vez que se lea ese tramo.
 
@@ -120,7 +120,7 @@ Cuando el estudio lo ejecuta un modelo conectado, uno de cada cinco segmentos (a
 
 Mide si el mismo método da dos veces el mismo resultado. **No** mide si la codificación es correcta: un modelo puede repetir un error con gran constancia. Tampoco es fiabilidad entre codificadores humanos. Para eso, codifique usted una muestra, sin ver la del programa, y compare.
 
-En los estudios por MCP no hay segunda codificación, porque el asistente vería la primera. La comparación usa las proposiciones tal como están en cada momento, así que sus correcciones cambian las cifras. Anótelas antes de revisar.
+En los estudios por MCP no hay segunda codificación, porque el asistente vería la primera. La comparación usa la codificación original, así que sus correcciones no cambian las cifras. Lo que se corrigió con versiones anteriores no conservó la original.
 
 ## Qué son y qué no son las estadísticas
 
@@ -192,7 +192,7 @@ En 48 textos en español (discursos políticos, noticias y artículos de enciclo
 
 Revise antes de citar. Como mínimo, todos los pasajes citados en el informe.
 
-- **Cada proposición** se puede aceptar, corregir o rechazar, con una nota. Puede cambiar las etiquetas y la paráfrasis, no la cita. Las rechazadas salen de las tablas y de todas las tareas posteriores.
+- **Cada proposición** se puede aceptar, corregir o rechazar, con una nota. Puede cambiar las etiquetas y la paráfrasis, y añadir o quitar actores, recursos, sentidos implícitos y el topos. La cita no cambia, y las palabras que usted atribuya al texto pasan la misma comprobación que las del analista. La codificación original se conserva al lado, y el informe dice qué campos se corrigieron. Las rechazadas salen de las tablas y de todas las tareas posteriores.
 - **Lo ya redactado no cambia solo.** Tras una corrección, descarte la etapa que quiera rehacer (de actores y temas en adelante, o una sección del informe). Se rehacen esa etapa y las siguientes. El contexto y la codificación no se pueden reabrir así: para eso, cree un estudio nuevo.
 - **El informe** imprime el contexto usado, con el origen de cada dato. Recoge las interpretaciones descartadas, con su objeción, y los defectos que quedaron en cada etapa.
 - **Quién leyó y quién revisó.** El informe dice qué modelo leyó el texto, de qué proveedor, con qué ajustes, cuándo y en cuántas peticiones. Si leyó un asistente, pone el modelo que él declaró: el programa no puede comprobarlo. Las revisiones hechas en la página van aparte de las que anotó un asistente. En los estudios anteriores a este registro, el informe dice que no consta.

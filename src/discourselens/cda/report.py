@@ -192,6 +192,8 @@ def _reviews(propositions: Sequence[Mapping[str, Any]], say: Callable[..., str])
     for origin, key in (("page", "reviewed"), ("assistant", "reviewed_assistant"), (None, "reviewed_unknown")):
         if decisions := [p["review"] for p in propositions if p["review"] and p.get("review_by") == origin]:
             yield say(key, n=len(decisions), total=len(propositions), **{k: decisions.count(k) for k in ("accepted", "edited", "rejected")})
+    if changed := Counter(k for p in propositions for k, value in p.get("original", {}).items() if p[k] != value):
+        yield say("corrected", items="; ".join(f"{say(f'field.{k}')}, {n}" for k, n in changed.most_common()))
     if all(not p["review"] or p.get("review_by") == "assistant" for p in propositions):
         yield say("unreviewed")
 

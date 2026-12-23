@@ -97,7 +97,7 @@ For each coded proposition the program looks for the quotation inside its segmen
 - The match must begin and end at word boundaries and have at least six letters or digits.
 - What is stored and shown is the text of the document, not the analyst's copy.
 - A quotation that is not found is returned once for correction. If it fails again it is discarded and counted in the report.
-- A device whose exact form is not in the segment is discarded.
+- A device whose exact form is not in the segment is discarded. If what is missing is the word that would trigger an implicit meaning, the word is removed and the meaning is kept. The program counts both cases.
 - A code that is missing or not in the list is changed for a neutral value, and the report says how many there were. A voice that is not given stays as "not clear", never as the author's, and is left out of the counts of the text's own voice.
 - If a third or more of a long segment has no proposition, the analyst is asked once to read that stretch.
 
@@ -120,7 +120,7 @@ When a connected model runs the study, one segment in five (at least two, in stu
 
 It measures whether the same method gives the same result twice. It does **not** measure whether the coding is right: one model can repeat the same error with great consistency. It is not inter-coder reliability between people. For that, code a sample yourself, blind, and compare.
 
-The second coding does not exist in MCP studies, because the assistant would see its own first coding. The comparison uses the propositions as they are now, so your corrections change the figures. Record them before you review.
+The second coding does not exist in MCP studies, because the assistant would see its own first coding. The comparison uses the original coding, so your corrections do not change the figures. What was corrected with earlier versions did not keep the original.
 
 ## What the statistics are and are not
 
@@ -192,7 +192,7 @@ In 48 texts in Spanish (political speeches, news and encyclopaedia articles), th
 
 Review before you cite. The minimum is every passage cited in the report.
 
-- **Each proposition** can be accepted, edited or rejected, with a note. You can change the labels and the paraphrase, not the quotation. Rejected propositions leave the tables and every later task.
+- **Each proposition** can be accepted, edited or rejected, with a note. You can change the labels and the paraphrase, and add or remove actors, devices, implicit meanings and the topos. The quotation does not change, and the words that you attribute to the text go through the same check as the analyst's. The original coding is kept beside yours, and the report says which fields were corrected. Rejected propositions leave the tables and every later task.
 - **Text already written does not change by itself.** After a correction, discard the stage you want redone (from actors and issues onwards, or one report section). That stage and all that follow are redone. Context and coding cannot be reopened this way: for that, start a new study.
 - **The report** prints the context used, with the origin of each item. It lists the discarded interpretations, with the objection, and the defects that remained in each stage.
 - **Who read and who reviewed.** The report says which model read the text, from which provider, with which settings, when and in how many requests. When an assistant read it, the report gives the model that it declared: the program cannot check this. Reviews done on the page are kept apart from those that an assistant recorded. For studies made before this record existed, the report says that there is none.
