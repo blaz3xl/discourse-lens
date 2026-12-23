@@ -99,12 +99,17 @@ No confunda dos clases de cifras:
 
 Una cifra es un motivo para leer, no un hallazgo. En particular:
 
-- Las pruebas de significación suponen observaciones independientes. Las palabras de un texto no lo son.
+- Las pruebas de significación suponen observaciones independientes. Las palabras de un texto no lo son. Por eso las pruebas entre grupos usan un valor por texto, y las diferencias entre textos sueltos se describen sin prueba.
+- Con pocos textos ninguna diferencia puede salir firme, por grande que sea: con tres textos frente a tres, la p no baja de 0,10. El programa lo dice cuando ocurre.
+- Los textos de un mismo autor, de una misma procedencia o de fechas cercanas se parecen entre sí, y entonces las cifras parecen más firmes de lo que son. El programa avisa cuando los grupos van uno detrás de otro en el tiempo y, en «Rasgos y resultado», cuando hay textos que comparten autor o procedencia.
+- Una palabra clave que está en menos de tres textos puede ser cosa de un texto y no del conjunto. La tabla la señala.
 - Con un solo texto las cifras son descriptivas. No dicen nada sobre un discurso ni sobre una población.
 - El tamaño del efecto (Log Ratio) dice cuánto difieren dos frecuencias. G² solo dice cuánto indicio hay de que no sea azar.
 - Las fórmulas de legibilidad cuentan la longitud de palabras y frases. No dicen nada de ideología ni de comprensión.
 - Las marcas gramaticales de evaluación, metáfora, topos, mitigación y cláusulas de descargo son candidatas que hay que leer, no hallazgos.
-- Las odds ratio, los puntos de corte y las curvas de supervivencia describen asociaciones en sus textos. El resultado tiene que haberse juzgado con independencia de los rasgos.
+- Las odds ratio, los puntos de corte y las curvas de supervivencia describen asociaciones en sus textos. El resultado tiene que haberse juzgado con independencia de los rasgos. En «Rasgos y resultado», los textos de menos de 100 palabras quedan fuera si no lo cambia, y la p se ajusta al número de rasgos.
+- «Primera aparición» cuenta todos los textos, también los que acaban sin mencionarlo. El log-rank y la hazard ratio comparan otra cosa: el ritmo entre los textos que aún no han terminado.
+- Los textos sacados por sorteo permiten decir cuán común es algo. Los típicos, los raros o los de más puntos, no. «Elegir textos para leer» los saca con una regla escrita.
 
 En el programa, cada medida va con su nombre, su fórmula, su lectura, una cautela y una fuente.
 
@@ -196,7 +201,7 @@ Sin listas de formas no se localizan la modalidad, la presuposición, la evidenc
 
 Diga qué se hizo, quién lo hizo y con qué. Saque los datos del informe y de sus notas. Un modelo que puede adaptar:
 
-> Analizamos [corpus: documentos, fechas, extensión] con DiscourseLens [versión o revisión del código], desde un enfoque sociocognitivo (van Dijk) con reconstrucción de argumentos prácticos y topoi. El texto se dividió en [n] segmentos, de los que se codificaron [n] ([porcentaje]). La codificación y la síntesis las realizó [modelo o asistente, versión exacta, fechas] con las instrucciones del programa [sin cambios / modificadas así]. El programa verificó que cada cita figura en la fuente. [Los autores] revisamos [n] proposiciones: [n] aceptadas, [n] corregidas y [n] rechazadas. [Una segunda codificación automática de n segmentos coincidió en el x % de las proposiciones; indica estabilidad, no validez.] [Una persona codificó sin ver la anterior una muestra de n segmentos; el acuerdo fue α = x.] La hipótesis [se ocultó hasta terminar el análisis / no se ocultó]. Las frecuencias y palabras clave se calcularon con [medida, referencia, umbrales].
+> Analizamos [corpus: documentos, fechas, extensión] con DiscourseLens [versión o revisión del código], desde un enfoque sociocognitivo (van Dijk) con reconstrucción de argumentos prácticos y topoi. [Cómo se eligieron los textos: la frase que da «Elegir textos para leer».] El texto se dividió en [n] segmentos, de los que se codificaron [n] ([porcentaje]). La codificación y la síntesis las realizó [modelo o asistente, versión exacta, fechas] con las instrucciones del programa [sin cambios / modificadas así]. El programa verificó que cada cita figura en la fuente. [Los autores] revisamos [n] proposiciones: [n] aceptadas, [n] corregidas y [n] rechazadas. [Una segunda codificación automática de n segmentos coincidió en el x % de las proposiciones; indica estabilidad, no validez.] [Una persona codificó sin ver la anterior una muestra de n segmentos; el acuerdo fue α = x.] La hipótesis [se ocultó hasta terminar el análisis / no se ocultó]. Las frecuencias y palabras clave se calcularon con [medida, referencia, umbrales].
 
 Además:
 
