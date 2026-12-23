@@ -210,9 +210,11 @@ def _checks(engine: StudyEngine, study_id: str, language: str, say: Callable[...
         yield Block("paragraph", say("consistency", segments=consistency["segments"], detection=round(100 * consistency["detection"])))
         if consistency["categories"]:
             yield Block("table", rows=[
-                [say("field"), say("agreement"), "α", "AC1"],
-                *([say(f"field.{c['field']}"), f"{round(100 * c['percent'])} %", _number(c["alpha"], language), _number(c["ac1"], language)]
+                [say("field"), say("cases"), say("agreement"), "α", "AC1"],
+                *([say(f"field.{c['field']}"), str(c["n"]), f"{round(100 * c['percent'])} %", _number(c["alpha"], language), _number(c["ac1"], language)]
                   for c in consistency["categories"])])
+        if any(c.get("shared") for c in consistency["categories"]):
+            yield Block("paragraph", say("consistency_shared"))
         yield Block("paragraph", say("consistency_note"))
     if challenge := engine.stage(study_id, "challenge"):
         statements = {item["id"]: item["statement"] for item in engine.items(study_id)}

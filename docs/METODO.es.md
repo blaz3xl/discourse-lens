@@ -116,7 +116,11 @@ Esto protege las tareas del programa, no su conversación. Si le cuenta la hipó
 Cuando el estudio lo ejecuta un modelo conectado, uno de cada cinco segmentos (al menos dos, en estudios de tres segmentos o más) se codifica otra vez desde cero. El programa empareja las proposiciones de ambas codificaciones que se solapan en el texto y ofrece:
 
 - **detección**: cuántas proposiciones encontraron las dos;
-- para la voz, el acto de habla, la casilla del esquema y la del cuadrado (si hay al menos cinco parejas): porcentaje de acuerdo, alfa de Krippendorff y AC1 de Gwet.
+- para la voz, el acto de habla, la casilla del esquema, la del cuadrado y el topos: porcentaje de acuerdo, alfa de Krippendorff y AC1 de Gwet;
+- lo mismo para el lado y la evaluación de los actores que las dos nombran igual. En la evaluación, el alfa tiene en cuenta el orden (de 1 a 2 hay menos desacuerdo que de −2 a 2) y no se da el AC1;
+- para los actores, los recursos y los sentidos implícitos, que pueden ser varios en cada proposición: la parte en común, es decir, lo que señalaron las dos codificaciones de todo lo que señaló alguna. Los sentidos implícitos se comparan por las palabras que los activan.
+
+Cada fila dice cuántos casos compara. Con menos de cinco no se calcula.
 
 Mide si el mismo método da dos veces el mismo resultado. **No** mide si la codificación es correcta: un modelo puede repetir un error con gran constancia. Tampoco es fiabilidad entre codificadores humanos. Para eso, codifique usted una muestra, sin ver la del programa, y compare.
 

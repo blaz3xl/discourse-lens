@@ -763,7 +763,7 @@ class StudyEngine:
         annotated, first, last, _ = self._segment(study_id, int(detail))
         accepted, _, _ = _verify(annotated, first, last, coding.propositions)
         self.save_stage(study_id, f"recode:{detail}", [
-            {k: p[k] for k in ("start", "end", "voice", "act", "category", "square")} for p in accepted])
+            {k: p[k] for k in ("start", "end", "voice", "act", "category", "square", "actors", "devices", "implicit", "topos")} for p in accepted])
         return [], True
 
     def _accept_consolidation(self, study_id: str, config: StudyConfig, _: str, result: object, attempt: int) -> tuple[list[str], bool]:

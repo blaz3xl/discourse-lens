@@ -210,14 +210,44 @@ def coding_consistency(pairs: Sequence[tuple[Sequence[Mapping[str, Any]], Sequen
         "segments": len(pairs), "first": first_total, "second": second_total, "matched": len(matched),
         "detection": round(2 * len(matched) / (first_total + second_total), 3), "categories": [],
     }
-    if len(matched) >= 5:
-        for field in ("voice", "act", "category", "square"):
-            left, right = [a[field] for a, _ in matched], [b[field] for _, b in matched]
-            alpha = stats.krippendorff_alpha(list(zip(left, right, strict=True)))
-            result["categories"].append({
-                "field": field, "percent": round(stats.percent_agreement(left, right), 3),
-                "alpha": None if alpha is None else round(alpha, 3), "ac1": _maybe(stats.gwet_ac1(left, right))})
+    # Earlier versions kept only four codes of the second coding.
+    whole = [(a, b) for a, b in matched if "devices" in b]
+    people = [({x["name"].casefold(): x for x in a["actors"]}, {y["name"].casefold(): y for y in b["actors"]}) for a, b in whole]
+    named = [(a[name], b[name]) for a, b in people for name in a.keys() & b.keys()]
+    rows = [*(_decisions(field, [(a[field], b[field]) for a, b in matched]) for field in ("voice", "act", "category", "square")),
+            _decisions("topos", [((a["topos"] or {}).get("name"), (b["topos"] or {}).get("name")) for a, b in whole]),
+            _shared("actors", [(list(a), list(b)) for a, b in people]),
+            *(_decisions(field, [(x[field], y[field]) for x, y in named]) for field in ("side", "evaluation")),
+            _shared("devices", [([d["code"] for d in a["devices"]], [d["code"] for d in b["devices"]]) for a, b in whole]),
+            _shared("implicit", [([i["trigger"].casefold() or i["kind"] for i in a["implicit"]], [i["trigger"].casefold() or i["kind"] for i in b["implicit"]]) for a, b in whole])]
+    result["categories"] = [row for row in rows if row["n"] >= 5]
     return result
+
+
+def _decisions(field: str, units: Sequence[tuple[Any, Any]]) -> dict[str, Any]:
+    """One code for each case: how often both codings chose the same."""
+    if not units:
+        return {"field": field, "n": 0}
+    left, right = zip(*((str(a), str(b)) for a, b in units), strict=True)
+    scale = field == "evaluation"  # from −2 to 2: a near miss counts less, and AC1 has no order
+    alpha = stats.krippendorff_alpha(units, "ordinal") if scale else stats.krippendorff_alpha(list(zip(left, right, strict=True)))
+    return {"field": field, "n": len(units), "percent": round(stats.percent_agreement(left, right), 3), "alpha": _maybe(alpha),
+            "ac1": None if scale else _maybe(stats.gwet_ac1(left, right))}
+
+
+def _shared(field: str, units: Sequence[tuple[Sequence[str], Sequence[str]]]) -> dict[str, Any]:
+    """Several codes for each case: of all that either coding pointed out, the share that both did."""
+    common = total = 0
+    for first, second in units:
+        free = list(second)
+        for x in first:
+            # The words that trigger a meaning may be quoted at different lengths.
+            same = next((y for y in free if x == y or (field == "implicit" and (x in y or y in x))), None)
+            if same is not None:
+                free.remove(same)
+                common += 1
+        total += len(first) + len(free)
+    return {"field": field, "n": total, "percent": round(common / total, 3) if total else 0.0, "alpha": None, "ac1": None, "shared": True}
 
 
 def _maybe(value: float | None) -> float | None:

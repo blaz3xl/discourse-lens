@@ -116,7 +116,11 @@ This protects the program's tasks, not your conversation. If you tell the assist
 When a connected model runs the study, one segment in five (at least two, in studies with three or more segments) is coded again from scratch. The program pairs the propositions of both codings that overlap in the text and reports:
 
 - **detection**: how many propositions both codings found;
-- for voice, speech act, schema category and square cell (when at least five pairs exist): percentage agreement, Krippendorff's alpha and Gwet's AC1.
+- for voice, speech act, schema category, square cell and topos: percentage agreement, Krippendorff's alpha and Gwet's AC1;
+- the same for the side and the evaluation of the actors that both name alike. For evaluation, alpha takes the order into account (1 and 2 disagree less than −2 and 2) and AC1 is not given;
+- for actors, devices and implicit meanings, of which each proposition may have several: the share in common, that is, what both codings pointed out of everything that either did. Implicit meanings are compared by the words that trigger them.
+
+Each row says how many cases it compares. With fewer than five it is not calculated.
 
 It measures whether the same method gives the same result twice. It does **not** measure whether the coding is right: one model can repeat the same error with great consistency. It is not inter-coder reliability between people. For that, code a sample yourself, blind, and compare.
 

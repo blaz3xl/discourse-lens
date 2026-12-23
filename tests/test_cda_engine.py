@@ -17,6 +17,7 @@ from discourselens.cda.engine import SECTIONS, StudyConfig, StudyEngine, Task, l
 from discourselens.cda.quality import check_findings, check_manipulation
 from discourselens.cda.report import render
 from discourselens.cda.runner import ProviderCompletion, StudyRunner, parse_json
+from discourselens.cda.tables import coding_consistency
 from discourselens.linguistics.annotate import annotate_text
 from discourselens.locales import LocalizedError
 from discourselens.models import CredentialReference, ModelPreset
@@ -518,6 +519,31 @@ def test_a_rejected_proposition_leaves_the_tables(project, revision):
     assert engine.tasks(study)[0].kind == "ideology"
 
 
+def test_two_codings_that_differ_in_devices_say_so():
+    def coded(i, device="irony", trigger="siempre ha sido", shift=0):
+        return {"start": 10 * i, "end": 10 * i + 8, "voice": "author" if i % 2 else "quoted", "act": "assertion", "category": "goals", "square": "none",
+                "actors": [{"name": "Vecinos", "side": "us" if i % 2 else "them", "evaluation": i % 3 - 1 + shift}], "devices": [{"code": "metaphor"}, {"code": device}],
+                "implicit": [{"trigger": trigger, "kind": "presupposition"}], "topos": {"name": "danger"} if i % 2 else None}
+
+    def rows(second):
+        compared = coding_consistency([([coded(i) for i in range(6)], second)])
+        assert compared is not None
+        return {r["field"]: r for r in compared["categories"]}
+
+    found = rows([coded(i, "irony" if i < 3 else "detail", "Siempre") for i in range(6)])
+    # Nine of the fifteen devices that one coding or the other pointed out.
+    assert found["devices"] == {"field": "devices", "n": 15, "percent": 0.6, "alpha": None, "ac1": None, "shared": True}
+    assert {field: r["percent"] for field, r in found.items() if field != "devices"} == dict.fromkeys(
+        ("voice", "act", "category", "square", "topos", "actors", "side", "evaluation", "implicit"), 1.0)
+    # An evaluation one step away is a disagreement, but not as large as the opposite one.
+    near, far = (rows([coded(i, shift=shift if i < 3 else 0) for i in range(6)])["evaluation"] for shift in (1, 3))
+    assert near["percent"] == far["percent"] == 0.5
+    assert near["alpha"] > far["alpha"]
+    # Studies made before have only the first four codes of the second coding.
+    old = [{k: v for k, v in coded(i).items() if k in {"start", "end", "voice", "act", "category", "square"}} for i in range(6)]
+    assert list(rows(old)) == ["voice", "act", "category", "square"]
+
+
 def test_a_correction_keeps_what_the_analyst_had_coded(project, revision):
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(segment_chars=1_500), mode="api")
@@ -744,6 +770,8 @@ def test_the_report_opens_in_every_format(project, revision):
     markdown = render(engine, study, "md").decode()
     assert "## Actores y agencia" in markdown
     assert "Es clasista" in markdown
+    assert "| Recursos | " in markdown
+    assert "el acuerdo es la parte en común" in markdown
     # Who has power over whom comes first, and where each fact of the context comes from.
     assert "Los recién llegados: menos poder que quien habla; no puede responder en el mismo sitio." in markdown
     assert "**Orientación:** sostiene una dominación. Habla de quien no puede contestar." in markdown
