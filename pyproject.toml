@@ -7,6 +7,7 @@ name = "discourselens"
 version = "0.1.0"
 description = "Evidence-first discourse research core"
 readme = "README.md"
+authors = [{ name = "Damir E. Blazevic Limone", email = "limonebcn@gmail.com" }]
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"

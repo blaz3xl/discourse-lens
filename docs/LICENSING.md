@@ -2,6 +2,8 @@
 
 ## Public DiscourseLens license
 
+Copyright (C) 2026 Damir E. Blazevic Limone.
+
 DiscourseLens-authored software in this repository is licensed under the GNU
 Affero General Public License, version 3 only (AGPL-3.0-only); see the root
 [LICENSE](../LICENSE).

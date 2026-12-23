@@ -272,6 +272,10 @@ docker run --rm --user "$(id -u):$(id -g)" \
   discourselens document show /workspace/project REVISION_ID
 ```
 
+## Author
+
+Damir E. Blazevic Limone (limonebcn@gmail.com). Made with the help of Claude, by Anthropic. To cite the program, use [CITATION.cff](CITATION.cff).
+
 ## License
 
 DiscourseLens is distributed under the GNU Affero General Public License v3.0

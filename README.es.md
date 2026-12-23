@@ -68,6 +68,10 @@ En inglés: [despliegue web](docs/WEB_DEPLOYMENT.md), [modelos y privacidad](doc
 
 El laboratorio y las estadísticas funcionan en su equipo. Cuando un asistente se conecta, o cuando ejecuta un estudio con un modelo configurado, el texto que lee llega a ese proveedor. No envíe materiales que no pueda compartir.
 
+## Autoría
+
+Damir E. Blazevic Limone (limonebcn@gmail.com). Hecho con la ayuda de Claude, de Anthropic. Para citar el programa, use [CITATION.cff](CITATION.cff).
+
 ## Licencia
 
 DiscourseLens se distribuye con la licencia GNU Affero General Public License, versión 3.0 únicamente. Los analizadores lingüísticos tienen licencias propias. Vea [LICENSING.md](docs/LICENSING.md).
