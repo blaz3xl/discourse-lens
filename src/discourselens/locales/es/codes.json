@@ -49,6 +49,10 @@
   "them_bad": "destaca lo malo de Ellos",
   "us_bad_mitigated": "atenúa lo malo de Nosotros",
   "them_good_mitigated": "atenúa lo bueno de Ellos",
+  "us_bad": "destaca lo malo de Nosotros: autocrítica",
+  "them_good": "destaca lo bueno de Ellos: reconocimiento",
+  "us_good_mitigated": "atenúa lo bueno de Nosotros: modestia",
+  "them_bad_mitigated": "atenúa lo malo de Ellos: disculpa",
   "none": "no aplica"
  },
  "implicit": {

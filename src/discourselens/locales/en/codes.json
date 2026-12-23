@@ -49,6 +49,10 @@
   "them_bad": "emphasises their bad things",
   "us_bad_mitigated": "mitigates our bad things",
   "them_good_mitigated": "mitigates their good things",
+  "us_bad": "emphasises our bad things: self-criticism",
+  "them_good": "emphasises their good things: recognition",
+  "us_good_mitigated": "mitigates our good things: modesty",
+  "them_bad_mitigated": "mitigates their bad things: excuse",
   "none": "does not apply"
  },
  "implicit": {

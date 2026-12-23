@@ -38,12 +38,12 @@ TEMPLATES: dict[str, str] = {
 }""",
     "ideology": """{
  "schema": [{"category": "identity", "content": "…", "evidence": ["P1.2"]}],
- "square": [{"cell": "us_good|them_bad|us_bad_mitigated|them_good_mitigated", "content": "…", "means": "…", "evidence": ["P1.2"]}],
- "attitudes": [{"issue": "…", "content": "…", "evidence": ["P1.2"]}],
+ "square": [{"cell": "us_good|them_bad|us_bad_mitigated|them_good_mitigated|us_bad|them_good|us_good_mitigated|them_bad_mitigated", "content": "…", "means": "…", "evidence": ["P1.2"]}],
+ "attitudes": [{"issue": "…", "content": "…", "orientation": "supports|resists|solidarity|accountability|equals|unclear", "evidence": ["P1.2"]}],
  "ideologies": [{"name": "…", "definition": "…", "beliefs": ["…"], "evidence": ["P1.2"], "strength": "central|secondary|underdetermined", "rival": "…", "counterevidence": []}],
  "configuration": [{"source": "…", "target": "…", "relation": "reinforces|tension|subordinates|legitimates", "how": "…", "evidence": ["P1.2"]}],
  "not_ideologies": [{"name": "…", "status": "…", "evidence": ["P1.2"]}],
- "arguments": [{"claim": "…", "circumstances": "…", "goal": "…", "value": "…", "means": "…", "warrant": "…", "topos": "danger", "weak_point": "…", "evidence": ["P1.2"]}]
+ "arguments": [{"claim": "…", "circumstances": "…", "goal": "…", "value": "…", "means": "…", "warrant": "…", "topos": "danger", "weak_point": "…", "orientation": "unclear", "evidence": ["P1.2"]}]
 }""",
     "silences": """{
  "silences": [{"expected": "…", "basis": "…", "queries": ["@…", "…"], "consequence": "…"}],

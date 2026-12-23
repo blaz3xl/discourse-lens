@@ -284,6 +284,7 @@ p+.figure,p+.table-block{margin-top:24px}
 .square tbody td{border:1px solid var(--edge);padding:14px 16px;background:var(--panel)}
 .square tbody td>div{margin-top:10px;display:grid;gap:3px}
 .corner{font-weight:600;font-size:.875rem}
+.corner:not(:first-child){margin-top:18px}
 .tally{color:var(--soft);font-size:.875rem}
 .hits{display:grid;gap:4px}
 .hits code{background:#ebece4;border-radius:3px;padding:1px 6px;overflow-wrap:anywhere}

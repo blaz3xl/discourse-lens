@@ -31,7 +31,9 @@ Lo que el texto dice sobre quién manda es lo que representa, no una prueba: el 
 
 La codificación recibe quién tiene poder sobre quién, pero no la orientación, para que no condicione la lectura.
 
-La reconstrucción ideológica usa el esquema de seis casillas de van Dijk (identidad, actividades, metas, normas y valores, relaciones entre grupos, recursos) y el **cuadrado ideológico**: destacar lo bueno de Nosotros y lo malo de Ellos, atenuar lo malo de Nosotros y lo bueno de Ellos. Las cuatro casillas deben rellenarse, aunque sea para decir que una está vacía. El populismo, el autoritarismo y la polarización no se admiten como nombres de ideologías: se anotan aparte, como estrategias, formas de ejercer el poder o recursos.
+La reconstrucción ideológica usa el esquema de seis casillas de van Dijk (identidad, actividades, metas, normas y valores, relaciones entre grupos, recursos) y el **cuadrado ideológico**: destacar lo bueno de Nosotros y lo malo de Ellos, atenuar lo malo de Nosotros y lo bueno de Ellos. A esos cuatro movimientos se añaden los contrarios (autocrítica, modestia, reconocimiento y disculpa del otro), porque los textos de resistencia y de solidaridad los usan. Ninguna casilla es obligatoria: el programa solo pide que se expliquen las que el propio texto repite en tres proposiciones o más. El populismo, el autoritarismo y la polarización no se admiten como nombres de ideologías: se anotan aparte, como estrategias, formas de ejercer el poder o recursos.
+
+**Separar a Nosotros de Ellos no es lo mismo que dominar.** Un manifiesto antirracista y un editorial contra la inmigración pueden polarizar igual. Lo que los distingue es quién tiene poder sobre quién. Por eso cada actitud y cada argumento dicen si sostienen una dominación o la resisten, y solo cuando la relación de poder se conoce.
 
 ### De la etiqueta a la explicación
 
@@ -64,7 +66,7 @@ Un topos es una regla general que permite pasar de un dato a una conclusión. Aq
 | 3. Segunda codificación | Vuelve a codificar un segmento de cada cinco (no en los estudios por MCP) | Compara las dos codificaciones |
 | 4. Actores y temas | Agrupa los nombres de un mismo actor o tema y escribe búsquedas para cada actor | Que las búsquedas sean válidas |
 | 5. Hallazgos | Formula de 8 a 12 tesis sobre cómo construye el texto su versión de la realidad y explica cada una en tres pasos | Al menos cinco hallazgos, tres niveles, dos pasajes cada uno, los tres pasos, una alternativa y una lectura rival |
-| 6. Ideología | Esquema, cuadrado, actitudes, ideologías, sus relaciones y los argumentos | Todas las casillas; una ideología rival; una ideología «central» necesita cuatro pasajes de al menos dos tercios del texto |
+| 6. Ideología | Esquema, cuadrado, actitudes, ideologías, sus relaciones y los argumentos | Que se expliquen las casillas que el texto repite; una ideología rival; una ideología «central» necesita cuatro pasajes de al menos dos tercios del texto |
 | 7. Silencios y sorpresas | Propone lo que falta y cabía esperar, con las búsquedas que lo encontrarían | Ejecuta esas búsquedas en los documentos |
 | 8. Examen crítico | Intenta demostrar que cada hallazgo, ideología, relación y silencio está mal: mantener, revisar o descartar | Que todos los elementos tengan veredicto |
 | 9. Informe | Redacta cinco secciones: contexto y tesis; actores y agencia; estrategias y argumentación; configuración ideológica; silencios, contraevidencia y conclusión | Identificadores citados, extensión, número de citas, cifras, fórmulas vacías, exceso de atenuaciones, recursos nombrados sin explicación y citas amontonadas |

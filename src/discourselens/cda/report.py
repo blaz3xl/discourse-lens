@@ -98,6 +98,9 @@ def build(engine: StudyEngine, study_id: str) -> Report:
     if ideology:
         shown = (ideology["ideologies"] if approved is None else [i for i in approved.values() if i["kind"] == "ideology"])
         blocks.append(Block("heading", say("configuration")))
+        if ideology["attitudes"]:
+            blocks.append(Block("heading", say("attitudes"), 3))
+            blocks += [Block("bullet", f"**{a['issue']}**: {a['content']}{_refs(a['evidence'][:4])}{_stand(a, language)}") for a in ideology["attitudes"]]
         if shown:
             strengths = labels(language, "strengths")
             for i in shown:
@@ -110,6 +113,11 @@ def build(engine: StudyEngine, study_id: str) -> Report:
         relations = labels(language, "relations")
         blocks += [Block("bullet", f"**{x['source']}** {relations[x['relation']]} **{x['target']}**: {x['how']}{_refs(x['evidence'][:3])}")
                    for n, x in enumerate(ideology["configuration"], 1) if approved is None or f"C{n}" in approved]
+        for field, key, code in (("category", "schema", "categories"), ("square", "square", "square")):
+            if ideology[key]:
+                blocks.append(Block("heading", say(f"field.{field}"), 3))
+                blocks += [Block("bullet", f"**{labels(language, code)[x.get('cell') or x.get('category')].capitalize()}**: "
+                                 f"{_joined(x['content'], x.get('means', ''))}{_refs(x['evidence'][:4])}") for x in ideology[key]]
         if ideology["not_ideologies"]:
             blocks.append(Block("heading", say("not_ideology"), 3))
             blocks += [Block("bullet", f"**{x['name']}**: {x['status']}{_refs(x['evidence'][:3])}") for x in ideology["not_ideologies"]]
@@ -117,7 +125,7 @@ def build(engine: StudyEngine, study_id: str) -> Report:
             blocks.append(Block("heading", say("arguments"), 3))
             blocks.append(Block("table", rows=[
                 [say("claim"), say("warrant"), say("weak")],
-                *([a["claim"] + _refs(a["evidence"][:3]), a["warrant"], a["weak_point"]] for a in ideology["arguments"])]))
+                *([a["claim"] + _refs(a["evidence"][:3]) + _stand(a, language), a["warrant"], a["weak_point"]] for a in ideology["arguments"])]))
 
     hypothesis = engine.stage(study_id, "hypothesis")
     if hypothesis:
@@ -237,6 +245,12 @@ def _finding(f: Mapping[str, Any], say: Callable[..., str]) -> list[Block]:
     paragraphs = [f"{f['statement']}{_refs(f['evidence'])}", _joined(f["form"], f["alternative"], f.get("relation", ""), f["comparison"]),
                   _joined(f.get("model", ""), f.get("society", ""), f.get("function", "")), _joined(*against)]
     return [Block("heading", f["title"], 3), *(Block("paragraph", p) for p in paragraphs if p)]
+
+
+def _stand(item: Mapping[str, Any], language: str) -> str:
+    """Whether an attitude or an argument supports or resists domination, when that is known."""
+    orientation = item.get("orientation", "unclear")
+    return "" if orientation == "unclear" else f" *({labels(language, 'orientations')[orientation]})*"
 
 
 def _joined(*pieces: str) -> str:

@@ -295,6 +295,50 @@ def test_a_context_from_before_the_power_block_still_works(project, revision):
     assert "Quién tiene poder sobre quién" not in markdown
 
 
+def test_the_square_is_not_a_form_to_fill_in(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    task = _until(engine, study, analyst, "segment")
+    answer = analyst.answer(task)
+    for proposition in answer["propositions"][:4]:
+        proposition["square"] = "us_good_mitigated"
+    engine.submit(study, task.id, answer)
+    coded = engine.tables(study)["coding"]["square"]
+    assert coded["us_good_mitigated"] == 4
+    ideology = analyst.answer(_until(engine, study, analyst, "ideology"))
+    group = [s for s in ideology["schema"] if s["category"] == "group_relations"]
+    cell = ideology["square"][0]
+    used = ideology | {"schema": group, "square": [cell | {"cell": c} for c in coded if c != "none"]}
+    # What the text repeats has to be explained; what it does not use is not asked for.
+    left_out = engine.submit(study, "ideology", used | {"square": [cell | {"cell": "us_good"}, cell | {"cell": "them_bad"}]})
+    assert not left_out["accepted"]
+    assert len(left_out["problems"]) == 1
+    assert "us_good_mitigated" in left_out["problems"][0]
+    assert "us_bad_mitigated" not in left_out["problems"][0]
+    engine.db.execute("DELETE FROM cda_stages WHERE stage='attempt:ideology'")
+    assert engine.submit(study, "ideology", used)["accepted"]
+
+
+@pytest.mark.parametrize(("known", "orientation"), [("less", "resists"), ("unclear", "unclear")])
+def test_attitudes_resist_or_support_only_when_power_is_known(project, revision, known, orientation):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    context = analyst.answer(engine.tasks(study)[0])
+    context["power"]["groups"][0]["power"] = known
+    context["power"]["orientation"] = orientation
+    assert engine.submit(study, "context", context)["accepted"]
+    ideology = analyst.answer(_until(engine, study, analyst, "ideology"))
+    ideology["attitudes"][0]["orientation"] = "resists"
+    ideology["arguments"] = [{"claim": "recuperar el orden", "warrant": "si hay peligro, hay que actuar", "orientation": "resists", "evidence": ideology["attitudes"][0]["evidence"]}]
+    assert engine.submit(study, "ideology", ideology)["accepted"]
+    stored = engine.stage(study, "ideology")
+    assert {stored["attitudes"][0]["orientation"], stored["arguments"][0]["orientation"]} == {orientation}
+    _complete(engine, study, analyst)
+    assert ("*(resiste una dominación)*" in render(engine, study, "md").decode()) == (orientation == "resists")
+
+
 def test_a_label_comes_back_and_an_explanation_passes(project, revision):
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")

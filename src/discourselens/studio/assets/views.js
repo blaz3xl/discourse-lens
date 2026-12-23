@@ -59,21 +59,25 @@ export function ideology(host, context) {
   const places = [];
   const part = (title, help, ...content) => { const node = h("section", { class: "part" }, heading(title, help), content); places.push([title, node]); return node; };
   const totals = context.results.tables?.coding.square ?? {};
-  const cell = (key) => h("td", {}, h("p", { class: "corner" }, capital(code("square", key))), h("p", { class: "tally" }, tn("ideology.propositions", totals[key] ?? 0)), model.square.filter((c) => c.cell === key).map((c) => h("div", {}, h("p", {}, c.content, " ", cites(context, c.evidence, { limit: 4 })), c.means && h("p", { class: "help" }, `${t("ideology.means")} ${c.means}`))));
+  const move = (key) => [h("p", { class: "corner" }, capital(code("square", key))), h("p", { class: "tally" }, tn("ideology.propositions", totals[key] ?? 0)), model.square.filter((c) => c.cell === key).map((c) => h("div", {}, h("p", {}, c.content, " ", cites(context, c.evidence, { limit: 4 })), c.means && h("p", { class: "help" }, `${t("ideology.means")} ${c.means}`)))];
+  const cell = ([usual, other]) => h("td", {}, move(usual), (totals[other] || model.square.some((c) => c.cell === other)) && move(other));
+  const { power } = context.results.context ?? {};
+  const orientation = (x) => x.orientation && x.orientation !== "unclear" && code("orientations", x.orientation);
 
   fill(host, provisional(context), h("div", { class: "with-side" }, h("div", { class: "column" },
+    power && h("p", { class: "measure" }, h("strong", {}, `${t("context.orientation")}. `), joined(code("orientations", power.orientation), power.why, power.provisional && t("context.provisional"))),
     part(t("ideology.ideologies"), t("ideology.ideologies_help"), ideologies.map((i) => h("article", { class: "ideology" }, h("h3", {}, i.name, " ", h("span", { class: `strength ${i.strength}` }, code("strengths", i.strength))),
       i.definition && h("p", {}, i.definition), i.verdict === "revise" && i.statement ? h("p", {}, i.statement, " ", cites(context, i.evidence)) : [h("ul", {}, i.beliefs.map((b) => h("li", {}, b))), h("p", {}, cites(context, i.evidence))],
       facts([[t("finding.rival"), i.rival], [t("finding.objection"), i.verdict && i.objection], [t("finding.counter"), i.counterevidence?.length > 0 && cites(context, i.counterevidence)]])))),
     links.length > 0 && part(t("ideology.configuration"), t("ideology.configuration_help"), h("ul", { class: "relations" }, links.map((x) => h("li", {}, h("p", { class: "relation" }, h("strong", {}, x.source), h("span", { class: x.relation }, code("relations", x.relation)), h("strong", {}, x.target)), h("p", {}, x.how, " ", cites(context, x.evidence)))))),
     part(t("ideology.square"), t("ideology.square_help"), h("table", { class: "square" }, h("caption", { class: "unseen" }, t("ideology.square")),
       h("thead", {}, h("tr", {}, h("td"), h("th", { scope: "col" }, code("sides", "us")), h("th", { scope: "col" }, code("sides", "them")))),
-      h("tbody", {}, h("tr", {}, h("th", { scope: "row" }, t("ideology.emphasise")), ["us_good", "them_bad"].map(cell)),
-        h("tr", {}, h("th", { scope: "row" }, t("ideology.mitigate")), ["us_bad_mitigated", "them_good_mitigated"].map(cell))))),
+      h("tbody", {}, h("tr", {}, h("th", { scope: "row" }, t("ideology.emphasise")), [["us_good", "us_bad"], ["them_bad", "them_good"]].map(cell)),
+        h("tr", {}, h("th", { scope: "row" }, t("ideology.mitigate")), [["us_bad_mitigated", "us_good_mitigated"], ["them_good_mitigated", "them_bad_mitigated"]].map(cell))))),
     part(t("ideology.schema"), t("ideology.schema_help"), h("dl", { class: "facts" }, model.schema.map((s) => h("div", {}, h("dt", {}, capital(code("categories", s.category))), h("dd", {}, s.content, " ", cites(context, s.evidence, { limit: 4 })))))),
-    model.attitudes.length > 0 && part(t("ideology.attitudes"), t("ideology.attitudes_help"), h("dl", { class: "facts" }, model.attitudes.map((a) => h("div", {}, h("dt", {}, a.issue), h("dd", {}, a.content, " ", cites(context, a.evidence, { limit: 4 })))))),
+    model.attitudes.length > 0 && part(t("ideology.attitudes"), t("ideology.attitudes_help"), h("dl", { class: "facts" }, model.attitudes.map((a) => h("div", {}, h("dt", {}, a.issue), h("dd", {}, a.content, " ", cites(context, a.evidence, { limit: 4 }), orientation(a) && h("small", {}, capital(orientation(a)))))))),
     model.arguments.length > 0 && part(t("ideology.arguments"), t("ideology.arguments_help"), model.arguments.map((a) => h("article", { class: "argument" }, h("h3", {}, a.claim), h("p", {}, cites(context, a.evidence)),
-      facts([[t("argument.circumstances"), a.circumstances], [t("argument.goal"), a.goal], [t("argument.value"), a.value], [t("argument.means"), a.means], [t("argument.warrant"), a.warrant], [t("argument.topos"), a.topos && capital(code("topoi", a.topos))], [t("argument.weak"), a.weak_point]])))),
+      facts([[t("argument.circumstances"), a.circumstances], [t("argument.goal"), a.goal], [t("argument.value"), a.value], [t("argument.means"), a.means], [t("argument.warrant"), a.warrant], [t("argument.topos"), a.topos && capital(code("topoi", a.topos))], [t("argument.weak"), a.weak_point], [t("context.orientation"), orientation(a) && capital(orientation(a))]])))),
     model.not_ideologies.length > 0 && part(t("ideology.not"), t("ideology.not_help"), h("dl", { class: "facts" }, model.not_ideologies.map((n) => h("div", {}, h("dt", {}, n.name), h("dd", {}, n.status, " ", cites(context, n.evidence))))))),
   beside(t("study.contents"), places)));
 }

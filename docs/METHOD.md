@@ -31,7 +31,9 @@ What the text says about who is in charge is what it represents, not evidence: t
 
 The coding receives who has power over whom, but not the orientation, so that it does not condition the reading.
 
-The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. All four cells must be filled, even to say that one is empty. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
+The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. The opposite moves (self-criticism, modesty, recognising and excusing the other) are added to those four, because texts of resistance and solidarity use them. No cell is compulsory: the program only asks for an explanation of those that the text itself repeats in three propositions or more. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
+
+**Setting Us against Them is not the same as dominating.** An antiracist manifesto and an editorial against immigration can polarise equally. What sets them apart is who has power over whom. That is why each attitude and each argument says whether it supports domination or resists it, and only when the relation of power is known.
 
 ### From label to explanation
 
@@ -64,7 +66,7 @@ A topos is a general rule that lets an argument pass from data to conclusion. He
 | 3. Second coding | Codes one segment in five again (not in MCP studies) | Compares both codings |
 | 4. Actors and issues | Groups names that refer to the same actor or issue and writes searches for each actor | That the searches are valid |
 | 5. Findings | Writes 8 to 12 claims about how the text builds its version of reality and explains each one in three steps | At least five findings, three levels, two passages each, the three steps, an alternative and a rival reading |
-| 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | All slots and cells; a rival ideology; a "central" ideology needs four passages from at least two thirds of the text |
+| 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | That the slots and cells the text repeats are explained; a rival ideology; a "central" ideology needs four passages from at least two thirds of the text |
 | 7. Silences and surprises | Proposes what is missing but could be expected, with searches that would find it | Runs those searches on the documents |
 | 8. Critical examination | Tries to prove each finding, ideology, relation and silence wrong: keep, revise or drop | That every item gets a verdict |
 | 9. Report | Writes five sections: context and thesis; actors and agency; strategies and argumentation; ideological configuration; silences, counter-evidence and conclusion | Cited identifiers, length, number of citations, figures, empty formulas, excess hedging, devices named without explanation, piles of quotations |

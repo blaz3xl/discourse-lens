@@ -36,7 +36,7 @@ from .schema import (
     SegmentCoding,
     Silences,
 )
-from .tables import coding_consistency, language_tables, proposition_tables, tables_text
+from .tables import OWN_VOICES, coding_consistency, language_tables, proposition_tables, tables_text
 from .templates import TEMPLATES
 
 if TYPE_CHECKING:
@@ -751,12 +751,16 @@ class StudyEngine:
     def _accept_ideology(self, study_id: str, config: StudyConfig, _: str, result: object, attempt: int) -> tuple[list[str], bool]:
         payload = IdeologyModel.model_validate(result).model_dump(by_alias=True)
         positions = self._positions(study_id)
-        problems = quality.check_ideology(payload, positions=positions, language=config.language)
+        own = [p for p in self.propositions(study_id) if p["voice"] in OWN_VOICES]
+        problems = quality.check_ideology(payload, positions=positions, own=own, language=config.language)
         if problems and attempt == 1:
             return problems, False
         for value in payload.values():
             for item in value:
                 _keep_known(item, positions)
+        if not quality.established(self.stage(study_id, "context").get("power", {"groups": ()})):
+            for item in [*payload["attitudes"], *payload["arguments"]]:
+                item["orientation"] = "unclear"
         for item in payload["ideologies"]:
             if item["strength"] == "central" and len(item["evidence"]) < 4:
                 item["strength"] = "secondary" if len(item["evidence"]) >= 2 else "underdetermined"

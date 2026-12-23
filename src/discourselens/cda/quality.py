@@ -7,6 +7,7 @@ summary, side-taking, isolated quotation, circularity, false survey and spotting
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
 from functools import lru_cache
 from typing import Any, NamedTuple
@@ -17,6 +18,7 @@ from ..locales import text as message
 CITATION = r"P\d+\.\d+"
 _BRACKET = re.compile(r"\[[^\]]*P\d+\.\d+[^\]]*\]")
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?(?![\w])")
+REPEATED = 3  # propositions with the same code: fewer may be chance
 
 
 class _Rules(NamedTuple):
@@ -135,21 +137,20 @@ def check_findings(
     return problems
 
 
-def check_ideology(model: Mapping[str, object], *, positions: Mapping[str, float], language: str) -> list[str]:
+def check_ideology(
+    model: Mapping[str, Any], *, positions: Mapping[str, float], own: Sequence[Mapping[str, Any]], language: str,
+) -> list[str]:
+    """The schema and the square are a way of looking, not a form to fill in: what the text repeats has to be explained."""
     problems: list[str] = []
     not_ideology = _rules(language).not_ideologies
-    slots = {s["category"] for s in model.get("schema", ())}  # type: ignore[union-attr,index]
-    absent = {"identity", "activities", "goals", "norms_values", "group_relations", "resources"} - slots
-    if absent:
-        problems.append(message(language, "quality.schema", items=", ".join(sorted(absent))))
-    cells = {s["cell"] for s in model.get("square", ())}  # type: ignore[union-attr,index]
-    empty = {"us_good", "them_bad", "us_bad_mitigated", "them_good_mitigated"} - cells
-    if empty:
-        problems.append(message(language, "quality.square", items=", ".join(sorted(empty))))
-    ideologies = model.get("ideologies", ())
+    for key, code, field in (("schema", "category", "category"), ("square", "cell", "square")):
+        repeated = {value for value, n in Counter(p[field] for p in own).items() if n >= REPEATED} - {"none"}
+        if left := repeated - {x[code] for x in model[key]}:
+            problems.append(message(language, f"quality.{key}", items=", ".join(sorted(left))))
+    ideologies = model["ideologies"]
     if not ideologies:
         problems.append(message(language, "quality.no_ideology"))
-    for item in ideologies:  # type: ignore[union-attr]
+    for item in ideologies:
         evidence = [e for e in item["evidence"] if e in positions]
         name = item["name"]
         if not_ideology.search(name):
@@ -160,7 +161,7 @@ def check_ideology(model: Mapping[str, object], *, positions: Mapping[str, float
                 problems.append(message(language, "quality.not_central", item=name))
         if len(item.get("rival") or "") < 15:
             problems.append(message(language, "quality.ideology_rival", item=name))
-    if len(ideologies) > 1 and not model.get("configuration"):  # type: ignore[arg-type]
+    if len(ideologies) > 1 and not model["configuration"]:
         problems.append(message(language, "quality.no_configuration"))
     unknown = sorted({e for e in evidence_of(model) if e not in positions})
     if unknown:

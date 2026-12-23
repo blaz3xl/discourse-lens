@@ -9,7 +9,7 @@ For each proposition:
 - act: {codes:acts}.
 - actors: every social actor, present or omitted. name as used in the text; side: {codes:sides}; role: {codes:roles}; evaluation from -2 (very negative) to 2 (very positive), according to the words of the text and not to your opinion.
 - category: the slot of the ideology schema it fills. {codes:categories}.
-- square: {codes:square}.
+- square: {codes:square}. The first four moves set the two sides apart and the others bring them closer. Code the one that is there, not the one you expect.
 - issue: a specific social issue in two to four words (for example, irregular immigration). stance: the position the text takes on it.
 - implicit: what is taken for granted or left to be understood. content is the implicit proposition; trigger, the word that activates it; kind, presupposition if it survives negating the sentence, implication or implicature otherwise.
 - devices: devices that do something here. code from the list; form, the exact words of the text; function, what that form achieves in this passage. If the function would fit any text, you have not analysed it: be specific or remove the device.

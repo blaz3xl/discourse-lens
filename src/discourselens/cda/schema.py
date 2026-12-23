@@ -13,7 +13,8 @@ ACTS = ("assertion", "accusation", "promise", "demand", "warning", "praise", "qu
 CATEGORIES = ("identity", "activities", "goals", "norms_values", "group_relations", "resources", "none")
 SIDES = ("us", "them", "third", "unclear")
 ROLES = ("agent", "affected", "beneficiary", "experiencer", "speaker", "topic", "hidden")
-SQUARE = ("us_good", "them_bad", "us_bad_mitigated", "them_good_mitigated", "none")
+# The first four moves set the sides apart; the others bring them closer.
+SQUARE = ("us_good", "them_bad", "us_bad_mitigated", "them_good_mitigated", "us_bad", "them_good", "us_good_mitigated", "them_bad_mitigated", "none")
 IMPLICIT = ("presupposition", "implication", "implicature")
 DEVICES = ("actor_description", "categorization", "lexicalization", "agent_omission", "nominalization", "generalization", "vagueness", "detail", "disclaimer", "euphemism", "hyperbole", "metaphor", "metonymy", "irony", "repetition", "rhetorical_question", "number_game", "evidentiality", "authority", "consensus", "comparison", "contrast", "counterfactual", "example", "victimization", "dramatization", "national_glorification", "deixis", "modality", "norm", "empathy", "burden", "legitimation", "delegitimation", "interdiscursivity", "word_order")
 TOPOI = ("danger", "usefulness", "uselessness", "burden", "finance", "numbers", "reality", "law", "history", "justice", "responsibility", "humanitarianism", "culture", "abuse", "authority", "definition", "people", "urgency")
@@ -200,6 +201,7 @@ class SquareCell(Model):
 class Attitude(Model):
     issue: Text
     content: Text
+    orientation: Annotated[str, _code(ORIENTATIONS, "unclear")] = "unclear"
     evidence: list[Text] = Field(default_factory=list)
 
 
@@ -236,6 +238,7 @@ class Argument(Model):
     warrant: Text = ""
     topos: Annotated[str, _code(TOPOI, "")] = ""
     weak_point: Text = ""
+    orientation: Annotated[str, _code(ORIENTATIONS, "unclear")] = "unclear"
     evidence: list[Text] = Field(default_factory=list)
 
 

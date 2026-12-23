@@ -9,7 +9,7 @@ Para cada proposición:
 - act: {codes:acts}.
 - actors: cada actor social presente u omitido. name con el nombre que usa el texto; side: {codes:sides}; role: {codes:roles}; evaluation de -2 (muy negativa) a 2 (muy positiva), según las palabras del texto y no según tu opinión.
 - category: qué casilla del esquema ideológico llena. {codes:categories}.
-- square: {codes:square}.
+- square: {codes:square}. Los cuatro primeros movimientos separan a los dos bandos y los demás los acercan. Codifica el que haya, no el que esperas.
 - issue: tema social concreto en dos a cuatro palabras (por ejemplo, inmigración irregular). stance: posición que toma el texto ante ese tema.
 - implicit: lo que se da por supuesto o se deja entender. content es la proposición implícita; trigger, la palabra que la activa; kind, presupposition si sobrevive al negar la frase, implication o implicature si no.
 - devices: recursos que hacen algo aquí. code de la lista; form, las palabras exactas del texto; function, qué consigue esa forma en este pasaje. Si la función valdría para cualquier texto, no la has analizado: concreta o quita el recurso.
