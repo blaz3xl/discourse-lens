@@ -23,6 +23,7 @@ from ..linguistics.annotate import AnnotatedText, annotate_revision
 from ..linguistics.grammar import discourse_marks
 from ..linguistics.query import compile_query, is_query
 from ..locales import LocalizedError, instruction, labels, resolve, text
+from ..versioning import software_version
 from . import quality
 from .schema import (
     Challenge,
@@ -264,9 +265,9 @@ class StudyEngine:
         return [json.loads(r["payload_json"]) | {"review": r["review"], "note": r["note"]}
                 for r in rows if rejected or r["review"] != "rejected"]
 
-    def update_proposition(self, study_id: str, pid: str, *, changes: Mapping[str, Any] | None = None,
+    def update_proposition(self, study_id: str, pid: str, *, by: str, changes: Mapping[str, Any] | None = None,
                            review: str | None = None, note: str | None = None) -> dict[str, Any]:
-        """A researcher's decision on one proposition. The quotation itself never changes."""
+        """A researcher's decision on one proposition, taken on the page or recorded by an assistant. The quotation never changes."""
         ordinal = _ordinal(pid)
         row = self.db.execute("SELECT * FROM cda_propositions WHERE study_id=? AND ordinal=?", (study_id, ordinal)).fetchone()
         if row is None:
@@ -276,6 +277,8 @@ class StudyEngine:
             allowed = {k: v for k, v in changes.items() if k in Proposition.model_fields and k != "quote"}
             payload |= Proposition.model_validate({**payload, **allowed}).model_dump(exclude={"quote"})
             review = "edited"
+        if review:
+            payload["review_by"] = by
         with self.db:
             self.db.execute(
                 "UPDATE cda_propositions SET payload_json=?,review=?,note=?,updated_at=? WHERE study_id=? AND ordinal=?",
@@ -365,17 +368,17 @@ class StudyEngine:
         study = self.study(study_id)
         config = StudyConfig.model_validate(study["config"])
         kind, _, detail = task_id.partition(":")
-        builder = getattr(self, f"_build_{'coding' if kind in {'segment', 'recode'} else kind}", None)
+        builder = getattr(self, f"_build_{_family(kind)}", None)
         if builder is None or task_id not in self.pending(study_id):
             raise LocalizedError("cda.unknown_task")
-        title, body = self.instruction("coding" if kind in {"segment", "recode"} else kind, config.language)
+        title, body = self.instruction(_family(kind), config.language)
         material = builder(study, config, detail)
         values: dict[str, Any] = {}
         if kind in {"segment", "recode"}:
             values = {"n": int(detail) + 1, "total": len(self.segments(study_id))}
         elif kind == "essay":
             values = {"title": text(config.language, f"cda.section.{detail}")}
-        template = TEMPLATES["coding" if kind in {"segment", "recode"} else kind]
+        template = TEMPLATES[_family(kind)]
         output = f"{text(config.language, 'cda.output', language=labels(config.language, 'languages')[config.language])}\n{template}"
         return Task(task_id, kind, text(config.language, f"cda.stage.{kind}", **values), f"# {title}\n\n{body}", material, output)
 
@@ -649,7 +652,32 @@ class StudyEngine:
     # Answers
     # ----------------------------------------------------------------- #
 
-    def submit(self, study_id: str, task_id: str, result: object) -> dict[str, Any]:
+    def record(self, study_id: str, task_id: str, reader: Mapping[str, Any], outcome: str) -> None:
+        """Who read, with which settings and program, when, and how each request ended: what a publication has to declare."""
+        readers = self.stage(study_id, "readers")
+        if readers is None:
+            # A study that is already under way began before this was kept.
+            readers = [] if task_id == "context" else [{"who": {}}]
+        who = {**reader, "version": software_version()}
+        entry = next((r for r in readers if r["who"] == who), None)
+        if entry is None:
+            entry = {"who": who, "first": _now(), "accepted": 0, "returned": 0, "failed": 0}
+            readers.append(entry)
+        entry[outcome] += 1
+        entry["last"] = _now()
+        self.save_stage(study_id, "readers", readers)
+
+    def _keep_instructions(self, study_id: str, kind: str, language: str) -> None:
+        """What was followed: the program's own instruction (null) or the text that the researcher had written."""
+        used = self.stage(study_id, "instructions") or {}
+        for name in ("role", _family(kind)):
+            body = self.instruction(name, language)[1]
+            followed = None if body == instruction(language, name)[1] else body
+            if followed not in used.setdefault(name, []):
+                used[name].append(followed)
+        self.save_stage(study_id, "instructions", used)
+
+    def submit(self, study_id: str, task_id: str, result: object, *, reader: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """Check an answer. The first weak answer comes back with its problems; the second is final."""
         study = self.study(study_id)
         config = StudyConfig.model_validate(study["config"])
@@ -664,6 +692,8 @@ class StudyEngine:
             problems, final = [text(config.language, "cda.shape", detail=detail_text)], False
         if not final:
             self.save_stage(study_id, f"attempt:{task_id}", attempt)
+        self.record(study_id, task_id, reader or {"mode": study["mode"]}, "accepted" if final else "returned")
+        self._keep_instructions(study_id, kind, config.language)
         pending = self.pending(study_id)
         if not pending:
             self.set_status(study_id, "done")
@@ -853,6 +883,11 @@ class _Say:
 
     def block(self, key: str, body: str) -> str:
         return f"## {self(key)}\n\n{body}"
+
+
+def _family(kind: str) -> str:
+    """The instruction that a kind of task follows: both codings share one."""
+    return "coding" if kind in {"segment", "recode"} else kind
 
 
 def _ordinal(pid: str) -> int:

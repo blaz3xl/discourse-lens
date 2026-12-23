@@ -428,9 +428,11 @@
  },
  "review": {
   "none": "Not reviewed",
-  "accepted": "Accepted by you",
-  "edited": "Corrected by you",
-  "rejected": "Rejected by you"
+  "accepted": "Accepted",
+  "edited": "Corrected",
+  "rejected": "Rejected",
+  "by_page": "by you",
+  "by_assistant": "according to the assistant"
  },
  "evidence": {
   "title": "Passage, {place}",
@@ -654,9 +656,10 @@
   "devices": "Discarded devices",
   "devices_value": "{n}, because the quoted form was not in the passage",
   "reviewed": "Your review",
-  "reviewed_value": "{accepted} accepted, {edited} corrected, {rejected} rejected, {left} not reviewed",
+  "reviewed_value": "{accepted} accepted, {edited} corrected, {rejected} rejected",
+  "recorded": "Review recorded by the assistant",
+  "unsigned": "Review of unrecorded origin",
   "model": "Who analysed",
-  "assistant": "A connected assistant, such as Claude",
   "hypothesis": "Hypothesis",
   "consistency": "Consistency of the coding",
   "consistency_help": "A share of the text was coded twice, separately. If both times agree, the analyst applies the categories steadily.",

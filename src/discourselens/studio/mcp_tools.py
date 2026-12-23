@@ -265,10 +265,10 @@ def build_server(
         return f"{answer}\n\n{say('submit_hint', study=study_id, task=task.id)}" if part >= _parts(body) else answer
 
     @tool(writes=True)
-    def submit_analysis_task(study: str, task: str, result: dict[str, Any]) -> str:
+    def submit_analysis_task(study: str, task: str, result: dict[str, Any], model: str = "") -> str:
         with opened(write=True) as w:
             study_id = w.study_id(study)
-            outcome = w.engine.submit(study_id, task, result)
+            outcome = w.engine.submit(study_id, task, result, reader={"mode": "host", "model": " ".join(model.split())[:120]})
             following = w.engine.tasks(study_id)
         problems = [f"- {p}" for p in outcome["problems"]]
         if not outcome["accepted"]:
@@ -312,7 +312,7 @@ def build_server(
     def review_proposition(study: str, proposition: str, decision: Literal["accepted", "edited", "rejected"],
                            changes: dict[str, Any] | None = None, note: str = "") -> str:
         with opened(write=True) as w:
-            w.engine.update_proposition(w.study_id(study), proposition, changes=changes if decision == "edited" else None, review=decision, note=note or None)
+            w.engine.update_proposition(w.study_id(study), proposition, by="assistant", changes=changes if decision == "edited" else None, review=decision, note=note or None)
         return say("reviewed", id=proposition, decision=decision)
 
     # Screening ----------------------------------------------------------- #

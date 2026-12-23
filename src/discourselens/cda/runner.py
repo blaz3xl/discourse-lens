@@ -40,10 +40,21 @@ def parse_json(answer: str) -> dict[str, Any]:
     return best
 
 
-def provider_completion(root: Path, preset: str) -> Complete:
-    """Text completion through a saved preset. Each call opens the project in its own thread."""
+class ProviderCompletion:
+    """Text completion through a saved preset, which remembers the settings it used. Each call opens the project in its own thread."""
 
-    def complete(system: str, prompt: str) -> str:
+    def __init__(self, root: Path, preset: str) -> None:
+        self._root, self._preset = root, preset
+        self._snapshot: dict[str, Any] = {}
+
+    @property
+    def reader(self) -> dict[str, Any]:
+        """The model and its settings, as a publication has to declare them. The credential is not part of it."""
+        known = self._snapshot
+        settings = {k: known.get(k) for k in ("reasoning", "reasoning_mode", "reasoning_budget_tokens")} | known.get("parameters", {})
+        return {"mode": "api", "provider": known.get("provider_id", ""), "model": known.get("model", ""), "settings": {k: v for k, v in settings.items() if v is not None}}
+
+    def __call__(self, system: str, prompt: str) -> str:
         from ..execution import (
             execute_model_preset,
             execute_model_preset_stream,
@@ -51,24 +62,23 @@ def provider_completion(root: Path, preset: str) -> Complete:
         )
         from ..project import Project
 
-        project = Project.open(root)
+        project = Project.open(self._root)
         try:
-            snapshot: dict[str, Any] = dict(snapshot_model_preset(project, preset))
+            snapshot: dict[str, Any] = dict(snapshot_model_preset(project, self._preset))
             parameters: dict[str, Any] = dict(snapshot.get("parameters") or {})
             if str(snapshot.get("provider_id", "")).startswith("anthropic"):
                 # The provider default (4,096) cuts a dense coding in half.
                 parameters["max_tokens"] = max(_MAX_TOKENS, int(parameters.get("max_tokens") or 0))
             snapshot["parameters"] = parameters
+            self._snapshot = snapshot
             try:
-                return "".join(execute_model_preset_stream(project, preset, prompt, system_prompt=system, preset_snapshot=snapshot))
+                return "".join(execute_model_preset_stream(project, self._preset, prompt, system_prompt=system, preset_snapshot=snapshot))
             except ModelProviderError as error:
                 if "streaming requires" not in str(error):
                     raise
-                return execute_model_preset(project, preset, prompt, system_prompt=system, preset_snapshot=snapshot).response.text
+                return execute_model_preset(project, self._preset, prompt, system_prompt=system, preset_snapshot=snapshot).response.text
         finally:
             project.close()
-
-    return complete
 
 
 class StudyRunner:
@@ -124,9 +134,15 @@ class StudyRunner:
     def _receive(self, study_id: str, task: Task, future: Future[str], language: str, failures: dict[str, int],
                  feedback: dict[str, tuple[str, list[str]]]) -> None:
         answer = ""
+        reader = getattr(self.complete, "reader", {"mode": "api"})
         try:
-            answer = future.result()
-            outcome = self.engine.submit(study_id, task.id, parse_json(answer))
+            try:
+                answer = future.result()
+                result = parse_json(answer)
+            except (ModelProviderError, DocumentError):
+                self.engine.record(study_id, task.id, reader, "failed")
+                raise
+            outcome = self.engine.submit(study_id, task.id, result, reader=reader)
             if not outcome["accepted"]:
                 feedback[task.id] = (answer, outcome["problems"])
                 failures[task.id] = failures.get(task.id, 0) + 1

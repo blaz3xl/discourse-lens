@@ -167,13 +167,15 @@ export const describeTable = (result) => table({ caption: t("describe.caption"),
 // Method and reliability ----------------------------------------------------------------- //
 
 export function methodOf(host, context) {
-  const { study: s, segments, consistency, challenge, essay, context: situation, findings: found, ideology: model, silences: missing } = context.results;
-  const config = s.config;
+  const { study: { config }, segments, consistency, challenge, essay, readers, context: situation, findings: found, ideology: model, silences: missing } = context.results;
   const read = segments.filter((x) => x.status === "done").length, failed = segments.filter((x) => x.status === "failed").length;
   const total = config.segments_total || segments.length;
   const sum = (key) => segments.reduce((n, x) => n + (x[key] ?? 0), 0);
   const all = [...context.propositions.values()];
-  const reviews = (key) => num(all.filter((p) => p.review === key).length);
+  const reviews = (origin) => {
+    const taken = all.filter((p) => p.review && (p.review_by ?? null) === origin);
+    return taken.length > 0 && t("reliability.reviewed_value", Object.fromEntries(["accepted", "edited", "rejected"].map((key) => [key, num(taken.filter((p) => p.review === key).length)])));
+  };
   const statements = new Map([...(found?.findings ?? []).map((f, i) => [`F${i + 1}`, f.claim]), ...(model?.attitudes ?? []).map((x, i) => [`A${i + 1}`, `${x.issue}: ${x.content}`]), ...(model?.square ?? []).map((x, i) => [`Q${i + 1}`, `${capital(code("square", x.cell))}: ${x.content}`]), ...(model?.arguments ?? []).map((x, i) => [`R${i + 1}`, x.claim]),
     ...(model?.ideologies ?? []).map((x, i) => [`I${i + 1}`, x.name]), ...(model?.configuration ?? []).map((x, i) => [`C${i + 1}`, `${x.source} ${code("relations", x.relation)} ${x.target}`]), ...(missing?.silences ?? []).map((x, i) => [`S${i + 1}`, x.expected])]);
   const dropped = (challenge?.verdicts ?? []).filter((v) => v.verdict === "drop");
@@ -190,8 +192,8 @@ export function methodOf(host, context) {
     h("section", { class: "part" }, heading(t("reliability.coverage")), facts([
       [t("reliability.read"), t("reliability.read_value", { read: num(read), total: num(total), share: percent(total ? read / total : 0) }), failed > 0 && ` ${tn("reliability.failed", failed)}`],
       [t("reliability.propositions"), num(all.length)], [t("reliability.unverified"), sum("unverified") ? t("reliability.unverified_value", { n: num(sum("unverified")) }) : "0"], [t("reliability.devices"), sum("devices_dropped") ? t("reliability.devices_value", { n: num(sum("devices_dropped")) }) : "0"],
-      [t("reliability.reviewed"), t("reliability.reviewed_value", { accepted: reviews("accepted"), edited: reviews("edited"), rejected: reviews("rejected"), left: num(all.filter((p) => !p.review).length) })],
-      [t("reliability.model"), s.mode === "host" ? t("reliability.assistant") : config.preset], [t("reliability.hypothesis"), config.hypothesis && t("study.hypothesis_blind")]])),
+      [t("reliability.reviewed"), reviews("page")], [t("reliability.recorded"), reviews("assistant")], [t("reliability.unsigned"), reviews(null)], [t("review.none"), num(all.filter((p) => !p.review).length)],
+      [t("reliability.model"), readers.map((who) => h("p", {}, who))], [t("reliability.hypothesis"), config.hypothesis && t("study.hypothesis_blind")]])),
     h("section", { class: "part" }, heading(t("reliability.consistency"), t("reliability.consistency_help")), consistency ? [
       h("p", {}, t("reliability.consistency_value", { segments: num(consistency.segments), share: percent(consistency.detection), matched: num(consistency.matched) })),
       consistency.categories.length > 0 && table({ caption: t("reliability.consistency_table"), name: "consistency", rows: consistency.categories, columns: [{ label: t("reliability.field"), value: (r) => t(`reliability.field_${r.field}`) }, { label: t("reliability.agreement"), value: (r) => r.percent, number: true, show: (r) => percent(r.percent) },

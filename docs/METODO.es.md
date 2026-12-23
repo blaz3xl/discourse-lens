@@ -193,14 +193,15 @@ Revise antes de citar. Como mínimo, todos los pasajes citados en el informe.
 
 - **Cada proposición** se puede aceptar, corregir o rechazar, con una nota. Puede cambiar las etiquetas y la paráfrasis, no la cita. Las rechazadas salen de las tablas y de todas las tareas posteriores.
 - **Lo ya redactado no cambia solo.** Tras una corrección, descarte la etapa que quiera rehacer (de actores y temas en adelante, o una sección del informe). Se rehacen esa etapa y las siguientes. El contexto y la codificación no se pueden reabrir así: para eso, cree un estudio nuevo.
-- **El informe** imprime el contexto usado, con el origen de cada dato. Dice cuántas proposiciones se aceptaron, corrigieron y rechazaron, o que nadie las revisó. Recoge además las interpretaciones descartadas con su objeción.
+- **El informe** imprime el contexto usado, con el origen de cada dato. Recoge las interpretaciones descartadas, con su objeción, y los defectos que quedaron en cada etapa.
+- **Quién leyó y quién revisó.** El informe dice qué modelo leyó el texto, de qué proveedor, con qué ajustes, cuándo y en cuántas peticiones. Si leyó un asistente, pone el modelo que él declaró: el programa no puede comprobarlo. Las revisiones hechas en la página van aparte de las que anotó un asistente. En los estudios anteriores a este registro, el informe dice que no consta.
 - **Exportación** a Markdown, HTML, DOCX o PDF.
 
-Por MCP, pida al asistente que registre su decisión (herramienta `review_proposition`). Las etapas se reabren en el Estudio web.
+Por MCP, pida al asistente que registre su decisión (herramienta `review_proposition`). El informe la contará como anotada por él, porque el programa no sabe quién la tomó. Las etapas se reabren en el Estudio web.
 
 ## Editar las instrucciones
 
-El analista trabaja con once textos: papel, contexto, codificación, actores y temas, hallazgos, ideología, silencios, examen crítico, redacción, hipótesis y cribado. Puede editar cada uno, por idioma, y recuperar el original. Los cambios se guardan en su espacio de trabajo, afectan a las tareas pendientes y se nombran en el informe.
+El analista trabaja con once textos: papel, contexto, codificación, actores y temas, hallazgos, ideología, silencios, examen crítico, redacción, hipótesis y cribado. Puede editar cada uno, por idioma, y recuperar el original. Los cambios se guardan en su espacio de trabajo y afectan a las tareas pendientes. El informe reproduce en un anexo las instrucciones modificadas que siguió el análisis.
 
 La forma de las respuestas, las listas cerradas de códigos y los controles automáticos no se pueden editar desde el programa. Una instrucción modificada puede pedir más de lo que los controles admiten, así que pruebe el cambio con un texto corto. Los originales están en `src/discourselens/locales/<idioma>/instructions/`.
 
@@ -227,7 +228,7 @@ Sin listas de formas no se localizan la modalidad, la presuposición, la evidenc
 
 ## Cómo describir el método en un artículo
 
-Diga qué se hizo, quién lo hizo y con qué. Saque los datos del informe y de sus notas. Un modelo que puede adaptar:
+Diga qué se hizo, quién lo hizo y con qué. Saque los datos del apartado «Método y alcance» del informe y de sus notas. Un modelo que puede adaptar:
 
 > Analizamos [corpus: documentos, fechas, extensión] con DiscourseLens [versión o revisión del código], desde un enfoque sociocognitivo (van Dijk) con reconstrucción de argumentos prácticos y topoi. El texto se dividió en [n] segmentos, de los que se codificaron [n] ([porcentaje]). La codificación y la síntesis las realizó [modelo o asistente, versión exacta, fechas] con las instrucciones del programa [sin cambios / modificadas así]. El programa verificó que cada cita figura en la fuente. [Los autores] revisamos [n] proposiciones: [n] aceptadas, [n] corregidas y [n] rechazadas. [Una segunda codificación automática de n segmentos coincidió en el x % de las proposiciones; indica estabilidad, no validez.] [Una persona codificó sin ver la anterior una muestra de n segmentos; el acuerdo fue α = x.] La hipótesis [se ocultó hasta terminar el análisis / no se ocultó]. Las frecuencias y palabras clave se calcularon con [medida, referencia, umbrales].
 

@@ -10,8 +10,8 @@ from html import escape
 from typing import Any
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from ..locales import catalog, instruction, labels, text
-from .engine import INSTRUCTIONS, SECTIONS, StudyEngine
+from ..locales import catalog, labels, text
+from .engine import SECTIONS, StudyEngine
 from .quality import CITATION, citations
 
 FORMATS = {
@@ -22,7 +22,7 @@ FORMATS = {
 
 @dataclass(frozen=True)
 class Block:
-    kind: str  # heading, paragraph, bullet, table, evidence
+    kind: str  # heading, paragraph, bullet, table, evidence, verbatim
     text: str = ""
     level: int = 2
     rows: Sequence[Sequence[str]] = field(default_factory=tuple)
@@ -139,34 +139,13 @@ def build(engine: StudyEngine, study_id: str) -> Report:
     read = sum(s["status"] == "done" for s in segments)
     total = config.get("segments_total") or len(segments)
     blocks.append(Block("paragraph", say("coverage", read=read, total=total, percent=round(100 * read / total) if total else 0, n=len(kept))))
-    reviews = [p["review"] for p in every if p["review"]]
-    blocks.append(Block("paragraph", say("reviewed", n=len(reviews), **{k: reviews.count(k) for k in ("accepted", "edited", "rejected")})
-                        if reviews else say("unreviewed")))
-    if unverified := sum(s.get("unverified", 0) for s in segments):
-        blocks.append(Block("paragraph", say("unverified", n=unverified)))
-    if hypothesis:
-        blocks.append(Block("paragraph", say("hypothesis_blind")))
-    if consistency := engine.consistency(study_id):
-        blocks.append(Block("paragraph", say("consistency", segments=consistency["segments"], detection=round(100 * consistency["detection"]))))
-        if consistency["categories"]:
-            blocks.append(Block("table", rows=[
-                [say("field"), say("agreement"), "α", "AC1"],
-                *([say(f"field.{c['field']}"), f"{round(100 * c['percent'])} %", _number(c["alpha"], language), _number(c["ac1"], language)]
-                  for c in consistency["categories"])]))
-        blocks.append(Block("paragraph", say("consistency_note")))
-    edited = [title for key in INSTRUCTIONS for title, body in [engine.instruction(key, language)] if body != instruction(language, key)[1]]
-    if edited:
-        blocks.append(Block("paragraph", say("instructions", items=", ".join(edited))))
-    if challenge:
-        statements = {item["id"]: item["statement"] for item in engine.items(study_id)}
-        dropped = [v for v in challenge["verdicts"] if v["verdict"] == "drop"]
-        if dropped:
-            blocks.append(Block("paragraph", say("discarded")))
-            blocks += [Block("bullet", f"{statements[v['id']]} — {v['objection']}") for v in dropped]
-    stages = {name: text(language, f"cda.stage.{name}") for name in ("context", "findings", "ideology")} | {f"essay:{k}": text(language, f"cda.section.{k}") for k, *_ in SECTIONS}
-    if problems := [f"**{title}**: {problem}" for name, title in stages.items() for problem in (engine.stage(study_id, name) or {}).get("problems", ())]:
-        blocks.append(Block("paragraph", say("pending")))
-        blocks += [Block("bullet", problem) for problem in problems]
+    modified = {name: followed for name, followed in (engine.stage(study_id, "instructions") or {}).items() if any(followed)}
+    titles = {name: engine.instruction(name, language)[0] + (f" ({say('partly')})" if None in followed else "") for name, followed in modified.items()}
+    blocks += [Block("heading", say("who"), 3), *(Block("paragraph", p) for p in [
+        *readers(engine, study_id, language), say("program"), *_reviews(every, say),
+        say("instructions", items=", ".join(titles.values())) if modified else say("instructions_own")])]
+    if checks := list(_checks(engine, study_id, language, say)):
+        blocks += [Block("heading", say("checks"), 3), *checks]
     if config.get("sources"):
         blocks.append(Block("heading", say("sources")))
         blocks += [Block("bullet", f"{s.get('title', '')}. {s.get('url', '')} ({s.get('retrieved', '')})") for s in config["sources"]]
@@ -179,7 +158,68 @@ def build(engine: StudyEngine, study_id: str) -> Report:
         for p in sorted(used, key=lambda p: (p["segment"], p["start"])):
             place = f"{p['document']}, {p['location']}" if several else p["location"]
             blocks.append(Block("evidence", f"«{p['quote']}» ({place}). {p['proposition']}", anchor=p["id"]))
+    if modified:
+        blocks.append(Block("heading", say("annex")))
+        for name, followed in modified.items():
+            blocks += [Block("heading", titles[name], 3), *(Block("verbatim", body) for body in followed if body)]
     return Report(study["title"], language, blocks, {p["id"]: p["location"] for p in every})
+
+
+def readers(engine: StudyEngine, study_id: str, language: str) -> list[str]:
+    """Which model or assistant read the text, as a publication has to declare it: one paragraph for each."""
+    def say(key: str, **values: object) -> str:
+        return text(language, f"report.{key}", **values)
+
+    paragraphs = []
+    for r in engine.stage(study_id, "readers") or ([{"who": {}}] if engine.stage(study_id, "context") else []):
+        who = r["who"]
+        if not who:
+            paragraphs.append(say("reader_unknown"))
+        elif r["accepted"] or r["returned"]:
+            first, last = r["first"][:10], r["last"][:10]
+            dates = say("on", first=first) if first == last else say("between", first=first, last=last)
+            identity = "undeclared" if not who.get("model") else "declared" if who["mode"] == "host" else "identity"
+            settings = ", ".join(f"{k} {v}" for k, v in who.get("settings", {}).items()) or say("no_settings")
+            paragraphs.append(" ".join([
+                say(f"reader_{who['mode']}", dates=dates, n=r["accepted"] + r["returned"] + r["failed"], returned=r["returned"], failed=r["failed"]),
+                say(identity, model=who.get("model"), provider=who.get("provider"), settings=settings), say("version", version=who["version"])]))
+    return paragraphs
+
+
+def _reviews(propositions: Sequence[Mapping[str, Any]], say: Callable[..., str]) -> Iterable[str]:
+    """Decisions taken by a person on the page, apart from those that an assistant recorded."""
+    for origin, key in (("page", "reviewed"), ("assistant", "reviewed_assistant"), (None, "reviewed_unknown")):
+        if decisions := [p["review"] for p in propositions if p["review"] and p.get("review_by") == origin]:
+            yield say(key, n=len(decisions), total=len(propositions), **{k: decisions.count(k) for k in ("accepted", "edited", "rejected")})
+    if all(not p["review"] or p.get("review_by") == "assistant" for p in propositions):
+        yield say("unreviewed")
+
+
+def _checks(engine: StudyEngine, study_id: str, language: str, say: Callable[..., str]) -> Iterable[Block]:
+    """What the program checked, what the two codings share, and what was discarded or stayed wrong."""
+    if unverified := sum(s.get("unverified", 0) for s in engine.segments(study_id)):
+        yield Block("paragraph", say("unverified", n=unverified))
+    if engine.stage(study_id, "hypothesis"):
+        yield Block("paragraph", say("hypothesis_blind"))
+    if consistency := engine.consistency(study_id):
+        yield Block("paragraph", say("consistency", segments=consistency["segments"], detection=round(100 * consistency["detection"])))
+        if consistency["categories"]:
+            yield Block("table", rows=[
+                [say("field"), say("agreement"), "α", "AC1"],
+                *([say(f"field.{c['field']}"), f"{round(100 * c['percent'])} %", _number(c["alpha"], language), _number(c["ac1"], language)]
+                  for c in consistency["categories"])])
+        yield Block("paragraph", say("consistency_note"))
+    if challenge := engine.stage(study_id, "challenge"):
+        statements = {item["id"]: item["statement"] for item in engine.items(study_id)}
+        if dropped := [v for v in challenge["verdicts"] if v["verdict"] == "drop"]:
+            yield Block("paragraph", say("discarded"))
+            for v in dropped:
+                yield Block("bullet", f"{statements[v['id']]} — {v['objection']}")
+    stages = {name: text(language, f"cda.stage.{name}") for name in ("context", "findings", "ideology")} | {f"essay:{k}": text(language, f"cda.section.{k}") for k, *_ in SECTIONS}
+    if problems := [f"**{title}**: {problem}" for name, title in stages.items() for problem in (engine.stage(study_id, name) or {}).get("problems", ())]:
+        yield Block("paragraph", say("pending"))
+        for problem in problems:
+            yield Block("bullet", problem)
 
 
 def _power(power: Mapping[str, Any], language: str, say: Callable[..., str]) -> list[Block]:
@@ -352,6 +392,8 @@ def html_blocks(report: Report) -> str:
                        + "</tbody></table></div>")
         elif block.kind == "evidence":
             out.append(f'<p class="evidence" id="{block.anchor}">{body}</p>')
+        elif block.kind == "verbatim":
+            out.append(f"<pre>{escape(block.text)}</pre>")
         else:
             out.append(f"<p>{body}</p>")
     return "\n".join([*out, "</ul>"] if listing else out)
@@ -361,7 +403,7 @@ _STYLE = """body{font:17px/1.6 Georgia,serif;color:#1c2b23;max-width:46rem;margi
 h1{font-size:2rem;line-height:1.2;margin:0 0 .25rem}h2{font-size:1.4rem;margin:2.5rem 0 .5rem}h3{font-size:1.1rem;margin:1.75rem 0 .5rem}
 .kind{color:#55635a;margin:0 0 2rem}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;line-height:1.4}
 th,td{text-align:left;vertical-align:top;padding:.4rem .6rem;border-bottom:1px solid #dce3da}.cites{font-size:.85em}a{color:#176b4b}
-.evidence{font-size:.9rem;margin:.6rem 0}"""
+.evidence{font-size:.9rem;margin:.6rem 0}pre{white-space:pre-wrap;font-family:inherit;font-size:.85rem}"""
 
 
 def render_html(report: Report) -> bytes:
@@ -391,6 +433,8 @@ def render_markdown(report: Report) -> bytes:
             lines += ["", f"| {' | '.join(head)} |", "|" + " --- |" * len(head), *(f"| {' | '.join(r)} |" for r in rows), ""]
         elif block.kind == "evidence":
             lines += [f"- **{block.anchor}** {inline(block.text)}"]
+        elif block.kind == "verbatim":
+            lines += ["", "~~~", block.text, "~~~", ""]
         else:
             lines += ["", inline(block.text), ""]
     return (re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip() + "\n").encode()
@@ -448,6 +492,8 @@ def render_docx(report: Report) -> bytes:
         elif block.kind == "evidence":
             mark = f'<w:bookmarkStart w:id="{number}" w:name="{block.anchor.replace(".", "_")}"/><w:bookmarkEnd w:id="{number}"/>'
             body.append(_docx_paragraph(mark + content, "TableText"))
+        elif block.kind == "verbatim":
+            body += [_docx_paragraph(_docx_run(line), "TableText") for line in block.text.splitlines()]
         else:
             body.append(_docx_paragraph(content))
 
@@ -498,7 +544,7 @@ def render_docx(report: Report) -> bytes:
 
 _PDF_STYLE = """body{font-family:serif;font-size:10.5pt;line-height:1.45;color:#1c2b23}h1{font-size:20pt;margin-bottom:2pt}
 h2{font-size:14pt;margin-top:16pt}h3{font-size:11.5pt;margin-top:10pt}td,th{font-size:8pt;padding:3pt;text-align:left}
-.kind{color:#55635a}.evidence{font-size:9pt}a{color:#176b4b;text-decoration:none}"""
+.kind{color:#55635a}.evidence{font-size:9pt}pre{white-space:pre-wrap;font-family:serif;font-size:9pt}a{color:#176b4b;text-decoration:none}"""
 
 
 def render_pdf(report: Report) -> bytes:

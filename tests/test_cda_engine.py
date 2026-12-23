@@ -12,13 +12,14 @@ import pymupdf
 import pytest
 from defusedxml.ElementTree import fromstring
 
-from discourselens import Project
+from discourselens import Project, execution
 from discourselens.cda.engine import SECTIONS, StudyConfig, StudyEngine, Task, locate
 from discourselens.cda.quality import check_findings, check_manipulation
 from discourselens.cda.report import render
-from discourselens.cda.runner import StudyRunner, parse_json
+from discourselens.cda.runner import ProviderCompletion, StudyRunner, parse_json
 from discourselens.linguistics.annotate import annotate_text
 from discourselens.locales import LocalizedError
+from discourselens.models import CredentialReference, ModelPreset
 
 PARAGRAPHS = [
     ("Nuestro barrio siempre ha sido un lugar de gente trabajadora. Los vecinos de toda la vida "
@@ -486,9 +487,9 @@ def test_a_rejected_proposition_leaves_the_tables(project, revision):
     _complete(engine, study, Analyst())
     before = engine.tables(study)["coding"]["propositions"]
     pid = engine.propositions(study)[0]["id"]
-    engine.update_proposition(study, pid, review="rejected", note="No es una proposición")
+    engine.update_proposition(study, pid, by="page", review="rejected", note="No es una proposición")
     assert engine.tables(study)["coding"]["propositions"] == before - 1
-    edited = engine.update_proposition(study, "P1.2", changes={"category": "goals", "quote": "cambiada"})
+    edited = engine.update_proposition(study, "P1.2", by="page", changes={"category": "goals", "quote": "cambiada"})
     assert edited["category"] == "goals"
     assert edited["quote"] != "cambiada"
     engine.reopen(study, "ideology")
@@ -540,6 +541,92 @@ def test_the_runner_completes_a_study_in_parallel_and_recovers_from_bad_answers(
     assert engine.study(study)["status"] == "done"
     assert engine.consistency(study) is not None
     assert all(engine.stage(study, f"essay:{key}") for key, *_ in SECTIONS)
+
+
+def test_the_report_says_which_model_read_and_how_many_requests_it_took(project, revision, monkeypatch):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000, double_coding=False), mode="api")
+    analyst, tasks, build = Analyst(), [], engine.task
+
+    class Model:
+        def __init__(self):
+            self.reader = {"mode": "api", "provider": "proveedor", "model": "modelo-9", "settings": {"reasoning": "high", "max_tokens": 16_000}}
+            self.bad = ["no puedo", "{}"]
+
+        def __call__(self, system, prompt):
+            return self.bad.pop(0) if self.bad else json.dumps(analyst.answer(tasks[-1]), ensure_ascii=False)
+
+    monkeypatch.setattr(engine, "task", lambda *where: tasks.append(build(*where)) or tasks[-1])
+    StudyRunner(engine, Model(), parallel=1).run(study)
+    markdown = render(engine, study, "md").decode()
+    # Twelve tasks, an answer that could not be read and another that came back.
+    assert "en 14 peticiones separadas, sin memoria de una a otra. Respuestas devueltas para corregir: 1. Peticiones sin respuesta válida: 1." in markdown
+    assert "Modelo: modelo-9, de proveedor. Ajustes: reasoning high, max_tokens 16000. Versión del programa: " in markdown
+    assert "Nadie ha revisado en la página las proposiciones." in markdown
+    assert "Instrucciones: las que trae el programa, sin cambios." in markdown
+
+
+def test_a_saved_preset_declares_the_settings_it_really_used(tmp_path, monkeypatch):
+    with Project.init(tmp_path / "p") as project:
+        project.save_credential_reference(CredentialReference("anthropic", "mine", "DL_TEST_KEY"))
+        project.save_model_preset(ModelPreset("lector", "anthropic", "mine", "modelo-9", parameters={"max_tokens": 900}))
+    monkeypatch.setattr(execution, "execute_model_preset_stream", lambda *args, **kwargs: iter(["{", "}"]))
+    complete = ProviderCompletion(tmp_path / "p", "lector")
+    assert complete("papel", "tarea") == "{}"
+    assert complete.reader == {"mode": "api", "provider": "anthropic", "model": "modelo-9", "settings": {"max_tokens": 16_000}}
+
+
+def test_a_study_from_before_this_record_says_that_there_is_none(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    _until(engine, study, analyst, "ideology")
+    engine.db.execute("DELETE FROM cda_stages WHERE stage IN ('readers', 'instructions')")
+    assert "de esa parte no consta" in render(engine, study, "md").decode()
+    _complete(engine, study, analyst)
+    markdown = render(engine, study, "md").decode()
+    assert "de esa parte no consta" in markdown
+    assert "Un asistente conectado leyó el texto" in markdown
+
+
+def test_reviews_on_the_page_are_counted_apart_from_those_an_assistant_records(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    _until(engine, study, Analyst(), "consolidation")
+    total = len(engine.propositions(study))
+    engine.update_proposition(study, "P1.1", by="assistant", review="accepted")
+    assert "Nadie ha revisado en la página" in render(engine, study, "md").decode()
+    engine.update_proposition(study, "P1.2", by="page", changes={"category": "goals"})
+    engine.update_proposition(study, "P1.3", by="page", review="rejected")
+    engine.update_proposition(study, "P1.3", by="assistant", note="Una nota no es una decisión.")
+    engine.db.execute("UPDATE cda_propositions SET review='accepted' WHERE ordinal=4")  # as older versions stored it
+    markdown = render(engine, study, "md").decode()
+    assert f"Una persona revisó 2 de {total} proposiciones en la página, con la codificación del modelo a la vista (aceptadas, 0; corregidas, 1; rechazadas, 1)." in markdown
+    assert f"El asistente anotó la revisión de 1 de {total} proposiciones (aceptadas, 1;" in markdown
+    assert f"De la revisión de 1 de {total} proposiciones no consta" in markdown
+    assert "Nadie ha revisado en la página" not in markdown
+
+
+def test_modified_instructions_are_annexed_as_they_were_when_followed(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    modified = "Lee despacio.\n\n- Cita [P1.1] **sin** cambiarla."
+    engine.submit(study, "context", analyst.answer(engine.tasks(study)[0]))
+    engine.set_instruction("coding", "es", modified)
+    engine.set_instruction("role", "es", "Eres analista.")
+    _until(engine, study, analyst, "consolidation")
+    for name in ("coding", "role"):
+        engine.set_instruction(name, "es", None)
+    _complete(engine, study, analyst)
+    markdown = render(engine, study, "md").decode()
+    assert "que el investigador modificó: Papel del analista (solo en una parte), Codificación del texto. Su texto completo está en el anexo." in markdown
+    assert modified in markdown
+    assert f"<pre>{modified}</pre>" in render(engine, study, "html").decode()
+    with ZipFile(io.BytesIO(render(engine, study, "docx"))) as archive:
+        assert "- Cita [P1.1] **sin** cambiarla." in "".join(fromstring(archive.read("word/document.xml")).itertext())
+    with pymupdf.open("pdf", render(engine, study, "pdf")) as document:
+        assert "Lee despacio." in "".join(str(sheet.get_text()) for sheet in document)
 
 
 @pytest.mark.parametrize("answer", ['{"a": 1}', 'Aquí está:\n```json\n{"a": 1}\n```', '{"a":\n 1} gracias'])

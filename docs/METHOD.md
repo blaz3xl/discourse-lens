@@ -193,14 +193,15 @@ Review before you cite. The minimum is every passage cited in the report.
 
 - **Each proposition** can be accepted, edited or rejected, with a note. You can change the labels and the paraphrase, not the quotation. Rejected propositions leave the tables and every later task.
 - **Text already written does not change by itself.** After a correction, discard the stage you want redone (from actors and issues onwards, or one report section). That stage and all that follow are redone. Context and coding cannot be reopened this way: for that, start a new study.
-- **The report** prints the context used, with the origin of each item. It says how many propositions were accepted, edited and rejected, or that nobody reviewed them. It lists the discarded interpretations with the objection.
+- **The report** prints the context used, with the origin of each item. It lists the discarded interpretations, with the objection, and the defects that remained in each stage.
+- **Who read and who reviewed.** The report says which model read the text, from which provider, with which settings, when and in how many requests. When an assistant read it, the report gives the model that it declared: the program cannot check this. Reviews done on the page are kept apart from those that an assistant recorded. For studies made before this record existed, the report says that there is none.
 - **Export** as Markdown, HTML, DOCX or PDF.
 
-Through MCP, ask the assistant to record your decision (tool `review_proposition`). Reopening a stage is done in the studio.
+Through MCP, ask the assistant to record your decision (tool `review_proposition`). The report counts it as recorded by the assistant, because the program does not know who took it. Reopening a stage is done in the studio.
 
 ## Editing the instructions
 
-The analyst works from eleven texts: role, context, coding, actors and issues, findings, ideology, silences, critical examination, report writing, hypothesis and screen. You can edit each one, per language, and restore the original. Edits are kept in your workspace, apply to tasks not yet done and are named in the report.
+The analyst works from eleven texts: role, context, coding, actors and issues, findings, ideology, silences, critical examination, report writing, hypothesis and screen. You can edit each one, per language, and restore the original. Edits are kept in your workspace and apply to tasks not yet done. The report reproduces in an annex the modified instructions that the analysis followed.
 
 The shape of the answers, the closed lists of codes and the automatic checks cannot be edited from the program. An edited instruction can ask for more than the checks allow for, so test a change on a short text first. The originals are in `src/discourselens/locales/<language>/instructions/`.
 
@@ -227,7 +228,7 @@ Without discourse-form lists, modality, presupposition, evidentiality and simila
 
 ## Describing the method in a paper
 
-State what was done, by whom and with what. Take the details from the report and your notes. A model to adapt:
+State what was done, by whom and with what. Take the details from the section "Method and scope" of the report and from your notes. A model to adapt:
 
 > We analysed [corpus: documents, dates, size] with DiscourseLens [version or commit], following a sociocognitive approach (van Dijk) with reconstruction of practical arguments and topoi. The text was split into [n] segments, of which [n] were coded ([percentage]). Coding and synthesis were carried out by [model or assistant, exact version, dates] using the program's instructions [unchanged / modified as follows]. The program verified that each quotation appears in the source. [We] reviewed [n] propositions: [n] accepted, [n] edited and [n] rejected. [A second automatic coding of n segments matched x % of propositions; this indicates stability, not validity.] [A person coded a blind sample of n segments; agreement was α = x.] The hypothesis was [withheld until the analysis was complete / not withheld]. Frequencies and keywords were computed with [measure, reference, thresholds].
 

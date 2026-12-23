@@ -59,7 +59,7 @@
   ],
   "submit_analysis_task": [
    "Entregar una tarea",
-   "Entrega la respuesta de una tarea como objeto JSON con la forma pedida. El programa verifica las citas y la calidad: si devuelve problemas, corrígelos y vuelve a entregar la misma tarea."
+   "Entrega la respuesta de una tarea como objeto JSON con la forma pedida. model: tu nombre y versión, si los sabes; el informe dirá que los declaraste tú. El programa verifica las citas y la calidad: si devuelve problemas, corrígelos y vuelve a entregar la misma tarea."
   ],
   "analysis_report": [
    "Leer el informe",
@@ -67,7 +67,7 @@
   ],
   "review_proposition": [
    "Revisar una proposición",
-   "Guarda la decisión de la persona sobre una proposición. decision: accepted, edited o rejected. changes: campos corregidos si es edited. Úsala solo cuando la persona lo pida."
+   "Guarda la decisión de la persona sobre una proposición. decision: accepted, edited o rejected. changes: campos corregidos si es edited. Úsala solo cuando la persona lo pida: el informe la contará aparte, como anotada por ti."
   ],
   "screen_text": [
    "Hacer el cribado de un texto",
@@ -115,7 +115,7 @@
   "study_created": "Estudio {id} creado: {segments} segmentos que leer ({coverage} % del texto) y {tasks} tareas en total. Pide la primera con next_analysis_task.",
   "task": "Tarea {task} · {title} · {done} de {total}",
   "same_instructions": "Mismas instrucciones que en la tarea anterior de este tipo. Pide instructions=true si las necesitas.",
-  "submit_hint": "Entrega con submit_analysis_task(study=\"{study}\", task=\"{task}\", result={{…}}).",
+  "submit_hint": "Entrega con submit_analysis_task(study=\"{study}\", task=\"{task}\", model=\"…\", result={{…}}).",
   "finished": "El estudio está terminado. Léelo con analysis_report.",
   "accepted": "Aceptada. Van {done} de {total}.",
   "accepted_with": "Aceptada con defectos que constarán en el informe:",

@@ -428,9 +428,11 @@
  },
  "review": {
   "none": "Sin revisar",
-  "accepted": "Aceptada por ti",
-  "edited": "Corregida por ti",
-  "rejected": "Rechazada por ti"
+  "accepted": "Aceptada",
+  "edited": "Corregida",
+  "rejected": "Rechazada",
+  "by_page": "por ti",
+  "by_assistant": "según el asistente"
  },
  "evidence": {
   "title": "Pasaje, {place}",
@@ -654,9 +656,10 @@
   "devices": "Recursos descartados",
   "devices_value": "{n}, porque la forma citada no estaba en el pasaje",
   "reviewed": "Tu revisión",
-  "reviewed_value": "{accepted} aceptadas, {edited} corregidas, {rejected} rechazadas, {left} sin revisar",
+  "reviewed_value": "{accepted} aceptadas, {edited} corregidas, {rejected} rechazadas",
+  "recorded": "Revisión anotada por el asistente",
+  "unsigned": "Revisión sin origen registrado",
   "model": "Quién analizó",
-  "assistant": "Un asistente conectado, como Claude",
   "hypothesis": "Hipótesis",
   "consistency": "Consistencia de la codificación",
   "consistency_help": "Una parte del texto se codificó dos veces por separado. Si las dos veces coinciden, el analista aplica las categorías de forma estable.",

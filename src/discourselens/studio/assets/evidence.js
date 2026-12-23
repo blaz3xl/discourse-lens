@@ -98,7 +98,7 @@ export function showEvidence(context, id, { ids, from, focus = true, edit = fals
     const note = h("textarea", { rows: 2, value: current.note ?? "", maxlength: 2000 });
     const act = (review) => async (event) => attempt(event.currentTarget, async () => redraw(await decide(ctx, current.id, { review, note: note.value.trim() })));
     return h("section", { class: "decision", "aria-label": t("evidence.decision") },
-      h("p", { class: `state ${current.review ?? ""}` }, t(`review.${current.review ?? "none"}`)),
+      h("p", { class: `state ${current.review ?? ""}` }, [t(`review.${current.review ?? "none"}`), current.review && current.review_by && t(`review.by_${current.review_by}`)].filter(Boolean).join(" ")),
       h("p", { class: "actions" }, button(t("evidence.accept"), act("accepted"), { "aria-pressed": String(current.review === "accepted") }), quiet(t("evidence.correct"), correct, { "aria-pressed": String(current.review === "edited") }), quiet(t("evidence.reject"), act("rejected"), { class: "danger", "aria-pressed": String(current.review === "rejected") })),
       h("details", { open: Boolean(current.note) }, h("summary", {}, t("evidence.note")), field(t("evidence.note_label"), note)));
   }
