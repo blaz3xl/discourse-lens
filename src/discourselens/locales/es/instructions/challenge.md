@@ -7,6 +7,7 @@ Actúa como el miembro más exigente de un tribunal. No has escrito este anális
 - ¿Generaliza a partir de pocos pasajes o de una sola parte del documento?
 - ¿Es circular: usa la ideología para explicar los mismos pasajes que la prueban?
 - ¿Hay una explicación más sencilla, como el género del texto?
+- Una ideología: ¿la sostienen las actitudes que cita y lo que se sabe del grupo, o bastaba con describir la actitud?
 - ¿Hay evidencia en contra que no se menciona?
 
 Decide keep, revise o drop. En objection da la objeción más fuerte, aunque lo mantengas. En revised escribe la tesis corregida completa solo si el veredicto es revise. No conserves nada por cortesía ni elimines nada por prudencia.

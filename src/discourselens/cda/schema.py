@@ -18,13 +18,16 @@ SQUARE = ("us_good", "them_bad", "us_bad_mitigated", "them_good_mitigated", "us_
 IMPLICIT = ("presupposition", "implication", "implicature")
 DEVICES = ("actor_description", "categorization", "lexicalization", "agent_omission", "nominalization", "generalization", "vagueness", "detail", "disclaimer", "euphemism", "hyperbole", "metaphor", "metonymy", "irony", "repetition", "rhetorical_question", "number_game", "evidentiality", "authority", "consensus", "comparison", "contrast", "counterfactual", "example", "victimization", "dramatization", "national_glorification", "deixis", "modality", "norm", "empathy", "burden", "legitimation", "delegitimation", "interdiscursivity", "word_order")
 TOPOI = ("danger", "usefulness", "uselessness", "burden", "finance", "numbers", "reality", "law", "history", "justice", "responsibility", "humanitarianism", "culture", "abuse", "authority", "definition", "people", "urgency")
-LEVELS = ("macrostructure", "lexicon", "syntax", "semantics", "rhetoric", "argumentation", "pragmatics", "actors")
+LEVELS = ("macrostructure", "superstructure", "lexicon", "syntax", "semantics", "rhetoric", "argumentation", "pragmatics", "actors")
 STRENGTHS = ("central", "secondary", "underdetermined")
 RELATIONS = ("reinforces", "tension", "subordinates", "legitimates")
 BASIS = ("text", "researcher", "source", "background")
 POWER = ("less", "equal", "more", "unclear")
 ANSWERS = ("yes", "no", "unclear")
 ORIENTATIONS = ("supports", "resists", "solidarity", "accountability", "equals", "unclear")
+KNOWLEDGE = ("known", "group", "disputed", "false", "new", "unclear")
+RULES = ("delete", "generalize", "construct")
+PARTS = ("headline", "lead", "conclusion")
 
 
 def _clean(value: object) -> object:
@@ -164,6 +167,16 @@ class Consolidation(Model):
     issues: list[IssueGroup] = Field(default_factory=list)
 
 
+class Assumed(Model):
+    """Something a finding needs the text to take for granted, and how settled it is outside the text."""
+
+    content: Text
+    status: Annotated[str, _code(KNOWLEDGE, "unclear")] = "unclear"
+    who: Text = ""  # who disputes it or shows it to be false
+    basis: Annotated[str, _code(BASIS, "background")] = "background"
+    evidence: Text = ""
+
+
 class Finding(Model):
     title: Text = Field(min_length=3)
     level: Annotated[str, _code(LEVELS, "semantics")] = "semantics"
@@ -173,14 +186,31 @@ class Finding(Model):
     relation: Text = ""  # with which other form of the text it works
     model: Text = ""  # what it invites readers to picture, take as known or think
     society: Text = ""  # which group gains or loses, and where
+    knowledge: list[Assumed] = Field(default_factory=list)
     alternative: Text = ""
     comparison: Text = ""
     rival: Text = ""
     counterevidence: list[Text] = Field(default_factory=list)
 
 
+class Derivation(Model):
+    """One step from the propositions to the global idea, so that another reader can follow it or leave it."""
+
+    evidence: list[Text]
+    rule: Annotated[str, _code(RULES, "generalize")] = "generalize"
+    result: Text = ""
+
+
+class Placed(Model):
+    part: Annotated[str, _code(PARTS, "conclusion")]
+    content: Text
+    evidence: list[Text] = Field(default_factory=list)
+
+
 class Findings(Model):
     macroproposition: Text = Field(min_length=10)
+    derivation: list[Derivation] = Field(default_factory=list)
+    positions: list[Placed] = Field(default_factory=list)
     topics: list[Text] = Field(default_factory=list)
     findings: list[Finding]
 
@@ -208,6 +238,9 @@ class Attitude(Model):
 class Ideology(Model):
     name: Text
     definition: Text = ""
+    group: Text = ""  # who shares it
+    attitudes: list[Text] = Field(default_factory=list)  # issues of the attitudes of this text that support it
+    outside: Annotated[ContextField | None, BeforeValidator(lambda v: None if isinstance(v, dict) and not v.get("value") else v)] = None  # what else is known of that group
     beliefs: list[Text] = Field(default_factory=list)
     evidence: list[Text] = Field(default_factory=list)
     strength: Annotated[str, _code(STRENGTHS, "underdetermined")] = "underdetermined"
@@ -250,6 +283,7 @@ class IdeologyModel(Model):
     configuration: list[Link] = Field(default_factory=list)
     not_ideologies: list[NotIdeology] = Field(default_factory=list)
     arguments: list[Argument] = Field(default_factory=list)
+    no_ideology: Text = ""  # why none can be established
 
 
 class Silence(Model):
@@ -282,8 +316,20 @@ class Challenge(Model):
     verdicts: list[Verdict]
 
 
+class Manipulation(Model):
+    """A judgement about a situation, not a device: who, over whom, in whose interest and in which event."""
+
+    speaker: Text = ""
+    recipients: Text = ""
+    interests: Text = ""
+    event: Text = ""
+    defence: Text = ""  # what readers would need to know to resist
+    evidence: list[Text] = Field(default_factory=list)
+
+
 class Section(Model):
     text: str = Field(min_length=200)
+    manipulation: Manipulation | None = None
 
 
 class HypothesisTest(Model):

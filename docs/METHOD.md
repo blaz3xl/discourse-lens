@@ -33,6 +33,8 @@ The coding receives who has power over whom, but not the orientation, so that it
 
 The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. The opposite moves (self-criticism, modesty, recognising and excusing the other) are added to those four, because texts of resistance and solidarity use them. No cell is compulsory: the program only asks for an explanation of those that the text itself repeats in three propositions or more. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
 
+Ideologies are few, general and belong to a group, and one text seldom proves one. So the analyst says which group shares it, which attitudes of this text support it and what is known of that group outside it. If nothing is known, the report says so: it is a reading of this text. The analyst may also conclude that none can be established from this text, and why. That is a result, not a defect.
+
 **Setting Us against Them is not the same as dominating.** An antiracist manifesto and an editorial against immigration can polarise equally. What sets them apart is who has power over whom. That is why each attitude and each argument says whether it supports domination or resists it, and only when the relation of power is known.
 
 ### From label to explanation
@@ -43,7 +45,13 @@ Saying that a text uses a metaphor is not analysing it. Van Dijk asks three thin
 2. **What it invites readers to picture, take as known or think.** It is what the text proposes. Whether readers accept it cannot be known by reading the text.
 3. **What it does in society**: which group gains or loses, in which conflict, and whether that supports domination, resists it or neither. It must name an actor of the study or say that it cannot be established.
 
+Each finding also notes what it takes as known, and whether it is known to all, held by one group, disputed, false or new. For what is disputed or false it must say who disputes it and with which source.
+
 The program checks that all three are there, that the passage exists and that the group has a name. It cannot check that the explanation is good. The critical examination, the essay and the report receive the three steps.
+
+### Manipulation is a judgement
+
+Manipulation is not a device of language: the same forms serve honest persuasion. Van Dijk defines it by the situation. So the essay may use the word only if it answers four questions with passages: which power or access the speaker uses, why those who receive it cannot resist, whom it benefits and whom it harms, and in which specific event it happens. It must also say what a reader would need to know to resist. The answers are printed in the report. If they are missing, the text comes back.
 
 ### Practical argumentation
 
@@ -65,11 +73,11 @@ A topos is a general rule that lets an argument pass from data to conclusion. He
 | 2. Coding | Codes every segment: literal quotation, proposition, voice, speech act, actors, schema category, square cell, issue, implicit meaning, devices, topos, alternative wording, salience | Quotations, devices, topoi and uncovered stretches |
 | 3. Second coding | Codes one segment in five again (not in MCP studies) | Compares both codings |
 | 4. Actors and issues | Groups names that refer to the same actor or issue and writes searches for each actor | That the searches are valid |
-| 5. Findings | Writes 8 to 12 claims about how the text builds its version of reality and explains each one in three steps | At least five findings, three levels, two passages each, the three steps, an alternative and a rival reading |
-| 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | That the slots and cells the text repeats are explained; a rival ideology; a "central" ideology needs four passages from at least two thirds of the text |
+| 5. Findings | Sums up the text in one idea and says how it is reached: what is left out, generalised and built in. Writes 8 to 12 claims about how the text builds its version of reality and explains each one in three steps | That the summary skips no segment; at least five findings, three levels, two passages each, the three steps, an alternative and a rival reading |
+| 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | That the slots and cells the text repeats are explained; that each ideology has a group, attitudes and a rival ideology, or that the reason for having none is given; a "central" ideology needs four passages from at least two thirds of the text |
 | 7. Silences and surprises | Proposes what is missing but could be expected, with searches that would find it | Runs those searches on the documents |
-| 8. Critical examination | Tries to prove each finding, ideology, relation and silence wrong: keep, revise or drop | That every item gets a verdict |
-| 9. Report | Writes five sections: context and thesis; actors and agency; strategies and argumentation; ideological configuration; silences, counter-evidence and conclusion | Cited identifiers, length, number of citations, figures, empty formulas, excess hedging, devices named without explanation, piles of quotations |
+| 8. Critical examination | Tries to prove each finding, attitude, square cell, argument, ideology, relation and silence wrong: keep, revise or drop. What is dropped does not reach the essay | That every item gets a verdict |
+| 9. Report | Writes five sections: context and thesis; actors and agency; strategies and argumentation; ideological configuration; silences, counter-evidence and conclusion | Cited identifiers, length, number of citations, figures, empty formulas, excess hedging, devices named without explanation, piles of quotations, and the word "manipulate" without its four answers |
 | 10. Hypothesis | Only if you gave one: confronts it with the finished analysis | Cited identifiers |
 
 The quality checks are fixed rules. When an answer fails them, it comes back once with the reasons. The second answer is accepted, and the defects that remain are written into the report. These rules catch habits of weak analysis. They do not judge whether an analysis is good.

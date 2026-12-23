@@ -14,7 +14,7 @@ from defusedxml.ElementTree import fromstring
 
 from discourselens import Project
 from discourselens.cda.engine import SECTIONS, StudyConfig, StudyEngine, Task, locate
-from discourselens.cda.quality import check_findings
+from discourselens.cda.quality import check_findings, check_manipulation
 from discourselens.cda.report import render
 from discourselens.cda.runner import StudyRunner, parse_json
 from discourselens.linguistics.annotate import annotate_text
@@ -102,12 +102,16 @@ class Analyst:
     def _findings(self, task):
         ids = self._ids(task)
         levels = ["macrostructure", "actors", "syntax", "lexicon", "argumentation", "pragmatics"]
-        return {"macroproposition": "Hay que recuperar el barrio", "topics": ["convivencia"], "findings": [
+        opening = {pid.partition(".")[0]: pid for pid in reversed(ids)}
+        return {"macroproposition": "Hay que recuperar el barrio", "topics": ["convivencia"],
+                "derivation": [{"evidence": list(opening.values()), "rule": "construct", "result": "quejas y propuestas forman una llamada"}],
+                "positions": [{"part": "conclusion", "content": "el barrio volverá a ser lo que fue", "evidence": [ids[-1]]}], "findings": [
             {"title": f"Hallazgo {i}", "level": level, "claim": f"El texto presenta el barrio como víctima ({i})", "evidence": [ids[i], ids[-i - 1]],
              "form": "sujeto colectivo", "alternative": "Decir «la asociación» habría limitado la voz a sus socios.",
              "relation": f"El sujeto colectivo se opone al responsable con nombre de [{ids[len(ids) // 2]}].",
              "model": "Quien lee da por sabido que todo el barrio piensa lo mismo.",
              "society": "Ganan los vecinos que hablan en nombre de todos; pierden los recién llegados, que no pueden contestar.",
+             "knowledge": [{"content": "la tranquilidad se ha perdido", "status": "disputed", "who": "la policía local", "basis": "source", "evidence": "memoria anual"}],
              "comparison": "Los afectados se nombran y los recién llegados no.", "rival": "Puede ser costumbre del género vecinal.", "counterevidence": []}
             for i, level in enumerate(levels)]}
 
@@ -120,7 +124,8 @@ class Analyst:
             "square": [{"cell": c, "content": "x", "means": "m", "evidence": spread[:1]} for c in
                        ("us_good", "them_bad", "us_bad_mitigated", "them_good_mitigated")],
             "attitudes": [{"issue": "convivencia", "content": "orden", "evidence": spread[:2]}],
-            "ideologies": [{"name": "comunitarismo", "definition": "d", "beliefs": ["b"], "evidence": spread,
+            "ideologies": [{"name": "comunitarismo", "definition": "d", "group": "vecinos asociados", "attitudes": ["convivencia"], "outside": {"value": ""},
+                            "beliefs": ["b"], "evidence": spread,
                             "strength": "central", "rival": "El clasismo explicaría la queja, pero no la defensa del territorio.", "counterevidence": []}],
             "configuration": [], "not_ideologies": [], "arguments": []}
 
@@ -130,7 +135,7 @@ class Analyst:
                 "unexpected": [{"observation": "o", "why": "p", "evidence": self._ids(task)[:1]}]}
 
     def _challenge(self, task):
-        ids = re.findall(r"^([FICS]\d+)\. ", task.material, re.MULTILINE)
+        ids = re.findall(r"^([A-Z]\d+)\. ", task.material, re.MULTILINE)
         return {"verdicts": [{"id": i, "verdict": "drop" if i == "F2" else "keep", "objection": "o", "revised": "", "counterevidence": []}
                              for i in ids]}
 
@@ -337,6 +342,92 @@ def test_attitudes_resist_or_support_only_when_power_is_known(project, revision,
     assert {stored["attitudes"][0]["orientation"], stored["arguments"][0]["orientation"]} == {orientation}
     _complete(engine, study, analyst)
     assert ("*(resiste una dominación)*" in render(engine, study, "md").decode()) == (orientation == "resists")
+
+
+def test_a_text_may_end_without_ideology_when_the_reason_is_given(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    answer = analyst.answer(_until(engine, study, analyst, "ideology")) | {"ideologies": []}
+    assert not engine.submit(study, "ideology", answer)["accepted"]
+    engine.db.execute("DELETE FROM cda_stages WHERE stage='attempt:ideology'")
+    reason = "Un solo escrito no muestra qué más cree la asociación."
+    assert engine.submit(study, "ideology", answer | {"no_ideology": reason})["accepted"]
+    while (task := engine.tasks(study)[0]).id != "essay:ideologia":
+        engine.submit(study, task.id, analyst.answer(task))
+    assert reason in task.material
+    _complete(engine, study, analyst)
+    assert f"Con este texto no se puede establecer ninguna ideología. {reason}" in render(engine, study, "md").decode()
+
+
+def test_an_ideology_belongs_to_a_group_and_rests_on_attitudes_that_survive(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    answer = analyst.answer(_until(engine, study, analyst, "ideology"))
+    alone = [answer["ideologies"][0] | {"attitudes": ["otro asunto"]}]
+    assert "comunitarismo" in engine.submit(study, "ideology", answer | {"ideologies": alone})["problems"][0]
+    second = {"issue": "comercio", "content": "hay que ayudar a las tiendas", "evidence": answer["attitudes"][0]["evidence"]}
+    answer["attitudes"].append(second)
+    answer["ideologies"][0]["attitudes"].append("comercio")
+    assert engine.submit(study, "ideology", answer)["accepted"]
+
+    verdicts = analyst.answer(_until(engine, study, analyst, "challenge"))
+    assert {"A1", "A2", "Q1", "Q4", "I1"} <= {v["id"] for v in verdicts["verdicts"]}
+    for verdict in verdicts["verdicts"]:
+        if verdict["id"] == "A1":
+            verdict |= {"verdict": "revise", "revised": "convivencia: el orden ha de ser de todos"}
+        elif verdict["id"] in {"A2", "Q4"}:
+            verdict["verdict"] = "drop"
+    assert engine.submit(study, "challenge", verdicts)["accepted"]
+    kept = {item["id"]: item for item in engine.approved(study)}
+    assert kept["I1"]["attitudes"] == ["convivencia"]
+    while (task := engine.tasks(study)[0]).id != "essay:ideologia":
+        engine.submit(study, task.id, analyst.answer(task))
+    assert "el orden ha de ser de todos" in task.material
+    assert "hay que ayudar a las tiendas" not in task.material
+    _complete(engine, study, analyst)
+    markdown = render(engine, study, "md").decode()
+    assert "**La comparte:** vecinos asociados. **Se apoya en las actitudes sobre:** convivencia. No consta nada de ese grupo" in markdown
+    assert "comercio: hay que ayudar a las tiendas — o" in markdown  # among the discarded, with its objection
+
+
+def test_what_is_taken_as_known_and_the_way_to_the_global_idea_can_be_checked(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=1_500), mode="host")
+    analyst = Analyst()
+    answer = analyst.answer(_until(engine, study, analyst, "findings"))
+    finding = answer["findings"][0]
+    unsourced = finding | {"knowledge": [finding["knowledge"][0] | {"evidence": ""}]}
+    first = answer["derivation"][0] | {"evidence": answer["derivation"][0]["evidence"][:1]}
+    outcome = engine.submit(study, "findings", answer | {"derivation": [first], "findings": [unsourced, *answer["findings"][1:]]})
+    assert not outcome["accepted"]
+    assert len(outcome["problems"]) == 2
+    assert "la tranquilidad se ha perdido" in outcome["problems"][1]
+    assert engine.submit(study, "findings", answer)["accepted"]
+    _complete(engine, study, analyst)
+    markdown = render(engine, study, "md").decode()
+    assert "**Da por sabido:** la tranquilidad se ha perdido (se discute; la policía local; fuente consultada: memoria anual)." in markdown
+    assert "- **Se integra en una acción mayor**: quejas y propuestas forman una llamada" in markdown
+    assert "- **Conclusión**: el barrio volverá a ser lo que fue" in markdown
+
+
+def test_manipulation_is_said_of_a_situation_that_has_been_described(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    task = _until(engine, study, analyst, "essay")
+    answer = analyst.answer(task)
+    accused = answer | {"text": answer["text"] + "\n\nEl texto manipula a quien lo lee."}
+    assert "manipulation" in engine.submit(study, task.id, accused)["problems"][0]
+    engine.db.execute("DELETE FROM cda_stages WHERE stage=?", (f"attempt:{task.id}",))
+    described = {"speaker": "La asociación decide qué se publica.", "recipients": "Los vecinos no conocen los informes.", "interests": "Gana la asociación y pierden los recién llegados.",
+                 "event": "La campaña contra el albergue.", "defence": "Haría falta conocer los informes técnicos.", "evidence": analyst._ids(task)[:1]}
+    assert engine.submit(study, task.id, accused | {"manipulation": described})["accepted"]
+    _complete(engine, study, analyst)
+    assert "**Por qué se habla de manipulación:** La asociación decide qué se publica. Los vecinos no conocen los informes." in render(engine, study, "md").decode()
+    # The word inside a quotation is not the writer's.
+    assert not check_manipulation("El texto dice «manipulan».", None, known=set(), language="es")
 
 
 def test_a_label_comes_back_and_an_explanation_passes(project, revision):

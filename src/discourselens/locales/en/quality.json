@@ -15,5 +15,6 @@
  "spotting_verbs": "there (?:is|are)|the text (?:uses|employs|resorts to)|(?:is|are) (?:observed|identified|found)|we find",
  "spotting_devices": "metaphors?|euphemisms?|hyperboles?|nominali[sz]ations?|topos|topoi|presuppositions?|passives?",
  "not_ideologies": "populis|authoritar|polari[sz]",
- "unestablished": "cannot (?:be )?(?:established|determined|known|tell|say)|no data"
+ "unestablished": "cannot (?:be )?(?:established|determined|known|tell|say)|no data",
+ "manipulation": "\\bmanipul"
 }

@@ -28,6 +28,9 @@ const facts = (rows) => { const kept = rows.filter(([, ...content]) => content.f
 const search = (query, documents) => `#/lab/concordance?query=${encodeURIComponent(query)}${documents ? `&in=${documents.join(",")}` : ""}`;
 /** The items that survived the critical examination; before it, everything proposed. */
 const examined = (context, kind, proposed) => (context.results.challenge ? context.results.approved.filter((item) => item.kind === kind) : proposed);
+/** The wording that the examination corrected, or the original one. */
+const said = (item, ...otherwise) => (item.verdict === "revise" ? item.statement : otherwise);
+const basis = (fact) => code("basis", fact.basis) + (fact.evidence ? `: ${fact.evidence}` : "");
 const provisional = (context) => !context.results.challenge && h("p", { class: "notice" }, t("study.provisional"));
 
 // Findings --------------------------------------------------------------------- //
@@ -40,7 +43,8 @@ export function findings(host, context) {
     const step = (name, ...said) => said.some(Boolean) && h("p", {}, h("strong", {}, `${t(`finding.${name}`)}. `), joined(...said));
     const node = h("article", { class: "finding" }, h("h2", { tabindex: "-1" }, f.title), h("p", { class: "help" }, capital(code("levels", f.level))), h("p", { class: "claim" }, f.statement ?? f.claim, " ", cites(context, f.evidence)),
       step("form", f.form, f.relation), step("model", f.model), step("society", f.society), step("function", f.function),
-      facts([[t("finding.alternative"), f.alternative], [t("finding.comparison"), f.comparison], [t("finding.rival"), f.rival], [t("finding.objection"), f.verdict && f.objection],
+      facts([[t("finding.alternative"), f.alternative], [t("finding.knowledge"), f.knowledge?.map((k) => h("div", {}, k.content, h("small", {}, capital([code("knowledge", k.status), k.who, basis(k)].filter(Boolean).join("; ")))))],
+        [t("finding.comparison"), f.comparison], [t("finding.rival"), f.rival], [t("finding.objection"), f.verdict && f.objection],
         [t("finding.counter"), f.counterevidence?.length ? cites(context, f.counterevidence) : t("finding.no_counter")]]));
     places.push([f.title, node]);
     return node;
@@ -53,31 +57,30 @@ export function findings(host, context) {
 export function ideology(host, context) {
   const model = context.results.ideology;
   if (!model) { fill(host, pending(context, "ideology")); return; }
-  const kept = context.results.challenge ? new Set(context.results.approved.map((i) => i.id)) : null;
-  const ideologies = examined(context, "ideology", model.ideologies);
-  const links = model.configuration.filter((_, n) => !kept || kept.has(`C${n + 1}`));
+  const [ideologies, links, attitudes, square, reasons] = [["ideology", "ideologies"], ["link", "configuration"], ["attitude", "attitudes"], ["move", "square"], ["argument", "arguments"]].map(([kind, key]) => examined(context, kind, model[key]));
   const places = [];
   const part = (title, help, ...content) => { const node = h("section", { class: "part" }, heading(title, help), content); places.push([title, node]); return node; };
   const totals = context.results.tables?.coding.square ?? {};
-  const move = (key) => [h("p", { class: "corner" }, capital(code("square", key))), h("p", { class: "tally" }, tn("ideology.propositions", totals[key] ?? 0)), model.square.filter((c) => c.cell === key).map((c) => h("div", {}, h("p", {}, c.content, " ", cites(context, c.evidence, { limit: 4 })), c.means && h("p", { class: "help" }, `${t("ideology.means")} ${c.means}`)))];
-  const cell = ([usual, other]) => h("td", {}, move(usual), (totals[other] || model.square.some((c) => c.cell === other)) && move(other));
+  const move = (key) => [h("p", { class: "corner" }, capital(code("square", key))), h("p", { class: "tally" }, tn("ideology.propositions", totals[key] ?? 0)), square.filter((c) => c.cell === key).map((c) => h("div", {}, h("p", {}, said(c, c.content), " ", cites(context, c.evidence, { limit: 4 })), c.means && h("p", { class: "help" }, `${t("ideology.means")} ${c.means}`)))];
+  const cell = ([usual, other]) => h("td", {}, move(usual), (totals[other] || square.some((c) => c.cell === other)) && move(other));
   const { power } = context.results.context ?? {};
   const orientation = (x) => x.orientation && x.orientation !== "unclear" && code("orientations", x.orientation);
 
   fill(host, provisional(context), h("div", { class: "with-side" }, h("div", { class: "column" },
     power && h("p", { class: "measure" }, h("strong", {}, `${t("context.orientation")}. `), joined(code("orientations", power.orientation), power.why, power.provisional && t("context.provisional"))),
-    part(t("ideology.ideologies"), t("ideology.ideologies_help"), ideologies.map((i) => h("article", { class: "ideology" }, h("h3", {}, i.name, " ", h("span", { class: `strength ${i.strength}` }, code("strengths", i.strength))),
+    attitudes.length > 0 && part(t("ideology.attitudes"), t("ideology.attitudes_help"), h("dl", { class: "facts" }, attitudes.map((a) => h("div", {}, h("dt", {}, a.issue), h("dd", {}, said(a, a.content), " ", cites(context, a.evidence, { limit: 4 }), orientation(a) && h("small", {}, capital(orientation(a)))))))),
+    part(t("ideology.ideologies"), t("ideology.ideologies_help"), ideologies.length === 0 && h("p", {}, joined(t("ideology.none"), model.no_ideology)), ideologies.map((i) => h("article", { class: "ideology" }, h("h3", {}, i.name, " ", h("span", { class: `strength ${i.strength}` }, code("strengths", i.strength))),
       i.definition && h("p", {}, i.definition), i.verdict === "revise" && i.statement ? h("p", {}, i.statement, " ", cites(context, i.evidence)) : [h("ul", {}, i.beliefs.map((b) => h("li", {}, b))), h("p", {}, cites(context, i.evidence))],
-      facts([[t("finding.rival"), i.rival], [t("finding.objection"), i.verdict && i.objection], [t("finding.counter"), i.counterevidence?.length > 0 && cites(context, i.counterevidence)]])))),
-    links.length > 0 && part(t("ideology.configuration"), t("ideology.configuration_help"), h("ul", { class: "relations" }, links.map((x) => h("li", {}, h("p", { class: "relation" }, h("strong", {}, x.source), h("span", { class: x.relation }, code("relations", x.relation)), h("strong", {}, x.target)), h("p", {}, x.how, " ", cites(context, x.evidence)))))),
+      facts([[t("ideology.group"), i.group], [t("ideology.from_attitudes"), i.attitudes?.join("; ")], [t("ideology.outside"), i.group && (i.outside ? [i.outside.value, h("small", {}, capital(basis(i.outside)))] : t("ideology.only_text"))],
+        [t("finding.rival"), i.rival], [t("finding.objection"), i.verdict && i.objection], [t("finding.counter"), i.counterevidence?.length > 0 && cites(context, i.counterevidence)]])))),
+    links.length > 0 && part(t("ideology.configuration"), t("ideology.configuration_help"), h("ul", { class: "relations" }, links.map((x) => h("li", {}, h("p", { class: "relation" }, h("strong", {}, x.source), h("span", { class: x.relation }, code("relations", x.relation)), h("strong", {}, x.target)), h("p", {}, said(x, x.how), " ", cites(context, x.evidence)))))),
     part(t("ideology.square"), t("ideology.square_help"), h("table", { class: "square" }, h("caption", { class: "unseen" }, t("ideology.square")),
       h("thead", {}, h("tr", {}, h("td"), h("th", { scope: "col" }, code("sides", "us")), h("th", { scope: "col" }, code("sides", "them")))),
       h("tbody", {}, h("tr", {}, h("th", { scope: "row" }, t("ideology.emphasise")), [["us_good", "us_bad"], ["them_bad", "them_good"]].map(cell)),
         h("tr", {}, h("th", { scope: "row" }, t("ideology.mitigate")), [["us_bad_mitigated", "us_good_mitigated"], ["them_good_mitigated", "them_bad_mitigated"]].map(cell))))),
     part(t("ideology.schema"), t("ideology.schema_help"), h("dl", { class: "facts" }, model.schema.map((s) => h("div", {}, h("dt", {}, capital(code("categories", s.category))), h("dd", {}, s.content, " ", cites(context, s.evidence, { limit: 4 })))))),
-    model.attitudes.length > 0 && part(t("ideology.attitudes"), t("ideology.attitudes_help"), h("dl", { class: "facts" }, model.attitudes.map((a) => h("div", {}, h("dt", {}, a.issue), h("dd", {}, a.content, " ", cites(context, a.evidence, { limit: 4 }), orientation(a) && h("small", {}, capital(orientation(a)))))))),
-    model.arguments.length > 0 && part(t("ideology.arguments"), t("ideology.arguments_help"), model.arguments.map((a) => h("article", { class: "argument" }, h("h3", {}, a.claim), h("p", {}, cites(context, a.evidence)),
-      facts([[t("argument.circumstances"), a.circumstances], [t("argument.goal"), a.goal], [t("argument.value"), a.value], [t("argument.means"), a.means], [t("argument.warrant"), a.warrant], [t("argument.topos"), a.topos && capital(code("topoi", a.topos))], [t("argument.weak"), a.weak_point], [t("context.orientation"), orientation(a) && capital(orientation(a))]])))),
+    reasons.length > 0 && part(t("ideology.arguments"), t("ideology.arguments_help"), reasons.map((a) => h("article", { class: "argument" }, h("h3", {}, said(a, a.claim)), h("p", {}, cites(context, a.evidence)),
+      facts([[t("argument.circumstances"), a.circumstances], [t("argument.goal"), a.goal], [t("argument.value"), a.value], [t("argument.means"), a.means], [t("argument.warrant"), a.warrant], [t("argument.topos"), a.topos && capital(code("topoi", a.topos))], [t("argument.weak"), a.weak_point], [t("context.orientation"), orientation(a) && capital(orientation(a))], [t("finding.objection"), a.verdict && a.objection]])))),
     model.not_ideologies.length > 0 && part(t("ideology.not"), t("ideology.not_help"), h("dl", { class: "facts" }, model.not_ideologies.map((n) => h("div", {}, h("dt", {}, n.name), h("dd", {}, n.status, " ", cites(context, n.evidence))))))),
   beside(t("study.contents"), places)));
 }
@@ -171,15 +174,16 @@ export function methodOf(host, context) {
   const sum = (key) => segments.reduce((n, x) => n + (x[key] ?? 0), 0);
   const all = [...context.propositions.values()];
   const reviews = (key) => num(all.filter((p) => p.review === key).length);
-  const statements = new Map([...(found?.findings ?? []).map((f, i) => [`F${i + 1}`, f.claim]), ...(model?.ideologies ?? []).map((x, i) => [`I${i + 1}`, x.name]), ...(model?.configuration ?? []).map((x, i) => [`C${i + 1}`, `${x.source} ${code("relations", x.relation)} ${x.target}`]), ...(missing?.silences ?? []).map((x, i) => [`S${i + 1}`, x.expected])]);
+  const statements = new Map([...(found?.findings ?? []).map((f, i) => [`F${i + 1}`, f.claim]), ...(model?.attitudes ?? []).map((x, i) => [`A${i + 1}`, `${x.issue}: ${x.content}`]), ...(model?.square ?? []).map((x, i) => [`Q${i + 1}`, `${capital(code("square", x.cell))}: ${x.content}`]), ...(model?.arguments ?? []).map((x, i) => [`R${i + 1}`, x.claim]),
+    ...(model?.ideologies ?? []).map((x, i) => [`I${i + 1}`, x.name]), ...(model?.configuration ?? []).map((x, i) => [`C${i + 1}`, `${x.source} ${code("relations", x.relation)} ${x.target}`]), ...(missing?.silences ?? []).map((x, i) => [`S${i + 1}`, x.expected])]);
   const dropped = (challenge?.verdicts ?? []).filter((v) => v.verdict === "drop");
   const revised = (challenge?.verdicts ?? []).filter((v) => v.verdict === "revise").length;
   const defects = essay.flatMap((e) => e.problems.map((p) => [SECTIONS[e.key], p])).concat((found?.problems ?? []).map((p) => [t("study.tab.findings"), p]), (model?.problems ?? []).map((p) => [t("study.tab.ideology"), p]));
   const level = (alpha) => (alpha === null ? "none" : alpha >= 0.8 ? "reliable" : alpha >= 0.667 ? "tentative" : "insufficient");
-  const known = (label, item) => item?.value && [label, item.value, h("small", {}, capital(code("basis", item.basis)))];
+  const known = (label, item) => item?.value && [label, item.value, h("small", {}, capital(basis(item)))];
   const several = (label, items) => (items ?? []).filter((i) => i.value).map((i) => known(label, i));
-  const person = (label, p) => p?.who && [label, [p.who, p.roles, p.relation].filter(Boolean).join(". "), h("small", {}, capital(code("basis", p.basis)))];
-  const powers = (p) => (p ? [known(t("context.power"), p.speaker), ...p.groups.map((g) => known(t("context.relation"), { value: `${g.who}: ${code("power", g.power)}; ${code("answers", g.answers)}`, basis: g.basis })), known(t("context.stake"), p.stake), known(t("context.norm"), p.norm),
+  const person = (label, p) => p?.who && [label, [p.who, p.roles, p.relation].filter(Boolean).join(". "), h("small", {}, capital(basis(p)))];
+  const powers = (p) => (p ? [known(t("context.power"), p.speaker), ...p.groups.map((g) => known(t("context.relation"), { value: `${g.who}: ${code("power", g.power)}; ${code("answers", g.answers)}`, basis: g.basis, evidence: g.evidence })), known(t("context.stake"), p.stake), known(t("context.norm"), p.norm),
     [t("context.orientation"), joined(code("orientations", p.orientation), p.why, p.provisional && t("context.provisional"))]] : []);
 
   fill(host, h("div", { class: "column" },
@@ -197,6 +201,7 @@ export function methodOf(host, context) {
     essay.length > 0 && h("section", { class: "part" }, heading(t("reliability.defects"), t("reliability.defects_help")), defects.length ? h("dl", { class: "facts" }, defects.map(([place, problem]) => h("div", {}, h("dt", {}, place), h("dd", {}, problem)))) : h("p", {}, t("reliability.no_defects"))),
     situation && h("section", { class: "part" }, heading(t("reliability.context"), t("reliability.context_help")), facts([person(t("context.speaker"), situation.speaker), ...situation.recipients.map((r) => person(t("context.recipient"), r)), known(t("context.genre"), situation.genre), known(t("context.date"), situation.date), known(t("context.place"), situation.place), known(t("context.occasion"), situation.occasion), known(t("context.action"), situation.action),
       ...several(t("context.goal"), situation.goals), ...several(t("context.shared"), situation.shared_knowledge), ...several(t("context.political"), situation.sociopolitical), ...powers(situation.power), known(t("context.trajectory"), situation.trajectory), ...several(t("context.intertext"), situation.intertexts), [t("context.unknown"), situation.unknown?.length > 0 && situation.unknown.join(" ")]].filter(Boolean))),
+    (found?.derivation?.length > 0 || found?.positions?.length > 0) && h("section", { class: "part" }, heading(t("reliability.order"), t("reliability.order_help")), facts([...found.positions.map((x) => [capital(code("parts", x.part)), x.content, " ", cites(context, x.evidence, { limit: 4 })]), ...found.derivation.map((x) => [capital(code("rules", x.rule)), x.result, " ", cites(context, x.evidence, { limit: 4 })])])),
     config.sources.length > 0 && h("section", { class: "part" }, heading(t("reliability.sources")), h("ul", { class: "plain" }, config.sources.map((x) => h("li", {}, /^https?:/.test(x.url ?? "") ? link(x.title || x.url, x.url, { target: "_blank", rel: "noopener noreferrer" }) : x.title, x.retrieved && ` (${x.retrieved})`)))),
     h("section", { class: "part" }, heading(t("reliability.segments"), t("reliability.segments_help")), h("ol", { class: "segments" }, segments.map((x) => h("li", { class: x.status }, h("p", {}, x.macro || t(`reliability.segment_${x.status === "failed" ? "failed" : "waiting"}`)), h("p", { class: "help" }, x.function, " ", documentBy(x.revision_id) && link(t("evidence.in_text"), `#/reading/${x.revision_id}?at=${x.start}-${x.end}`)))))),
     h("p", { class: "measure" }, link(t("reliability.instructions"), "#/method"))));

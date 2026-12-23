@@ -82,50 +82,20 @@ def build(engine: StudyEngine, study_id: str) -> Report:
     if context and "power" in context:
         blocks += _power(context["power"], language, say)
 
-    problems: list[str] = []
     for key, *_ in SECTIONS:
-        section = engine.stage(study_id, f"essay:{key}")
-        if section:
+        if section := engine.stage(study_id, f"essay:{key}"):
             blocks += [Block("heading", text(language, f"cda.section.{key}")), *_prose(section["text"], 3)]
-            problems += section.get("problems", [])
+            if answers := section.get("manipulation"):
+                blocks.append(Block("paragraph", _joined(f"**{say('manipulation')}:** {answers['speaker']}", *(answers[k] for k in ("recipients", "interests", "event", "defence")))
+                                    + _refs(answers["evidence"])))
 
-    approved = {item["id"]: item for item in engine.approved(study_id)} if challenge else None
-    if approved and (explained := [i for i in approved.values() if i["kind"] == "finding"]):
+    approved = engine.approved(study_id) if challenge else None
+    if approved and (explained := [i for i in approved if i["kind"] == "finding"]):
         blocks += [Block("heading", say("findings")), Block("paragraph", say("findings_help"))]
         for finding in explained:
-            blocks += _finding(finding, say)
-
+            blocks += _finding(finding, language, say)
     if ideology:
-        shown = (ideology["ideologies"] if approved is None else [i for i in approved.values() if i["kind"] == "ideology"])
-        blocks.append(Block("heading", say("configuration")))
-        if ideology["attitudes"]:
-            blocks.append(Block("heading", say("attitudes"), 3))
-            blocks += [Block("bullet", f"**{a['issue']}**: {a['content']}{_refs(a['evidence'][:4])}{_stand(a, language)}") for a in ideology["attitudes"]]
-        if shown:
-            strengths = labels(language, "strengths")
-            for i in shown:
-                believed = i["statement"] if i.get("verdict") == "revise" else "; ".join(i["beliefs"])
-                blocks += [Block("heading", f"{i['name']} ({strengths[i['strength']]})", 3),
-                           Block("paragraph", f"**{say('beliefs')}:** {believed}{_refs(i['evidence'][:6])}"),
-                           Block("paragraph", f"**{say('rival')}:** {i['rival']}")]
-            if ideology["configuration"]:
-                blocks.append(Block("heading", say("relations"), 3))
-        relations = labels(language, "relations")
-        blocks += [Block("bullet", f"**{x['source']}** {relations[x['relation']]} **{x['target']}**: {x['how']}{_refs(x['evidence'][:3])}")
-                   for n, x in enumerate(ideology["configuration"], 1) if approved is None or f"C{n}" in approved]
-        for field, key, code in (("category", "schema", "categories"), ("square", "square", "square")):
-            if ideology[key]:
-                blocks.append(Block("heading", say(f"field.{field}"), 3))
-                blocks += [Block("bullet", f"**{labels(language, code)[x.get('cell') or x.get('category')].capitalize()}**: "
-                                 f"{_joined(x['content'], x.get('means', ''))}{_refs(x['evidence'][:4])}") for x in ideology[key]]
-        if ideology["not_ideologies"]:
-            blocks.append(Block("heading", say("not_ideology"), 3))
-            blocks += [Block("bullet", f"**{x['name']}**: {x['status']}{_refs(x['evidence'][:3])}") for x in ideology["not_ideologies"]]
-        if ideology["arguments"]:
-            blocks.append(Block("heading", say("arguments"), 3))
-            blocks.append(Block("table", rows=[
-                [say("claim"), say("warrant"), say("weak")],
-                *([a["claim"] + _refs(a["evidence"][:3]) + _stand(a, language), a["warrant"], a["weak_point"]] for a in ideology["arguments"])]))
+        blocks += _ideology(ideology, approved, language, say)
 
     hypothesis = engine.stage(study_id, "hypothesis")
     if hypothesis:
@@ -136,6 +106,11 @@ def build(engine: StudyEngine, study_id: str) -> Report:
     if context:
         blocks += [Block("heading", say("context")), Block("paragraph", say("context_help")),
                    Block("table", rows=[[say("field"), say("content"), say("basis")], *_context(context, language)])]
+    if findings and (findings.get("derivation") or findings.get("positions")):
+        rules, parts = labels(language, "rules"), labels(language, "parts")
+        blocks += [Block("heading", say("order")),
+                   *(Block("bullet", f"**{parts[x['part']].capitalize()}**: {x['content']}{_refs(x['evidence'])}") for x in findings["positions"]),
+                   *(Block("bullet", f"**{rules[x['rule']].capitalize()}**: {x['result']}{_refs(x['evidence'])}") for x in findings["derivation"])]
 
     blocks += [Block("heading", say("data")), Block("paragraph", say("data_intro"))]
     if coding["actors"]:
@@ -188,7 +163,8 @@ def build(engine: StudyEngine, study_id: str) -> Report:
         if dropped:
             blocks.append(Block("paragraph", say("discarded")))
             blocks += [Block("bullet", f"{statements[v['id']]} — {v['objection']}") for v in dropped]
-    if problems:
+    stages = {name: text(language, f"cda.stage.{name}") for name in ("context", "findings", "ideology")} | {f"essay:{k}": text(language, f"cda.section.{k}") for k, *_ in SECTIONS}
+    if problems := [f"**{title}**: {problem}" for name, title in stages.items() for problem in (engine.stage(study_id, name) or {}).get("problems", ())]:
         blocks.append(Block("paragraph", say("pending")))
         blocks += [Block("bullet", problem) for problem in problems]
     if config.get("sources"):
@@ -223,7 +199,7 @@ def _relations(power: Mapping[str, Any], language: str) -> list[str]:
 
 def _context(context: Mapping[str, Any], language: str) -> Iterable[list[str]]:
     """Every fact the analysis took as given, and where it comes from."""
-    names, basis = catalog(language, "studio")["context"], labels(language, "basis")
+    names = catalog(language, "studio")["context"]
     facts = [("speaker", context["speaker"]), *(("recipient", r) for r in context["recipients"]),
              *((k, context[k]) for k in ("genre", "date", "place", "occasion", "action")),
              *((k, x) for k, field in (("goal", "goals"), ("shared", "shared_knowledge"), ("political", "sociopolitical")) for x in context[field])]
@@ -233,18 +209,71 @@ def _context(context: Mapping[str, Any], language: str) -> Iterable[list[str]]:
     facts += [("trajectory", context["trajectory"] or {}), *(("intertext", x) for x in context["intertexts"])]
     for key, x in facts:
         if value := x.get("value") or ". ".join(filter(None, (x.get(k) for k in ("who", "roles", "relation")))):
-            yield [names[key], value, basis[x["basis"]] + (f": {x['evidence']}" if x.get("evidence") else "")]
+            yield [names[key], value, _basis(x, language)]
     if context["unknown"]:
         yield [names["unknown"], _joined(*context["unknown"]), ""]
 
 
-def _finding(f: Mapping[str, Any], say: Callable[..., str]) -> list[Block]:
+def _basis(fact: Mapping[str, Any], language: str) -> str:
+    return labels(language, "basis")[fact["basis"]] + (f": {fact['evidence']}" if fact.get("evidence") else "")
+
+
+def _finding(f: Mapping[str, Any], language: str, say: Callable[..., str]) -> list[Block]:
     """The thesis, how the form works, what it does to readers and in society, and what speaks against it."""
+    known = labels(language, "knowledge")
+    assumed = [f"**{say('assumed')}:** {k['content']} ({'; '.join(filter(None, (known[k['status']], k['who'], _basis(k, language))))})" for k in f.get("knowledge", ())]
     against = [f"**{say(key)}:** {value}" for key, value in (
         ("rival", f["rival"]), ("objection", f["objection"]), ("counter", _refs(f["counterevidence"]).strip())) if value]
     paragraphs = [f"{f['statement']}{_refs(f['evidence'])}", _joined(f["form"], f["alternative"], f.get("relation", ""), f["comparison"]),
-                  _joined(f.get("model", ""), f.get("society", ""), f.get("function", "")), _joined(*against)]
+                  _joined(f.get("model", ""), f.get("society", ""), f.get("function", "")), _joined(*assumed), _joined(*against)]
     return [Block("heading", f["title"], 3), *(Block("paragraph", p) for p in paragraphs if p)]
+
+
+def _ideology(model: Mapping[str, Any], approved: Sequence[Mapping[str, Any]] | None, language: str, say: Callable[..., str]) -> Iterable[Block]:
+    """From the attitudes to the ideologies, and what the text does with each side: only what survived the examination."""
+    def kept(kind: str, key: str) -> Sequence[Mapping[str, Any]]:
+        return model[key] if approved is None else [i for i in approved if i["kind"] == kind]
+
+    def said(item: Mapping[str, Any], otherwise: str) -> str:
+        return item["statement"] if item.get("verdict") == "revise" else otherwise
+
+    strengths, relations, categories, moves = (labels(language, group) for group in ("strengths", "relations", "categories", "square"))
+    yield Block("heading", say("configuration"))
+    if attitudes := kept("attitude", "attitudes"):
+        yield Block("heading", say("attitudes"), 3)
+        for a in attitudes:
+            yield Block("bullet", said(a, f"**{a['issue']}**: {a['content']}") + _refs(a["evidence"][:4]) + _stand(a, language))
+    ideologies = kept("ideology", "ideologies")
+    for i in ideologies:
+        yield Block("heading", f"{i['name']} ({strengths[i['strength']]})", 3)
+        yield Block("paragraph", f"{_joined(i['definition'])} **{say('beliefs')}:** {said(i, '; '.join(i['beliefs']))}{_refs(i['evidence'][:6])}".strip())
+        if i.get("group"):
+            outside = i["outside"]
+            yield Block("paragraph", _joined(f"**{say('group')}:** {i['group']}", f"**{say('from_attitudes')}:** {', '.join(i['attitudes'])}" if i["attitudes"] else "",
+                                             f"**{say('outside')}:** {outside['value']} ({_basis(outside, language)})" if outside else say("only_text")))
+        yield Block("paragraph", _joined(f"**{say('rival')}:** {i['rival']}", *([f"**{say('objection')}:** {i['objection']}"] if i.get("objection") else [])))
+    if not ideologies:
+        yield Block("paragraph", _joined(say("no_ideology"), model.get("no_ideology", "")))
+    if links := kept("link", "configuration"):
+        yield Block("heading", say("relations"), 3)
+        for x in links:
+            yield Block("bullet", said(x, f"**{x['source']}** {relations[x['relation']]} **{x['target']}**: {x['how']}") + _refs(x["evidence"][:3]))
+    if arguments := kept("argument", "arguments"):
+        yield Block("heading", say("arguments"), 3)
+        yield Block("table", rows=[[say("claim"), say("warrant"), say("weak")],
+                                   *([said(a, a["claim"]) + _refs(a["evidence"][:3]) + _stand(a, language), a["warrant"], a["weak_point"]] for a in arguments)])
+    if model["schema"]:
+        yield Block("heading", say("field.category"), 3)
+        for x in model["schema"]:
+            yield Block("bullet", f"**{categories[x['category']].capitalize()}**: {x['content']}{_refs(x['evidence'][:4])}")
+    if square := kept("move", "square"):
+        yield Block("heading", say("field.square"), 3)
+        for x in square:
+            yield Block("bullet", said(x, f"**{moves[x['cell']].capitalize()}**: {_joined(x['content'], x['means'])}") + _refs(x["evidence"][:4]))
+    if model["not_ideologies"]:
+        yield Block("heading", say("not_ideology"), 3)
+        for x in model["not_ideologies"]:
+            yield Block("bullet", f"**{x['name']}**: {x['status']}{_refs(x['evidence'][:3])}")
 
 
 def _stand(item: Mapping[str, Any], language: str) -> str:

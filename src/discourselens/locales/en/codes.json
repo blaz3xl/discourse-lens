@@ -120,6 +120,7 @@
  },
  "levels": {
   "macrostructure": "topics and macrostructure",
+  "superstructure": "schema and position",
   "lexicon": "lexicon",
   "syntax": "syntax and agency",
   "semantics": "implicit meaning",
@@ -169,6 +170,24 @@
   "accountability": "asks a power for accounts",
   "equals": "dispute between equals",
   "unclear": "cannot tell"
+ },
+ "knowledge": {
+  "known": "known to all",
+  "group": "held as true by one group",
+  "disputed": "disputed",
+  "false": "false",
+  "new": "new, and presented as known",
+  "unclear": "not known"
+ },
+ "rules": {
+  "delete": "left out as secondary",
+  "generalize": "generalised",
+  "construct": "built into a larger act"
+ },
+ "parts": {
+  "headline": "headline",
+  "lead": "lead",
+  "conclusion": "conclusion"
  },
  "layers": {
   "agency": "Agency and voice",

@@ -31,19 +31,23 @@ TEMPLATES: dict[str, str] = {
  "issues": [{"label": "…", "members": ["…"]}]
 }""",
     "findings": """{
- "macroproposition": "…", "topics": ["…"],
- "findings": [{"title": "…", "level": "macrostructure|actors|syntax|lexicon|semantics|argumentation|rhetoric|pragmatics", "claim": "…",
+ "macroproposition": "…", "derivation": [{"evidence": ["P1.1", "P2.3"], "rule": "delete|generalize|construct", "result": "…"}],
+ "positions": [{"part": "headline|lead|conclusion", "content": "…", "evidence": ["P1.1"]}], "topics": ["…"],
+ "findings": [{"title": "…", "level": "macrostructure|superstructure|actors|syntax|lexicon|semantics|argumentation|rhetoric|pragmatics", "claim": "…",
   "evidence": ["P1.2", "P9.4"], "form": "…", "relation": "… [P3.1] …", "model": "…", "society": "…",
+  "knowledge": [{"content": "…", "status": "known|group|disputed|false|new|unclear", "who": "…", "basis": "researcher|source|background", "evidence": "…"}],
   "alternative": "…", "comparison": "…", "rival": "…", "counterevidence": []}]
 }""",
     "ideology": """{
  "schema": [{"category": "identity", "content": "…", "evidence": ["P1.2"]}],
  "square": [{"cell": "us_good|them_bad|us_bad_mitigated|them_good_mitigated|us_bad|them_good|us_good_mitigated|them_bad_mitigated", "content": "…", "means": "…", "evidence": ["P1.2"]}],
  "attitudes": [{"issue": "…", "content": "…", "orientation": "supports|resists|solidarity|accountability|equals|unclear", "evidence": ["P1.2"]}],
- "ideologies": [{"name": "…", "definition": "…", "beliefs": ["…"], "evidence": ["P1.2"], "strength": "central|secondary|underdetermined", "rival": "…", "counterevidence": []}],
+ "ideologies": [{"name": "…", "definition": "…", "group": "…", "attitudes": ["issue"], "outside": {"value": "…", "basis": "researcher|source|background", "evidence": "…"},
+  "beliefs": ["…"], "evidence": ["P1.2"], "strength": "central|secondary|underdetermined", "rival": "…", "counterevidence": []}],
  "configuration": [{"source": "…", "target": "…", "relation": "reinforces|tension|subordinates|legitimates", "how": "…", "evidence": ["P1.2"]}],
  "not_ideologies": [{"name": "…", "status": "…", "evidence": ["P1.2"]}],
- "arguments": [{"claim": "…", "circumstances": "…", "goal": "…", "value": "…", "means": "…", "warrant": "…", "topos": "danger", "weak_point": "…", "orientation": "unclear", "evidence": ["P1.2"]}]
+ "arguments": [{"claim": "…", "circumstances": "…", "goal": "…", "value": "…", "means": "…", "warrant": "…", "topos": "danger", "weak_point": "…", "orientation": "unclear", "evidence": ["P1.2"]}],
+ "no_ideology": ""
 }""",
     "silences": """{
  "silences": [{"expected": "…", "basis": "…", "queries": ["@…", "…"], "consequence": "…"}],
@@ -52,6 +56,9 @@ TEMPLATES: dict[str, str] = {
     "challenge": """{
  "verdicts": [{"id": "F1", "verdict": "keep|revise|drop", "objection": "…", "revised": "…", "counterevidence": []}]
 }""",
-    "essay": '{"text": "…"}',
+    "essay": """{
+ "text": "…",
+ "manipulation": null | {"speaker": "…", "recipients": "…", "interests": "…", "event": "…", "defence": "…", "evidence": ["P1.2"]}
+}""",
     "hypothesis": '{"verdict": "supported|partly|contradicted|undecidable", "text": "…", "evidence": ["P1.2"]}',
 }

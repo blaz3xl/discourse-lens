@@ -159,6 +159,7 @@ function essay(host, context) {
       anchor.href = context.address(anchor.dataset.id);
       anchor.title = context.propositions.get(anchor.dataset.id)?.quote.slice(0, 140) ?? "";
     }
+    if (section.manipulation) part.append(h("p", { class: "help" }, h("strong", {}, `${t("study.manipulation")} `), ["speaker", "recipients", "interests", "event", "defence"].map((key) => section.manipulation[key]).join(" "), " ", cites(context, section.manipulation.evidence)));
     if (section.problems.length) part.append(h("details", { class: "defects" }, h("summary", {}, tn("study.defects", section.problems.length)), h("ul", {}, section.problems.map((problem) => h("li", {}, problem)))));
   }
   if (hypothesis) block(t("study.hypothesis"), h("p", {}, h("em", {}, s.config.hypothesis)), h("p", {}, h("strong", {}, `${capital(code("hypothesis", hypothesis.verdict))}. `), hypothesis.text, " ", cites(context, hypothesis.evidence)), h("p", { class: "help" }, t("study.hypothesis_blind")));

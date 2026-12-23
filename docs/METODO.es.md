@@ -33,6 +33,8 @@ La codificación recibe quién tiene poder sobre quién, pero no la orientación
 
 La reconstrucción ideológica usa el esquema de seis casillas de van Dijk (identidad, actividades, metas, normas y valores, relaciones entre grupos, recursos) y el **cuadrado ideológico**: destacar lo bueno de Nosotros y lo malo de Ellos, atenuar lo malo de Nosotros y lo bueno de Ellos. A esos cuatro movimientos se añaden los contrarios (autocrítica, modestia, reconocimiento y disculpa del otro), porque los textos de resistencia y de solidaridad los usan. Ninguna casilla es obligatoria: el programa solo pide que se expliquen las que el propio texto repite en tres proposiciones o más. El populismo, el autoritarismo y la polarización no se admiten como nombres de ideologías: se anotan aparte, como estrategias, formas de ejercer el poder o recursos.
 
+Las ideologías son pocas, generales y de un grupo, y un solo texto rara vez prueba una. Por eso el analista dice qué grupo la comparte, qué actitudes de este texto la apoyan y qué se sabe de ese grupo fuera de él. Si no consta nada, el informe lo dice: es una lectura de este texto. También puede concluir que con este texto no se puede establecer ninguna, y por qué. Es un resultado, no un defecto.
+
 **Separar a Nosotros de Ellos no es lo mismo que dominar.** Un manifiesto antirracista y un editorial contra la inmigración pueden polarizar igual. Lo que los distingue es quién tiene poder sobre quién. Por eso cada actitud y cada argumento dicen si sostienen una dominación o la resisten, y solo cuando la relación de poder se conoce.
 
 ### De la etiqueta a la explicación
@@ -43,7 +45,13 @@ Decir que un texto usa una metáfora no es analizarlo. Van Dijk pide tres cosas 
 2. **Qué invita a imaginar, a dar por sabido o a opinar.** Es lo que el texto propone. Si los lectores lo aceptan no se puede saber leyendo el texto.
 3. **Qué hace en la sociedad**: qué grupo gana o pierde, en qué conflicto, y si eso sostiene una dominación, la resiste o ninguna de las dos cosas. Ha de nombrar a un actor del estudio o decir que no se puede establecer.
 
+Además, cada hallazgo anota lo que da por sabido y si es sabido de todos, solo de un grupo, discutido, falso o nuevo. De lo discutido y de lo falso hay que decir quién lo discute y con qué fuente.
+
 El programa comprueba que las tres estén, que el pasaje exista y que el grupo tenga nombre. No puede comprobar que la explicación sea buena. El examen crítico, el ensayo y el informe reciben los tres pasos.
+
+### Manipular es un juicio
+
+La manipulación no es un recurso del lenguaje: las mismas formas sirven para persuadir con honradez. Van Dijk la define por la situación. Por eso el ensayo solo puede usar la palabra si responde a cuatro preguntas con pasajes: qué poder o acceso usa quien habla, por qué quienes lo reciben no pueden resistirse, a quién beneficia y a quién perjudica, y en qué hecho concreto ocurre. Ha de decir también qué necesitaría saber un lector para resistirse. Las respuestas se imprimen en el informe. Si faltan, el texto se devuelve.
 
 ### Argumentación práctica
 
@@ -65,11 +73,11 @@ Un topos es una regla general que permite pasar de un dato a una conclusión. Aq
 | 2. Codificación | Codifica cada segmento: cita literal, proposición, voz, acto de habla, actores, casilla del esquema, casilla del cuadrado, tema, sentido implícito, recursos, topos, formulación alternativa y relevancia | Citas, recursos, topoi y tramos sin codificar |
 | 3. Segunda codificación | Vuelve a codificar un segmento de cada cinco (no en los estudios por MCP) | Compara las dos codificaciones |
 | 4. Actores y temas | Agrupa los nombres de un mismo actor o tema y escribe búsquedas para cada actor | Que las búsquedas sean válidas |
-| 5. Hallazgos | Formula de 8 a 12 tesis sobre cómo construye el texto su versión de la realidad y explica cada una en tres pasos | Al menos cinco hallazgos, tres niveles, dos pasajes cada uno, los tres pasos, una alternativa y una lectura rival |
-| 6. Ideología | Esquema, cuadrado, actitudes, ideologías, sus relaciones y los argumentos | Que se expliquen las casillas que el texto repite; una ideología rival; una ideología «central» necesita cuatro pasajes de al menos dos tercios del texto |
+| 5. Hallazgos | Resume el texto en una idea y dice cómo se llega a ella: qué se omite, qué se generaliza y qué se integra. Formula de 8 a 12 tesis sobre cómo construye el texto su versión de la realidad y explica cada una en tres pasos | Que el resumen no se salte ningún segmento; al menos cinco hallazgos, tres niveles, dos pasajes cada uno, los tres pasos, una alternativa y una lectura rival |
+| 6. Ideología | Esquema, cuadrado, actitudes, ideologías, sus relaciones y los argumentos | Que se expliquen las casillas que el texto repite; que cada ideología tenga grupo, actitudes y una ideología rival, o que se diga por qué no hay ninguna; una ideología «central» necesita cuatro pasajes de al menos dos tercios del texto |
 | 7. Silencios y sorpresas | Propone lo que falta y cabía esperar, con las búsquedas que lo encontrarían | Ejecuta esas búsquedas en los documentos |
-| 8. Examen crítico | Intenta demostrar que cada hallazgo, ideología, relación y silencio está mal: mantener, revisar o descartar | Que todos los elementos tengan veredicto |
-| 9. Informe | Redacta cinco secciones: contexto y tesis; actores y agencia; estrategias y argumentación; configuración ideológica; silencios, contraevidencia y conclusión | Identificadores citados, extensión, número de citas, cifras, fórmulas vacías, exceso de atenuaciones, recursos nombrados sin explicación y citas amontonadas |
+| 8. Examen crítico | Intenta demostrar que cada hallazgo, actitud, casilla del cuadrado, argumento, ideología, relación y silencio está mal: mantener, revisar o descartar. Lo descartado no llega al ensayo | Que todos los elementos tengan veredicto |
+| 9. Informe | Redacta cinco secciones: contexto y tesis; actores y agencia; estrategias y argumentación; configuración ideológica; silencios, contraevidencia y conclusión | Identificadores citados, extensión, número de citas, cifras, fórmulas vacías, exceso de atenuaciones, recursos nombrados sin explicación, citas amontonadas y la palabra «manipular» sin sus cuatro respuestas |
 | 10. Hipótesis | Solo si la dio: la confronta con el análisis terminado | Identificadores citados |
 
 Los controles de calidad son reglas fijas. Cuando una respuesta no los cumple, se devuelve una vez con los motivos. La segunda se acepta, y los defectos que quedan constan en el informe. Estas reglas detectan vicios de un mal análisis. No juzgan si un análisis es bueno.

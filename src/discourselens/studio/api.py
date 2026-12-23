@@ -213,7 +213,7 @@ def register_studio(api: APIRouter, project_root: Callable[[], Path], runs: Stud
                 section = engine.stage(study_id, f"essay:{key}")
                 if section:
                     paragraphs = [p for p in re.split(r"\n\s*\n", section["text"]) if p.strip()]
-                    essay.append({"key": key, "problems": section["problems"], "html": "".join(
+                    essay.append({"key": key, "problems": section["problems"], "manipulation": section.get("manipulation"), "html": "".join(
                         f"<h3>{html_inline(p.lstrip('# '), places)}</h3>" if p.startswith("#") else f"<p>{html_inline(p, places)}</p>"
                         for p in paragraphs)})
             done = engine.stage(study_id, "challenge")

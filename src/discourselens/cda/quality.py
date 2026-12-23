@@ -17,6 +17,7 @@ from ..locales import text as message
 
 CITATION = r"P\d+\.\d+"
 _BRACKET = re.compile(r"\[[^\]]*P\d+\.\d+[^\]]*\]")
+_QUOTED = re.compile(r"«[^»]*»|“[^”]*”|\"[^\"]*\"")
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?(?![\w])")
 REPEATED = 3  # propositions with the same code: fewer may be chance
 
@@ -27,6 +28,7 @@ class _Rules(NamedTuple):
     spotting: re.Pattern[str]
     not_ideologies: re.Pattern[str]
     unestablished: re.Pattern[str]
+    manipulation: re.Pattern[str]
 
 
 @lru_cache(maxsize=8)
@@ -34,7 +36,7 @@ def _rules(language: str) -> _Rules:
     rules = catalog(language, "quality")
     spotting = rf"\b(?:{rules['spotting_verbs']})\b[^.]{{0,60}}\b(?:{rules['spotting_devices']})\b[^.]{{0,40}}\."
     return _Rules(tuple(rules["empty_formulas"]), *(re.compile(pattern, re.IGNORECASE) for pattern in (
-        rf"\b(?:{rules['hedges']})\b", spotting, rules["not_ideologies"], rules["unestablished"])))
+        rf"\b(?:{rules['hedges']})\b", spotting, rules["not_ideologies"], rules["unestablished"], rules["manipulation"])))
 
 
 def citations(text: str) -> list[str]:
@@ -81,6 +83,22 @@ def check_section(
     return problems
 
 
+def names_manipulation(text: str, language: str) -> bool:
+    """Whether the writer uses the word, not a quotation."""
+    return bool(_rules(language).manipulation.search(_QUOTED.sub("", text)))
+
+
+def check_manipulation(text: str, answers: Mapping[str, Any] | None, *, known: Collection[str], language: str) -> list[str]:
+    """Persuasion becomes manipulation in a situation, so whoever uses the word has to describe it (van Dijk, 2006)."""
+    if not names_manipulation(text, language):
+        return []
+    answers = answers or {}
+    left = [k for k in ("speaker", "recipients", "interests", "event", "defence") if len(answers.get(k, "")) < 15]
+    if not set(answers.get("evidence", ())) & set(known):
+        left.append("evidence")
+    return [message(language, "quality.manipulation", items=", ".join(left))] if left else []
+
+
 def _canonical(number: str) -> str:
     return number.replace(",", ".").rstrip("0").rstrip(".") if re.search(r"[.,]", number) else number
 
@@ -104,8 +122,15 @@ def check_power(power: Mapping[str, Any], *, language: str) -> list[str]:
     return problems
 
 
+def check_derivation(derivation: Sequence[Mapping[str, Any]], *, positions: Mapping[str, float], language: str) -> list[str]:
+    """The global idea has to say what became of every segment read."""
+    segment = {pid: int(pid[1:].partition(".")[0]) for pid in positions}
+    left = sorted(set(segment.values()) - {segment[e] for step in derivation for e in step["evidence"] if e in segment})
+    return [message(language, "quality.derivation", items=", ".join(map(str, left[:15])))] if left else []
+
+
 def check_findings(
-    findings: Sequence[Mapping[str, object]], *, positions: Mapping[str, float], actors: Collection[str], language: str,
+    findings: Sequence[Mapping[str, Any]], *, positions: Mapping[str, float], actors: Collection[str], language: str,
 ) -> list[str]:
     """A finding explains a form in three steps: the other forms, the reader and society. A label takes none."""
     problems = []
@@ -115,25 +140,20 @@ def check_findings(
     if len({f.get("level") for f in findings}) < 3 and len(findings) >= 5:
         problems.append(message(language, "quality.few_levels"))
     for number, finding in enumerate(findings, 1):
-        evidence = [e for e in finding.get("evidence", ()) if isinstance(e, str)]  # type: ignore[union-attr]
-        relation, society = str(finding.get("relation") or ""), str(finding.get("society") or "")
-        missing = [e for e in dict.fromkeys([*evidence, *citations(relation)]) if e not in positions]
-        label = f"F{number} ({finding.get('title')})"
-        if missing:
+        label = f"F{number} ({finding['title']})"
+        evidence, society = finding["evidence"], finding.get("society", "")
+        related = citations(finding.get("relation", ""))
+        if missing := [e for e in dict.fromkeys([*evidence, *related]) if e not in positions]:
             problems.append(message(language, "quality.missing_ids", item=label, ids=", ".join(missing)))
-        valid = [e for e in evidence if e in positions]
-        if len(valid) < 2:
+        if len({e for e in evidence if e in positions}) < 2:
             problems.append(message(language, "quality.two_propositions", item=label))
-        if len(str(finding.get("alternative") or "")) < 15:
-            problems.append(message(language, "quality.no_alternative", item=label))
-        if not {c for c in citations(relation) if c in positions} - set(evidence):
+        if not {e for e in related if e in positions} - set(evidence):
             problems.append(message(language, "quality.no_relation", item=label))
-        if len(str(finding.get("model") or "")) < 15:
-            problems.append(message(language, "quality.no_model", item=label))
         if not named.search(society) and not _rules(language).unestablished.search(society):
             problems.append(message(language, "quality.no_society", item=label))
-        if len(str(finding.get("rival") or "")) < 15:
-            problems.append(message(language, "quality.no_rival", item=label))
+        problems += [message(language, f"quality.no_{key}", item=label) for key in ("model", "alternative", "rival") if len(finding.get(key, "")) < 15]
+        problems += [message(language, "quality.no_source", item=label, content=k["content"])
+                     for k in finding.get("knowledge", ()) if k["status"] in {"disputed", "false"} and not (k["who"] and k["evidence"])]
     return problems
 
 
@@ -148,8 +168,9 @@ def check_ideology(
         if left := repeated - {x[code] for x in model[key]}:
             problems.append(message(language, f"quality.{key}", items=", ".join(sorted(left))))
     ideologies = model["ideologies"]
-    if not ideologies:
+    if not ideologies and len(model["no_ideology"]) < 15:
         problems.append(message(language, "quality.no_ideology"))
+    issues = {a["issue"].casefold() for a in model["attitudes"]}
     for item in ideologies:
         evidence = [e for e in item["evidence"] if e in positions]
         name = item["name"]
@@ -159,6 +180,8 @@ def check_ideology(
             spread = {int(positions[e] * 3) for e in evidence}
             if len(evidence) < 4 or len(spread) < 2:
                 problems.append(message(language, "quality.not_central", item=name))
+        if not item["group"] or not issues & {a.casefold() for a in item["attitudes"]}:
+            problems.append(message(language, "quality.no_group", item=name))
         if len(item.get("rival") or "") < 15:
             problems.append(message(language, "quality.ideology_rival", item=name))
     if len(ideologies) > 1 and not model["configuration"]:
@@ -172,7 +195,8 @@ def check_ideology(
 def evidence_of(value: object) -> list[str]:
     """Every proposition identifier used as evidence inside a nested result."""
     if isinstance(value, Mapping):
-        own = [e for e in value.get("evidence") or () if isinstance(e, str)]
+        evidence = value.get("evidence")  # a text when it is the source of a fact
+        own = [e for e in evidence if isinstance(e, str)] if isinstance(evidence, list) else []
         return own + [e for v in value.values() if isinstance(v, (Mapping, list)) for e in evidence_of(v)]
     if isinstance(value, list):
         return [e for item in value for e in evidence_of(item)]

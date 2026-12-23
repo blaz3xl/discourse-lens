@@ -120,6 +120,7 @@
  },
  "levels": {
   "macrostructure": "temas y macroestructura",
+  "superstructure": "esquema y posición",
   "lexicon": "léxico",
   "syntax": "sintaxis y agencia",
   "semantics": "significado implícito",
@@ -169,6 +170,24 @@
   "accountability": "pide cuentas a un poder",
   "equals": "disputa entre iguales",
   "unclear": "no se puede saber"
+ },
+ "knowledge": {
+  "known": "lo sabe todo el mundo",
+  "group": "lo da por cierto un grupo",
+  "disputed": "se discute",
+  "false": "es falso",
+  "new": "es nuevo y se presenta como sabido",
+  "unclear": "no se sabe"
+ },
+ "rules": {
+  "delete": "se omite por secundario",
+  "generalize": "se generaliza",
+  "construct": "se integra en una acción mayor"
+ },
+ "parts": {
+  "headline": "titular",
+  "lead": "entrada",
+  "conclusion": "conclusión"
  },
  "layers": {
   "agency": "Agencia y voz",

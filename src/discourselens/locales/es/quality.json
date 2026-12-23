@@ -17,5 +17,6 @@
  "spotting_verbs": "se (?:observa|aprecia|identifica|detecta|encuentra)[n]?|hay|aparece[n]?|el texto (?:usa|utiliza|emplea|recurre a)",
  "spotting_devices": "metáforas?|eufemismos?|hipérboles?|nominalizaci(?:ón|ones)|topos|topoi|presuposici(?:ón|ones)|pasivas?",
  "not_ideologies": "populis|autoritar|polariza",
- "unestablished": "no (?:se )?pued[eo]n? (?:establecer|determinar|saber|decir)|no hay datos"
+ "unestablished": "no (?:se )?pued[eo]n? (?:establecer|determinar|saber|decir)|no hay datos",
+ "manipulation": "\\bmanipul"
 }
