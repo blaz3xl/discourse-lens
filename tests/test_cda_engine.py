@@ -1,0 +1,366 @@
+"""The study engine with a scripted analyst: no model, no network."""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+from typing import Any
+from zipfile import ZipFile
+
+import pymupdf
+import pytest
+from defusedxml.ElementTree import fromstring
+
+from discourselens import Project
+from discourselens.cda.engine import SECTIONS, StudyConfig, StudyEngine, Task, locate
+from discourselens.cda.report import render
+from discourselens.cda.runner import StudyRunner, parse_json
+from discourselens.linguistics.annotate import annotate_text
+from discourselens.locales import LocalizedError
+
+PARAGRAPHS = [
+    ("Nuestro barrio siempre ha sido un lugar de gente trabajadora. Los vecinos de toda la vida "
+    "levantaron estas calles con su esfuerzo y hoy vuelven a sentirse abandonados por el ayuntamiento."),
+    ("En los últimos años se han cerrado tres comercios y se ha perdido la tranquilidad. No tenemos nada "
+    "contra los recién llegados, pero hay que poner orden antes de que sea demasiado tarde."),
+    ("El gobierno municipal permitió la ocupación de los locales vacíos. Nadie explicó por qué. "
+    "Los técnicos avisaron del riesgo y fueron ignorados."),
+    ("Proponemos recuperar la convivencia con más policía de proximidad y ayudas para el comercio local. "
+    "Si defendemos lo nuestro, el barrio volverá a ser lo que fue."),
+]
+TEXT = "\n\n".join(PARAGRAPHS * 6)
+
+
+@pytest.fixture
+def project(tmp_path):
+    project = Project.init(tmp_path / "project")
+    yield project
+    project.close()
+
+
+@pytest.fixture
+def revision(project):
+    project.import_text("barrio.txt", TEXT)
+    return project.db.execute("SELECT id FROM document_revisions").fetchone()["id"]
+
+
+def _sentences(task: Task) -> list[str]:
+    body = task.material.rpartition("###")[2].partition("\n\n")[2].partition("\n## ")[0]
+    return [s.strip() for s in re.split(r"(?<=\.)\s+", body) if len(s.split()) > 4]
+
+
+def _proposition(quote: str, number: int) -> dict[str, object]:
+    us = number % 2 == 0
+    return {
+        "quote": quote, "proposition": f"Se afirma que {quote[:60]}", "voice": "author", "act": "assertion",
+        "actors": [{"name": "los vecinos" if us else "el gobierno municipal", "side": "us" if us else "them",
+                    "role": "affected" if us else "agent", "evaluation": 1 if us else -2}],
+        "category": "group_relations", "square": "us_good" if us else "them_bad", "issue": "convivencia",
+        "stance": "recuperar el orden", "implicit": [],
+        "devices": [{"code": "lexicalization", "form": quote.split()[0], "function": "marca la pertenencia"},
+                    {"code": "metaphor", "form": "palabra que no está", "function": "inventada"}],
+        "topos": {"name": "danger", "data": "d", "warrant": "g", "conclusion": "c"}, "alternative": "", "salience": 2,
+    }
+
+
+class Analyst:
+    """Answers each task correctly, using only what the task shows."""
+
+    def __init__(self) -> None:
+        self.seen: list[str] = []
+
+    def answer(self, task: Task) -> dict[str, Any]:
+        self.seen.append(task.id)
+        return getattr(self, f"_{task.kind}")(task)
+
+    def _ids(self, task: Task) -> list[str]:
+        return list(dict.fromkeys(re.findall(r"\bP\d+\.\d+\b", task.material)))
+
+    def _context(self, task):
+        item = {"value": "manifiesto vecinal", "basis": "text", "evidence": "Nuestro barrio"}
+        party = {"who": "asociación de vecinos", "roles": "portavoz", "relation": "representa", "basis": "text"}
+        return {"genre": item, "date": item, "place": item, "occasion": item, "action": item, "speaker": party,
+                "recipients": [party], "goals": [item], "shared_knowledge": [], "sociopolitical": [],
+                "trajectory": item, "intertexts": [], "unknown": []}
+
+    def _segment(self, task):
+        return {"macro": "El barrio está en peligro", "function": "alarma",
+                "propositions": [_proposition(s, i) for i, s in enumerate(_sentences(task))]}
+
+    _recode = _segment
+
+    def _consolidation(self, task):
+        return {"actors": [{"label": "vecinos", "members": ["los vecinos"], "side": "us", "why": "", "queries": ["@vecino"]},
+                           {"label": "gobierno", "members": ["el gobierno municipal"], "side": "them", "why": "", "queries": ["@gobierno"]}],
+                "issues": [{"label": "convivencia", "members": ["convivencia"]}]}
+
+    def _findings(self, task):
+        ids = self._ids(task)
+        levels = ["macrostructure", "actors", "syntax", "lexicon", "argumentation", "pragmatics"]
+        return {"macroproposition": "Hay que recuperar el barrio", "topics": ["convivencia"], "findings": [
+            {"title": f"Hallazgo {i}", "level": level, "claim": f"El texto presenta el barrio como víctima ({i})", "evidence": [ids[i], ids[-i - 1]],
+             "form": "sujeto colectivo", "alternative": "Decir «la asociación» habría limitado la voz a sus socios.",
+             "function": "Convierte una queja en defensa de todos y favorece a quien habla en su nombre.",
+             "comparison": "Los afectados se nombran y los recién llegados no.", "rival": "Puede ser costumbre del género vecinal.", "counterevidence": []}
+            for i, level in enumerate(levels)]}
+
+    def _ideology(self, task):
+        ids = self._ids(task)
+        spread = ids[:: max(1, len(ids) // 6)]
+        categories = ["identity", "activities", "goals", "norms_values", "group_relations", "resources"]
+        return {
+            "schema": [{"category": c, "content": "x", "evidence": spread[:2]} for c in categories],
+            "square": [{"cell": c, "content": "x", "means": "m", "evidence": spread[:1]} for c in
+                       ("us_good", "them_bad", "us_bad_mitigated", "them_good_mitigated")],
+            "attitudes": [{"issue": "convivencia", "content": "orden", "evidence": spread[:2]}],
+            "ideologies": [{"name": "comunitarismo", "definition": "d", "beliefs": ["b"], "evidence": spread,
+                            "strength": "central", "rival": "El clasismo explicaría la queja, pero no la defensa del territorio.", "counterevidence": []}],
+            "configuration": [], "not_ideologies": [], "arguments": []}
+
+    def _silences(self, task):
+        return {"silences": [{"expected": "causas económicas", "basis": "género", "queries": ["@alquiler", "@comercio"],
+                              "consequence": "oculta la causa"}],
+                "unexpected": [{"observation": "o", "why": "p", "evidence": self._ids(task)[:1]}]}
+
+    def _challenge(self, task):
+        ids = re.findall(r"^([FICS]\d+)\. ", task.material, re.MULTILINE)
+        return {"verdicts": [{"id": i, "verdict": "drop" if i == "F2" else "keep", "objection": "o", "revised": "", "counterevidence": []}
+                             for i in ids]}
+
+    def _essay(self, task):
+        ids = self._ids(task)
+        sentence = "La agrupación convierte una queja administrativa en defensa del territorio frente a otros vecinos"
+        return {"text": "\n\n".join(" ".join([f"{sentence}."] * 3 + [f"{sentence} [{ids[n % len(ids)]}]."]) for n in range(11))}
+
+    def _hypothesis(self, task):
+        return {"verdict": "partly", "text": "Se sostiene en parte.", "evidence": self._ids(task)[:2]}
+
+
+def _complete(engine, study, analyst, limit=80):
+    for _ in range(limit):
+        tasks = engine.tasks(study)
+        if not tasks:
+            return
+        outcome = engine.submit(study, tasks[0].id, analyst.answer(tasks[0]))
+        assert outcome["accepted"], (tasks[0].id, outcome["problems"])
+    pytest.fail("the study does not end")
+
+
+def test_a_study_runs_from_context_to_hypothesis(project, revision):
+    engine = StudyEngine(project)
+    config = StudyConfig(segment_chars=1_500, hypothesis="Es un texto clasista")
+    study = engine.create("Barrio", [revision], config, mode="api")
+    analyst = Analyst()
+    _complete(engine, study, analyst)
+
+    assert engine.study(study)["status"] == "done"
+    assert analyst.seen[0] == "context"
+    assert analyst.seen[-1] == "hypothesis"
+    segments = engine.segments(study)
+    assert len(segments) >= 2
+    propositions = engine.propositions(study)
+    assert all(p["quote"] in TEXT.replace("\n", " ") for p in propositions)
+    # The invented metaphor never reaches the results.
+    assert {d["code"] for p in propositions for d in p["devices"]} == {"lexicalization"}
+    tables = engine.tables(study)
+    actors = {row["actor"]: row for row in tables["coding"]["actors"]}
+    assert actors["vecinos"]["side"] == "us"
+    assert actors["gobierno"]["mean"] == -2
+    silence = engine.stage(study, "silences")["silences"][0]
+    assert [hit["count"] for hit in silence["hits"]] == [0, 12]
+    assert "F2" not in {item["id"] for item in engine.approved(study)}
+
+
+def test_the_hypothesis_is_hidden_until_the_analysis_is_written(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=1_500, hypothesis="ZARZAMORA"), mode="host")
+    analyst = Analyst()
+    while (task := engine.tasks(study)[0]).kind != "hypothesis":
+        assert "ZARZAMORA" not in task.prompt
+        engine.submit(study, task.id, analyst.answer(task))
+    assert "ZARZAMORA" in task.prompt
+
+
+def test_invented_quotations_come_back_once_and_are_then_counted(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    engine.submit(study, "context", analyst.answer(engine.tasks(study)[0]))
+    task = engine.tasks(study)[0]
+    good = analyst.answer(task)
+    false = _proposition("Los vecinos quieren expulsar a todos los extranjeros del barrio", 1)
+    first = engine.submit(study, task.id, good | {"propositions": [*good["propositions"], false]})
+    assert not first["accepted"]
+    assert "expulsar" in first["problems"][0]
+    stored = len(engine.propositions(study))
+    second = engine.submit(study, task.id, {"macro": "", "function": "", "propositions": [false]})
+    assert second["accepted"]
+    assert len(engine.propositions(study)) == stored
+    assert engine.segments(study)[0]["unverified"] == 1
+    assert engine.segments(study)[0]["macro"] == "El barrio está en peligro"
+
+
+def test_unread_stretches_are_pointed_out(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    engine.submit(study, "context", analyst.answer(engine.tasks(study)[0]))
+    task = engine.tasks(study)[0]
+    answer = analyst.answer(task)
+    outcome = engine.submit(study, task.id, answer | {"propositions": answer["propositions"][:4]})
+    assert not outcome["accepted"]
+    assert any("«" in problem for problem in outcome["problems"])
+
+
+def test_weak_findings_are_returned_and_unknown_evidence_is_removed(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    while (task := engine.tasks(study)[0]).kind != "findings":
+        engine.submit(study, task.id, analyst.answer(task))
+    weak = analyst.answer(task)
+    weak["findings"][0]["evidence"] = ["P99.9", "P98.1"]
+    first = engine.submit(study, "findings", weak)
+    assert not first["accepted"]
+    assert "P99.9" in " ".join(first["problems"])
+    assert engine.submit(study, "findings", weak)["accepted"]
+    assert len(engine.stage(study, "findings")["findings"]) == 5
+
+
+def test_a_rejected_proposition_leaves_the_tables(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    _complete(engine, study, Analyst())
+    before = engine.tables(study)["coding"]["propositions"]
+    pid = engine.propositions(study)[0]["id"]
+    engine.update_proposition(study, pid, review="rejected", note="No es una proposición")
+    assert engine.tables(study)["coding"]["propositions"] == before - 1
+    edited = engine.update_proposition(study, "P1.2", changes={"category": "goals", "quote": "cambiada"})
+    assert edited["category"] == "goals"
+    assert edited["quote"] != "cambiada"
+    engine.reopen(study, "ideology")
+    assert engine.tasks(study)[0].kind == "ideology"
+
+
+def test_studies_survive_until_they_or_their_document_are_deleted(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(), mode="host")
+    assert [s["id"] for s in engine.studies()] == [study]
+    engine.delete(study)
+    assert engine.studies() == []
+    with pytest.raises(LocalizedError):
+        engine.tasks(study)
+
+
+def test_instructions_can_be_edited_and_restored(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(), mode="host")
+    engine.set_instruction("context", "es", "Atiende sobre todo al género.")
+    assert "Atiende sobre todo al género." in engine.tasks(study)[0].instructions
+    engine.set_instruction("context", "es", None)
+    assert "Atiende sobre todo al género." not in engine.tasks(study)[0].instructions
+
+
+def test_the_runner_completes_a_study_in_parallel_and_recovers_from_bad_answers(project, revision, monkeypatch):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=1_500), mode="api")
+    analyst = Analyst()
+    broken = {"left": 2}
+
+    def complete(system: str, prompt: str) -> str:
+        assert system
+        if broken["left"]:
+            broken["left"] -= 1
+            return "no puedo"
+        task = next(t for t in engine_tasks if prompt.startswith(t.prompt))
+        return "```json\n" + json.dumps(analyst.answer(task), ensure_ascii=False) + "\n```"
+
+    engine_tasks: list[Task] = []
+    build = engine.task
+
+    def remember(study_id, task_id):
+        engine_tasks.append(build(study_id, task_id))
+        return engine_tasks[-1]
+
+    monkeypatch.setattr(engine, "task", remember)
+    StudyRunner(engine, complete, parallel=3).run(study)
+    assert engine.study(study)["status"] == "done"
+    assert engine.consistency(study) is not None
+    assert all(engine.stage(study, f"essay:{key}") for key, *_ in SECTIONS)
+
+
+@pytest.mark.parametrize("answer", ['{"a": 1}', 'Aquí está:\n```json\n{"a": 1}\n```', '{"a":\n 1} gracias'])
+def test_json_is_found_inside_an_answer(answer):
+    assert parse_json(answer) == {"a": 1}
+
+
+def test_quotations_ignore_spacing_but_not_words():
+    annotated = annotate_text("El pro-\ngrama defiende la  libertad de\nelegir. Nada más.", language="es")
+    size = len(annotated.tokens)
+    assert locate(annotated, 0, size, "defiende la libertad de elegir") is not None
+    assert locate(annotated, 0, size, "defiende la libertad de elegi") is None
+    assert locate(annotated, 0, size, "defiende la igualdad de elegir") is None
+
+
+def test_a_repeated_sentence_is_found_where_the_reader_is():
+    annotated = annotate_text("Queremos orden. Luego hablamos de otra cosa. Queremos orden.", language="es")
+    size = len(annotated.tokens)
+    first = locate(annotated, 0, size, "Queremos orden")
+    assert first is not None
+    second = locate(annotated, 0, size, "Queremos orden", first[1])
+    assert second is not None
+    assert second[0] > first[0]
+    assert locate(annotated, 0, size, "Luego hablamos", size) is not None
+
+
+def test_the_report_opens_in_every_format(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio <1>", [revision], StudyConfig(segment_chars=1_500, hypothesis="Es clasista"), mode="api")
+    _complete(engine, study, Analyst())
+    page = render(engine, study, "html").decode()
+    assert "Barrio &lt;1&gt;" in page
+    assert set(re.findall(r'href="#(P[\d.]+)"', page)) <= set(re.findall(r'id="(P[\d.]+)"', page))
+    markdown = render(engine, study, "md").decode()
+    assert "## Actores y agencia" in markdown
+    assert "Es clasista" in markdown
+    with ZipFile(io.BytesIO(render(engine, study, "docx"))) as archive:
+        for name in archive.namelist():
+            fromstring(archive.read(name))
+        assert "Actores y agencia" in archive.read("word/document.xml").decode()
+    with pymupdf.open("pdf", render(engine, study, "pdf")) as document:
+        assert document.page_count > 2
+        assert "Actores y agencia" in "".join(str(sheet.get_text()) for sheet in document)
+
+
+def test_a_study_in_english_uses_no_spanish(project):
+    project.import_text("speech.txt", "\n\n".join(["Our town was built by hard-working families. They were ignored by the council."] * 12))
+    revision = project.db.execute("SELECT id FROM document_revisions").fetchone()["id"]
+    engine = StudyEngine(project)
+    study = engine.create("Town", [revision], StudyConfig(language="en"), mode="host")
+    task = engine.tasks(study)[0]
+    assert "Write the content in English" in task.output
+    engine.submit(study, "context", Analyst().answer(task))
+    prompt = engine.tasks(study)[0].prompt
+    assert "Text to code" in prompt
+    assert not re.search(r"\b(segmento|voz pasiva|agencia y voz|contexto)\b", prompt, re.IGNORECASE)
+
+
+def test_deleting_a_document_deletes_its_studies_and_annotations(project, revision):
+    other = project.import_text("otro.txt", "El alcalde defiende el mercado. Los comerciantes celebran la apertura. " * 5)[1]
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000, reference_ids=[other]), mode="host")
+    kept = engine.create("Otro", [other], StudyConfig(), mode="host")
+    _complete(engine, study, Analyst())
+    research = project.create_research_project("P")
+    for rid in (other, revision):
+        document = project.db.execute("SELECT document_id FROM document_revisions WHERE id=?", (rid,)).fetchone()[0]
+        project.add_document_to_research_project(research, document)
+    first, second = (project.db.execute("SELECT document_id FROM document_revisions WHERE id=?", (r,)).fetchone()[0] for r in (revision, other))
+    project.delete_document_from_research_project(research, first)
+    assert [s["id"] for s in engine.studies()] == [kept]
+    for table in ("cda_propositions", "cda_stages"):
+        assert not project.db.execute(f"SELECT 1 FROM {table} WHERE study_id=?", (study,)).fetchone()
+    assert not project.db.execute("SELECT 1 FROM linguistic_annotations WHERE revision_id=?", (revision,)).fetchone()
+    project.delete_document_from_research_project(research, second)
+    assert engine.studies() == []

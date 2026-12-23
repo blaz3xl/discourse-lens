@@ -595,6 +595,12 @@ def test_v28_source_span_segments_gain_explicit_bbox_projection_provenance():
     assert row == ("segment", "[[1,2,3,4]]", "APPROXIMATE", "paragraph-block-v1")
     assert db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0] == SCHEMA_VERSION
 
+    # Exact positions stored by a later version survive the next migrations.
+    db.execute("UPDATE source_span_segments SET bbox_status='AVAILABLE',bbox_projection_version='exact'")
+    db.execute("DELETE FROM schema_migrations WHERE version>52")
+    _migrate_fixture(db)
+    assert db.execute("SELECT bbox_status FROM source_span_segments").fetchone()[0] == "AVAILABLE"
+
 
 def test_v29_analysis_runs_gain_immutable_runtime_provenance():
     db = sqlite3.connect(":memory:")

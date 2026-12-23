@@ -1,0 +1,427 @@
+"""Assemble a finished study into one document and render it as Markdown, HTML, DOCX or PDF."""
+
+from __future__ import annotations
+
+import io
+import re
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
+from html import escape
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from ..locales import instruction, labels, text
+from .engine import INSTRUCTIONS, SECTIONS, StudyEngine
+from .quality import CITATION, citations
+
+FORMATS = {
+    "md": "text/markdown; charset=utf-8", "html": "text/html; charset=utf-8", "pdf": "application/pdf",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
+
+
+@dataclass(frozen=True)
+class Block:
+    kind: str  # heading, paragraph, bullet, table, evidence
+    text: str = ""
+    level: int = 2
+    rows: Sequence[Sequence[str]] = field(default_factory=tuple)
+    anchor: str = ""
+
+
+@dataclass(frozen=True)
+class Report:
+    title: str
+    language: str
+    blocks: list[Block]
+    places: dict[str, str]  # proposition id -> page or paragraph
+
+
+def _prose(source: str, level: int) -> Iterable[Block]:
+    """The small part of Markdown that an essay needs: headings, lists and paragraphs."""
+    paragraph: list[str] = []
+    for line in [*source.splitlines(), ""]:
+        stripped = line.strip()
+        heading = re.match(r"#{1,6}\s+(.+)", stripped)
+        bullet = re.match(r"[-*•]\s+(.+)", stripped)
+        if not stripped or heading or bullet:
+            if paragraph:
+                yield Block("paragraph", " ".join(paragraph))
+                paragraph = []
+            if heading:
+                yield Block("heading", heading[1].strip("* "), level)
+            elif bullet:
+                yield Block("bullet", bullet[1])
+        else:
+            paragraph.append(stripped)
+
+
+def build(engine: StudyEngine, study_id: str) -> Report:
+    study = engine.study(study_id)
+    config = study["config"]
+    language = config["language"]
+
+    def say(key: str, **values: object) -> str:
+        return text(language, f"report.{key}", **values)
+
+    every = engine.propositions(study_id, rejected=True)
+    propositions = {p["id"]: p for p in every}
+    kept = [p for p in every if p["review"] != "rejected"]
+    tables = engine.tables(study_id)
+    coding = tables["coding"]
+    findings, ideology = engine.stage(study_id, "findings"), engine.stage(study_id, "ideology")
+    challenge = engine.stage(study_id, "challenge")
+    sides, roles, devices = labels(language, "sides"), labels(language, "roles"), labels(language, "devices")
+    names = [engine.document_name(rid) for rid in study["revision_ids"]]
+    blocks: list[Block] = [Block("paragraph", f"**{say('texts')}:** {'; '.join(names[:12])}{'…' if len(names) > 12 else ''}")]
+    if config.get("question"):
+        blocks.append(Block("paragraph", f"**{say('question')}:** {config['question']}"))
+    if findings:
+        blocks += [Block("heading", say("summary")), Block("paragraph", findings["macroproposition"])]
+
+    problems: list[str] = []
+    for key, *_ in SECTIONS:
+        section = engine.stage(study_id, f"essay:{key}")
+        if section:
+            blocks += [Block("heading", text(language, f"cda.section.{key}")), *_prose(section["text"], 3)]
+            problems += section.get("problems", [])
+
+    if ideology:
+        approved = {item["id"]: item for item in engine.approved(study_id)} if challenge else None
+        shown = (ideology["ideologies"] if approved is None else [i for i in approved.values() if i["kind"] == "ideology"])
+        blocks.append(Block("heading", say("configuration")))
+        if shown:
+            strengths = labels(language, "strengths")
+            for i in shown:
+                believed = i["statement"] if i.get("verdict") == "revise" else "; ".join(i["beliefs"])
+                blocks += [Block("heading", f"{i['name']} ({strengths[i['strength']]})", 3),
+                           Block("paragraph", f"**{say('beliefs')}:** {believed}{_refs(i['evidence'][:6])}"),
+                           Block("paragraph", f"**{say('rival')}:** {i['rival']}")]
+            if ideology["configuration"]:
+                blocks.append(Block("heading", say("relations"), 3))
+        relations = labels(language, "relations")
+        blocks += [Block("bullet", f"**{x['source']}** {relations[x['relation']]} **{x['target']}**: {x['how']}{_refs(x['evidence'][:3])}")
+                   for n, x in enumerate(ideology["configuration"], 1) if approved is None or f"C{n}" in approved]
+        if ideology["not_ideologies"]:
+            blocks.append(Block("heading", say("not_ideology"), 3))
+            blocks += [Block("bullet", f"**{x['name']}**: {x['status']}{_refs(x['evidence'][:3])}") for x in ideology["not_ideologies"]]
+        if ideology["arguments"]:
+            blocks.append(Block("heading", say("arguments"), 3))
+            blocks.append(Block("table", rows=[
+                [say("claim"), say("warrant"), say("weak")],
+                *([a["claim"] + _refs(a["evidence"][:3]), a["warrant"], a["weak_point"]] for a in ideology["arguments"])]))
+
+    hypothesis = engine.stage(study_id, "hypothesis")
+    if hypothesis:
+        blocks += [Block("heading", say("hypothesis")), Block("paragraph", f"*{config['hypothesis']}*"),
+                   Block("paragraph", f"**{labels(language, 'hypothesis')[hypothesis['verdict']].capitalize()}.**{_refs(hypothesis['evidence'][:6])}"),
+                   *_prose(hypothesis["text"], 3)]
+
+    blocks += [Block("heading", say("data")), Block("paragraph", say("data_intro"))]
+    if coding["actors"]:
+        blocks += [Block("heading", say("actors"), 3), Block("table", rows=[
+            [say("actor"), say("side"), say("n"), say("mean"), say("polarity"), say("roles")],
+            *([r["actor"], sides[r["side"]], str(r["propositions"]), _number(r["mean"], language), f"{r['positive']} / {r['negative']}",
+               ", ".join(f"{roles[k]} {v}" for k, v in list(r["roles"].items())[:3])] for r in coding["actors"][:15])])]
+    grammar = tables["language"]["actor_roles"]
+    if grammar:
+        blocks += [Block("heading", say("grammar"), 3), Block("table", rows=[
+            [say("actor"), say("mentions"), say("active"), say("affected"), say("verbs")],
+            *([r["actor"], str(r["mentions"]), str(r["active"]), str(r["affected"]), ", ".join(v for v, _ in r["verbs"][:6])]
+              for r in grammar[:15])])]
+    if coding["devices"]:
+        blocks += [Block("heading", say("devices"), 3), Block("table", rows=[
+            [say("device"), say("n"), say("examples")],
+            *([devices[r["device"]], str(r["count"]), _refs(r["ids"][:3]).strip()] for r in coding["devices"][:14])])]
+    keyness = tables["language"]["keyness"]
+    if keyness and keyness["rows"]:
+        blocks += [Block("heading", say("keywords"), 3), Block("table", rows=[
+            [say("word"), say("frequency"), say("log_ratio")],
+            *([r["item"], str(r["f"]), _number(r["log_ratio"], language)] for r in keyness["rows"][:20])])]
+
+    blocks += [Block("heading", say("method")), Block("paragraph", say("framework"))]
+    segments = engine.segments(study_id)
+    read = sum(s["status"] == "done" for s in segments)
+    total = config.get("segments_total") or len(segments)
+    blocks.append(Block("paragraph", say("coverage", read=read, total=total, percent=round(100 * read / total) if total else 0, n=len(kept))))
+    reviews = [p["review"] for p in every if p["review"]]
+    blocks.append(Block("paragraph", say("reviewed", n=len(reviews), **{k: reviews.count(k) for k in ("accepted", "edited", "rejected")})
+                        if reviews else say("unreviewed")))
+    if unverified := sum(s.get("unverified", 0) for s in segments):
+        blocks.append(Block("paragraph", say("unverified", n=unverified)))
+    if hypothesis:
+        blocks.append(Block("paragraph", say("hypothesis_blind")))
+    if consistency := engine.consistency(study_id):
+        blocks.append(Block("paragraph", say("consistency", segments=consistency["segments"], detection=round(100 * consistency["detection"]))))
+        if consistency["categories"]:
+            blocks.append(Block("table", rows=[
+                [say("field"), say("agreement"), "α", "AC1"],
+                *([say(f"field.{c['field']}"), f"{round(100 * c['percent'])} %", _number(c["alpha"], language), _number(c["ac1"], language)]
+                  for c in consistency["categories"])]))
+        blocks.append(Block("paragraph", say("consistency_note")))
+    edited = [title for key in INSTRUCTIONS for title, body in [engine.instruction(key, language)] if body != instruction(language, key)[1]]
+    if edited:
+        blocks.append(Block("paragraph", say("instructions", items=", ".join(edited))))
+    if challenge:
+        statements = {item["id"]: item["statement"] for item in engine.items(study_id)}
+        dropped = [v for v in challenge["verdicts"] if v["verdict"] == "drop"]
+        if dropped:
+            blocks.append(Block("paragraph", say("discarded")))
+            blocks += [Block("bullet", f"{statements[v['id']]} — {v['objection']}") for v in dropped]
+    if problems:
+        blocks.append(Block("paragraph", say("pending")))
+        blocks += [Block("bullet", problem) for problem in problems]
+    if config.get("sources"):
+        blocks.append(Block("heading", say("sources")))
+        blocks += [Block("bullet", f"{s.get('title', '')}. {s.get('url', '')} ({s.get('retrieved', '')})") for s in config["sources"]]
+
+    cited = dict.fromkeys(pid for b in blocks for pid in citations(" ".join([b.text, *(c for row in b.rows for c in row)])))
+    used = [propositions[pid] for pid in cited if pid in propositions]
+    if used:
+        blocks.append(Block("heading", say("evidence")))
+        several = len(names) > 1
+        for p in sorted(used, key=lambda p: (p["segment"], p["start"])):
+            place = f"{p['document']}, {p['location']}" if several else p["location"]
+            blocks.append(Block("evidence", f"«{p['quote']}» ({place}). {p['proposition']}", anchor=p["id"]))
+    return Report(study["title"], language, blocks, {p["id"]: p["location"] for p in every})
+
+
+def _refs(identifiers: Sequence[str]) -> str:
+    return f" [{', '.join(identifiers)}]" if identifiers else ""
+
+
+def _number(value: float | None, language: str) -> str:
+    if value is None:
+        return "—"
+    shown = f"{value:.2f}".replace("-", "−")
+    return shown if language == "en" else shown.replace(".", ",")
+
+
+# --------------------------------------------------------------------------- #
+# Inline text: citations, bold and italics
+# --------------------------------------------------------------------------- #
+
+_INLINE = re.compile(rf"(?P<cite>\[{CITATION}(?:\s*[,;]\s*{CITATION})*\])|\*\*(?P<bold>.+?)\*\*|(?<!\w)\*(?P<italic>[^*\s][^*]*?)\*(?!\w)|(?<![\w.])(?P<bare>{CITATION})(?![\w]|\.\d)")
+
+
+def _inline(source: str, plain: Callable[[str], str], cite: Callable[[list[str], bool], str], wrap: Callable[[str, str], str]) -> str:
+    pieces, position = [], 0
+    for match in _INLINE.finditer(source):
+        pieces.append(plain(source[position : match.start()]))
+        if match["cite"]:
+            pieces.append(cite(re.findall(CITATION, match["cite"]), False))
+        elif match["bare"]:
+            pieces.append(cite([match["bare"]], True))
+        else:
+            style = "bold" if match["bold"] else "italic"
+            pieces.append(wrap(style, _inline(match[style], plain, cite, wrap)))
+        position = match.end()
+    return "".join([*pieces, plain(source[position:])])
+
+
+def html_inline(source: str, places: dict[str, str]) -> str:
+    def cite(identifiers: list[str], bare: bool) -> str:
+        links = "; ".join(f'<a class="cite" href="#{i}" data-id="{i}">{escape(places.get(i, i))}</a>' for i in identifiers)
+        return links if bare else f'<span class="cites">({links})</span>'
+
+    return _inline(source, lambda s: escape(s, quote=False), cite,
+                   lambda style, body: f"<strong>{body}</strong>" if style == "bold" else f"<em>{body}</em>")
+
+
+def html_blocks(report: Report) -> str:
+    out: list[str] = []
+    listing = False
+    for block in report.blocks:
+        if listing and block.kind != "bullet":
+            out.append("</ul>")
+            listing = False
+        body = html_inline(block.text, report.places)
+        if block.kind == "heading":
+            out.append(f"<h{block.level}>{body}</h{block.level}>")
+        elif block.kind == "bullet":
+            if not listing:
+                out.append("<ul>")
+                listing = True
+            out.append(f"<li>{body}</li>")
+        elif block.kind == "table":
+            head, *rows = block.rows
+            out.append('<div class="table"><table><thead><tr>' + "".join(f"<th>{escape(c)}</th>" for c in head) + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{html_inline(c, report.places)}</td>" for c in row) + "</tr>" for row in rows)
+                       + "</tbody></table></div>")
+        elif block.kind == "evidence":
+            out.append(f'<p class="evidence" id="{block.anchor}">{body}</p>')
+        else:
+            out.append(f"<p>{body}</p>")
+    return "\n".join([*out, "</ul>"] if listing else out)
+
+
+_STYLE = """body{font:17px/1.6 Georgia,serif;color:#1c2b23;max-width:46rem;margin:3rem auto;padding:0 1.25rem}
+h1{font-size:2rem;line-height:1.2;margin:0 0 .25rem}h2{font-size:1.4rem;margin:2.5rem 0 .5rem}h3{font-size:1.1rem;margin:1.75rem 0 .5rem}
+.kind{color:#55635a;margin:0 0 2rem}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:.4rem .6rem;border-bottom:1px solid #dce3da}.cites{font-size:.85em}a{color:#176b4b}
+.evidence{font-size:.9rem;margin:.6rem 0}"""
+
+
+def render_html(report: Report) -> bytes:
+    title, kind = escape(report.title), escape(text(report.language, "report.kind"))
+    return (f'<!doctype html><html lang="{report.language}"><head><meta charset="utf-8"><meta name="viewport" '
+            f'content="width=device-width,initial-scale=1"><title>{title}</title><style>{_STYLE}</style></head><body><h1>{title}</h1>'
+            f'<p class="kind">{kind}</p>\n{html_blocks(report)}\n</body></html>').encode()
+
+
+def render_markdown(report: Report) -> bytes:
+    def inline(source: str) -> str:
+        def cite(identifiers: list[str], bare: bool) -> str:
+            shown = "; ".join(f"{report.places[i]}, {i}" if i in report.places else i for i in identifiers)
+            return shown if bare else f"({shown})"
+
+        return _inline(source, lambda s: s, cite,
+                       lambda style, body: f"**{body}**" if style == "bold" else f"*{body}*")
+
+    lines = [f"# {report.title}", "", text(report.language, "report.kind"), ""]
+    for block in report.blocks:
+        if block.kind == "heading":
+            lines += [f"{'#' * block.level} {inline(block.text)}", ""]
+        elif block.kind == "bullet":
+            lines.append(f"- {inline(block.text)}")
+        elif block.kind == "table":
+            head, *rows = ([inline(c).replace("|", "\\|") for c in row] for row in block.rows)
+            lines += ["", f"| {' | '.join(head)} |", "|" + " --- |" * len(head), *(f"| {' | '.join(r)} |" for r in rows), ""]
+        elif block.kind == "evidence":
+            lines += [f"- **{block.anchor}** {inline(block.text)}"]
+        else:
+            lines += ["", inline(block.text), ""]
+    return (re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip() + "\n").encode()
+
+
+# --------------------------------------------------------------------------- #
+# DOCX and PDF
+# --------------------------------------------------------------------------- #
+
+_W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+_ILLEGAL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+
+
+def _docx_run(body: str, properties: str = "") -> str:
+    clean = escape(_ILLEGAL.sub("", body), quote=False)
+    return f'<w:r>{f"<w:rPr>{properties}</w:rPr>" if properties else ""}<w:t xml:space="preserve">{clean}</w:t></w:r>' if clean else ""
+
+
+def _docx_inline(source: str, places: dict[str, str], properties: str = "") -> str:
+    pieces, position = [], 0
+    for match in _INLINE.finditer(source):
+        pieces.append(_docx_run(source[position : match.start()], properties))
+        if match["cite"] or match["bare"]:
+            links = [f'<w:hyperlink w:anchor="{i.replace(".", "_")}">{_docx_run(str(places.get(i, i)), "<w:color w:val=\"176B4B\"/>")}</w:hyperlink>'
+                     for i in re.findall(CITATION, match[0])]
+            pieces.append(_docx_run("; ").join(links) if match["bare"] else _docx_run("(") + _docx_run("; ").join(links) + _docx_run(")"))
+        else:
+            style = "bold" if match["bold"] else "italic"
+            pieces.append(_docx_inline(match[style], places, properties + ("<w:b/>" if style == "bold" else "<w:i/>")))
+        position = match.end()
+    return "".join([*pieces, _docx_run(source[position:], properties)])
+
+
+def _docx_paragraph(content: str, style: str = "") -> str:
+    return f'<w:p>{f"<w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr>" if style else ""}{content}</w:p>'
+
+
+def render_docx(report: Report) -> bytes:
+    body = [_docx_paragraph(_docx_run(report.title), "Title"), _docx_paragraph(_docx_run(text(report.language, "report.kind")), "Subtitle")]
+    for number, block in enumerate(report.blocks):
+        content = _docx_inline(block.text, report.places)
+        if block.kind == "heading":
+            body.append(_docx_paragraph(content, f"Heading{block.level - 1}"))
+        elif block.kind == "bullet":
+            body.append(_docx_paragraph(_docx_run("•  ") + content, "ListParagraph"))
+        elif block.kind == "table":
+            width = 9000 // len(block.rows[0])
+            rows = "".join("<w:tr>" + "".join(
+                f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/></w:tcPr>'
+                + _docx_paragraph(_docx_inline(cell, report.places, "<w:b/>" if not index else ""), "TableText") + "</w:tc>" for cell in row)
+                + "</w:tr>" for index, row in enumerate(block.rows))
+            grid = f'<w:gridCol w:w="{width}"/>' * len(block.rows[0])
+            body.append('<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="9000" w:type="dxa"/></w:tblPr>'
+                        f"<w:tblGrid>{grid}</w:tblGrid>{rows}</w:tbl>{_docx_paragraph('')}")
+        elif block.kind == "evidence":
+            mark = f'<w:bookmarkStart w:id="{number}" w:name="{block.anchor.replace(".", "_")}"/><w:bookmarkEnd w:id="{number}"/>'
+            body.append(_docx_paragraph(mark + content, "TableText"))
+        else:
+            body.append(_docx_paragraph(content))
+
+    def style(identifier: str, name: str, size: int, *, bold: bool = False, before: int = 0, after: int = 120, extra: str = "") -> str:
+        return (f'<w:style w:type="paragraph" w:styleId="{identifier}"><w:name w:val="{name}"/><w:basedOn w:val="Normal"/>'
+                f'<w:pPr><w:spacing w:before="{before}" w:after="{after}"/>{extra}</w:pPr><w:rPr>{"<w:b/>" if bold else ""}'
+                f'<w:sz w:val="{size}"/></w:rPr></w:style>')
+
+    borders = "".join(f'<w:{side} w:val="single" w:sz="4" w:color="C9D3C8"/>' for side in ("top", "bottom", "insideH"))
+    locale = {"es": "es-ES", "en": "en-GB"}.get(report.language, report.language)
+    styles = (
+        f'<w:styles {_W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/>'
+        f'<w:sz w:val="22"/><w:lang w:val="{locale}"/></w:rPr></w:rPrDefault></w:docDefaults>'
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr>'
+        '<w:spacing w:after="160" w:line="300" w:lineRule="auto"/></w:pPr></w:style>'
+        + style("Title", "Title", 44, bold=True, after=60) + style("Subtitle", "Subtitle", 22, after=360)
+        + style("Heading1", "heading 1", 30, bold=True, before=420, extra='<w:keepNext/><w:outlineLvl w:val="0"/>')
+        + style("Heading2", "heading 2", 25, bold=True, before=280, extra='<w:keepNext/><w:outlineLvl w:val="1"/>')
+        + style("ListParagraph", "List Paragraph", 22, extra='<w:ind w:left="360" w:hanging="260"/>')
+        + style("TableText", "Table Text", 18, after=60)
+        + f'<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>{borders}</w:tblBorders>'
+        "</w:tblPr></w:style></w:styles>"
+    )
+    document = (f'<w:document {_W}><w:body>{"".join(body)}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+                '<w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/>'
+                "</w:sectPr></w:body></w:document>")
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    relations = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    package = "http://schemas.openxmlformats.org/package/2006"
+    kind = "application/vnd.openxmlformats-officedocument.wordprocessingml"
+    files = {
+        "[Content_Types].xml": f'<Types xmlns="{package}/content-types"><Default Extension="rels" '
+        'ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+        f'<Override PartName="/word/document.xml" ContentType="{kind}.document.main+xml"/>'
+        f'<Override PartName="/word/styles.xml" ContentType="{kind}.styles+xml"/></Types>',
+        "_rels/.rels": f'<Relationships xmlns="{package}/relationships"><Relationship Id="r1" Type="{relations}/officeDocument" '
+        'Target="word/document.xml"/></Relationships>',
+        "word/_rels/document.xml.rels": f'<Relationships xmlns="{package}/relationships"><Relationship Id="r1" Type="{relations}/styles" '
+        'Target="styles.xml"/></Relationships>',
+        "word/document.xml": document, "word/styles.xml": styles,
+    }
+    buffer = io.BytesIO()
+    with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+        for name, content in files.items():
+            archive.writestr(name, head + content)
+    return buffer.getvalue()
+
+
+_PDF_STYLE = """body{font-family:serif;font-size:10.5pt;line-height:1.45;color:#1c2b23}h1{font-size:20pt;margin-bottom:2pt}
+h2{font-size:14pt;margin-top:16pt}h3{font-size:11.5pt;margin-top:10pt}td,th{font-size:8pt;padding:3pt;text-align:left}
+.kind{color:#55635a}.evidence{font-size:9pt}a{color:#176b4b;text-decoration:none}"""
+
+
+def render_pdf(report: Report) -> bytes:
+    import pymupdf
+
+    story = pymupdf.Story(
+        f"<h1>{escape(report.title)}</h1><p class='kind'>{escape(text(report.language, 'report.kind'))}</p>{html_blocks(report)}",
+        user_css=_PDF_STYLE)
+    page = pymupdf.paper_rect("a4")
+    area = page + (62, 62, -62, -66)
+    buffer = io.BytesIO()
+    writer = pymupdf.DocumentWriter(buffer)
+    more = 1
+    while more:
+        device = writer.begin_page(page)
+        more, _ = story.place(area)
+        story.draw(device)
+        writer.end_page()
+    writer.close()
+    with pymupdf.open("pdf", buffer.getvalue()) as document:
+        for number in range(document.page_count):
+            document[number].insert_text((page.width / 2 - 5, page.height - 34), str(number + 1), fontsize=8, color=(0.33, 0.39, 0.35))
+        document.set_metadata({"title": report.title})
+        return document.tobytes(garbage=3, deflate=True)
+
+
+def render(engine: StudyEngine, study_id: str, fmt: str) -> bytes:
+    report = build(engine, study_id)
+    return {"md": render_markdown, "html": render_html, "docx": render_docx, "pdf": render_pdf}[fmt](report)

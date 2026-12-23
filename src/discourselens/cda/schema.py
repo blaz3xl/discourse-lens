@@ -1,0 +1,264 @@
+"""Closed codes and the shape of what an analyst (model or person) hands in."""
+
+from __future__ import annotations
+
+from collections.abc import Collection
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+
+# Labels live in locales/<language>/codes.json under the same names.
+VOICES = ("author", "endorsed", "quoted", "denied", "hypothetical")
+ACTS = ("assertion", "accusation", "promise", "demand", "warning", "praise", "question", "justification", "definition", "narration", "proposal", "recommendation")
+CATEGORIES = ("identity", "activities", "goals", "norms_values", "group_relations", "resources", "none")
+SIDES = ("us", "them", "third", "unclear")
+ROLES = ("agent", "affected", "beneficiary", "experiencer", "speaker", "topic", "hidden")
+SQUARE = ("us_good", "them_bad", "us_bad_mitigated", "them_good_mitigated", "none")
+IMPLICIT = ("presupposition", "implication", "implicature")
+DEVICES = ("actor_description", "categorization", "lexicalization", "agent_omission", "nominalization", "generalization", "vagueness", "detail", "disclaimer", "euphemism", "hyperbole", "metaphor", "metonymy", "irony", "repetition", "rhetorical_question", "number_game", "evidentiality", "authority", "consensus", "comparison", "contrast", "counterfactual", "example", "victimization", "dramatization", "national_glorification", "deixis", "modality", "norm", "empathy", "burden", "legitimation", "delegitimation", "interdiscursivity", "word_order")
+TOPOI = ("danger", "usefulness", "uselessness", "burden", "finance", "numbers", "reality", "law", "history", "justice", "responsibility", "humanitarianism", "culture", "abuse", "authority", "definition", "people", "urgency")
+LEVELS = ("macrostructure", "lexicon", "syntax", "semantics", "rhetoric", "argumentation", "pragmatics", "actors")
+STRENGTHS = ("central", "secondary", "underdetermined")
+RELATIONS = ("reinforces", "tension", "subordinates", "legitimates")
+BASIS = ("text", "researcher", "source", "background")
+
+
+def _clean(value: object) -> object:
+    return " ".join(value.split()) if isinstance(value, str) else value
+
+
+Text = Annotated[str, BeforeValidator(_clean)]
+
+
+def _code(options: Collection[str], default: str):
+    """Accept the code whatever its case; an unknown one becomes the neutral value."""
+
+    def normalise(value: object) -> str:
+        key = str(value or "").strip().casefold().replace(" ", "_").replace("-", "_")
+        return key if key in options else default
+
+    return BeforeValidator(normalise)
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+
+class Actor(Model):
+    name: Text = Field(min_length=1, max_length=120)
+    side: Annotated[str, _code(SIDES, "unclear")] = "unclear"
+    role: Annotated[str, _code(ROLES, "topic")] = "topic"
+    evaluation: Annotated[int, BeforeValidator(lambda v: max(-2, min(2, round(float(v or 0)))))] = 0
+
+
+class Implicit(Model):
+    content: Text = Field(min_length=3)
+    trigger: Text = ""
+    kind: Annotated[str, _code(IMPLICIT, "implication")] = "implication"
+
+
+class Device(Model):
+    code: Annotated[str, _code(DEVICES, "")]
+    form: Text = ""
+    function: Text = ""
+
+
+class Topos(Model):
+    name: Annotated[str, _code(TOPOI, "")]
+    data: Text = ""
+    warrant: Text = ""
+    conclusion: Text = ""
+
+
+class Proposition(Model):
+    quote: Text = Field(min_length=3)
+    proposition: Text = Field(min_length=5)
+    voice: Annotated[str, _code(VOICES, "author")] = "author"
+    act: Annotated[str, _code(ACTS, "assertion")] = "assertion"
+    actors: list[Actor] = Field(default_factory=list)
+    category: Annotated[str, _code(CATEGORIES, "none")] = "none"
+    square: Annotated[str, _code(SQUARE, "none")] = "none"
+    issue: Text = ""
+    stance: Text = ""
+    implicit: list[Implicit] = Field(default_factory=list)
+    devices: list[Device] = Field(default_factory=list)
+    topos: Topos | None = None
+    alternative: Text = ""
+    salience: Annotated[int, BeforeValidator(lambda v: max(1, min(3, round(float(v or 1)))))] = 1
+
+
+class SegmentCoding(Model):
+    macro: Text = ""
+    function: Text = ""
+    propositions: list[Proposition] = Field(default_factory=list)
+
+
+class ContextField(Model):
+    value: Text = ""
+    basis: Annotated[str, _code(BASIS, "background")] = "background"
+    evidence: Text = ""
+
+
+class ContextParticipant(Model):
+    who: Text
+    roles: Text = ""
+    relation: Text = ""
+    basis: Annotated[str, _code(BASIS, "background")] = "background"
+
+
+class ContextModel(Model):
+    genre: ContextField
+    date: ContextField
+    place: ContextField
+    occasion: ContextField
+    action: ContextField
+    speaker: ContextParticipant
+    recipients: list[ContextParticipant] = Field(default_factory=list)
+    goals: list[ContextField] = Field(default_factory=list)
+    shared_knowledge: list[ContextField] = Field(default_factory=list)
+    sociopolitical: list[ContextField] = Field(default_factory=list)
+    trajectory: ContextField | None = None
+    intertexts: list[ContextField] = Field(default_factory=list)
+    unknown: list[Text] = Field(default_factory=list)
+
+
+class ActorGroup(Model):
+    label: Text = Field(min_length=1)
+    members: list[Text] = Field(default_factory=list)
+    side: Annotated[str, _code(SIDES, "unclear")] = "unclear"
+    why: Text = ""
+    queries: list[Text] = Field(default_factory=list)
+
+
+class IssueGroup(Model):
+    label: Text = Field(min_length=1)
+    members: list[Text] = Field(default_factory=list)
+
+
+class Consolidation(Model):
+    actors: list[ActorGroup]
+    issues: list[IssueGroup] = Field(default_factory=list)
+
+
+class Finding(Model):
+    title: Text = Field(min_length=3)
+    level: Annotated[str, _code(LEVELS, "semantics")] = "semantics"
+    claim: Text = Field(min_length=20)
+    evidence: list[Text]
+    form: Text = ""
+    alternative: Text = ""
+    function: Text = ""
+    comparison: Text = ""
+    rival: Text = ""
+    counterevidence: list[Text] = Field(default_factory=list)
+
+
+class Findings(Model):
+    macroproposition: Text = Field(min_length=10)
+    topics: list[Text] = Field(default_factory=list)
+    findings: list[Finding]
+
+
+class SchemaSlot(Model):
+    category: Annotated[str, _code(CATEGORIES, "none")]
+    content: Text
+    evidence: list[Text] = Field(default_factory=list)
+
+
+class SquareCell(Model):
+    cell: Annotated[str, _code(SQUARE, "none")]
+    content: Text
+    means: Text = ""
+    evidence: list[Text] = Field(default_factory=list)
+
+
+class Attitude(Model):
+    issue: Text
+    content: Text
+    evidence: list[Text] = Field(default_factory=list)
+
+
+class Ideology(Model):
+    name: Text
+    definition: Text = ""
+    beliefs: list[Text] = Field(default_factory=list)
+    evidence: list[Text] = Field(default_factory=list)
+    strength: Annotated[str, _code(STRENGTHS, "underdetermined")] = "underdetermined"
+    rival: Text = ""
+    counterevidence: list[Text] = Field(default_factory=list)
+
+
+class Link(Model):
+    source: Text
+    target: Text
+    relation: Annotated[str, _code(RELATIONS, "reinforces")] = "reinforces"
+    how: Text = ""
+    evidence: list[Text] = Field(default_factory=list)
+
+
+class NotIdeology(Model):
+    name: Text
+    status: Text = ""
+    evidence: list[Text] = Field(default_factory=list)
+
+
+class Argument(Model):
+    claim: Text
+    circumstances: Text = ""
+    goal: Text = ""
+    value: Text = ""
+    means: Text = ""
+    warrant: Text = ""
+    topos: Annotated[str, _code(TOPOI, "")] = ""
+    weak_point: Text = ""
+    evidence: list[Text] = Field(default_factory=list)
+
+
+class IdeologyModel(Model):
+    schema_slots: list[SchemaSlot] = Field(alias="schema")
+    square: list[SquareCell]
+    attitudes: list[Attitude]
+    ideologies: list[Ideology]
+    configuration: list[Link] = Field(default_factory=list)
+    not_ideologies: list[NotIdeology] = Field(default_factory=list)
+    arguments: list[Argument] = Field(default_factory=list)
+
+
+class Silence(Model):
+    expected: Text
+    basis: Text = ""
+    queries: list[Text] = Field(default_factory=list)
+    consequence: Text = ""
+
+
+class Unexpected(Model):
+    observation: Text
+    why: Text = ""
+    evidence: list[Text] = Field(default_factory=list)
+
+
+class Silences(Model):
+    silences: list[Silence] = Field(default_factory=list)
+    unexpected: list[Unexpected] = Field(default_factory=list)
+
+
+class Verdict(Model):
+    id: Text
+    verdict: Annotated[str, _code(("keep", "revise", "drop"), "keep")]
+    objection: Text = ""
+    revised: Text = ""
+    counterevidence: list[Text] = Field(default_factory=list)
+
+
+class Challenge(Model):
+    verdicts: list[Verdict]
+
+
+class Section(Model):
+    text: str = Field(min_length=200)
+
+
+class HypothesisTest(Model):
+    verdict: Literal["supported", "partly", "contradicted", "undecidable"] = "undecidable"
+    text: str  # keeps its paragraphs, unlike the short fields
+    evidence: list[Text] = Field(default_factory=list)

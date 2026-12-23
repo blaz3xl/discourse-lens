@@ -2111,17 +2111,20 @@ class Project:
                 self._close_managed_source_directory(source_directory_fds)
         return did, rid
 
-    def list_research_projects(self) -> list[dict[str, object]]:
+    def list_research_projects(self, first_name: str | None = None) -> list[dict[str, object]]:
         """List private, user-owned research workspaces, creating a default for existing data."""
         rows = self.db.execute(
             "SELECT id,name,created_at,updated_at FROM research_projects ORDER BY created_at,id"
         ).fetchall()
         if not rows:
+            from .locales import DEFAULT_LANGUAGE, text
+
             project_id = uid()
             timestamp = now()
+            name = first_name or text(DEFAULT_LANGUAGE, "workspace.first_project")
             self.db.execute(
                 "INSERT INTO research_projects(id,name,created_at,updated_at) VALUES(?,?,?,?)",
-                (project_id, "Mi primer proyecto", timestamp, timestamp),
+                (project_id, name, timestamp, timestamp),
             )
             self.db.execute(
                 "INSERT OR IGNORE INTO research_project_documents(project_id,document_id,added_at) "
@@ -2323,6 +2326,17 @@ class Project:
             ):
                 conversation_ids.add(str(row["id"]))
 
+        study_ids: set[str] = set()
+        for row in self.db.execute("SELECT id,revision_ids_json FROM cda_studies"):
+            try:
+                study_revision_ids = json.loads(row["revision_ids_json"])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if isinstance(study_revision_ids, list) and revision_ids.intersection(
+                item for item in study_revision_ids if isinstance(item, str)
+            ):
+                study_ids.add(str(row["id"]))
+
         def select_column_values(
             table: str, selected_column: str, filter_column: str, values: set[str]
         ) -> set[str]:
@@ -2464,6 +2478,11 @@ class Project:
             delete_values("pages", "revision_id", revision_ids)
             delete_values("revision_fts", "revision_id", revision_ids)
             delete_values("extraction_warnings", "revision_id", revision_ids)
+            delete_values("linguistic_annotations", "revision_id", revision_ids)
+            delete_values("cda_screenings", "revision_id", revision_ids)
+            for table in ("cda_propositions", "cda_segments", "cda_stages"):
+                delete_values(table, "study_id", study_ids)
+            delete_values("cda_studies", "id", study_ids)
             delete_values("artifact_registry", "revision_id", revision_ids)
             delete_values("corpus_memberships", "revision_id", revision_ids)
             delete_values("subcorpus_memberships", "revision_id", revision_ids)
@@ -5721,6 +5740,11 @@ class Project:
         for row in rows:
             _validate_model_preset_metadata(row)
         return rows
+
+    def chat_model_presets(self) -> list[sqlite3.Row]:
+        """Saved presets whose model can hold a conversation."""
+        return [row for row in self.list_model_presets()
+                if self._model_preset_roles(str(row["provider_id"]), str(row["model"]))["chat"]]
 
     def _first_chat_model_preset_name(self) -> str | None:
         rows = self.db.execute("SELECT name,provider_id,model FROM model_presets ORDER BY name").fetchall()

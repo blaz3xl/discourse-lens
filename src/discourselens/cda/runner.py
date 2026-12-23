@@ -1,0 +1,146 @@
+"""Drive a study with a configured model provider. Assistants connected by MCP do not need this."""
+
+from __future__ import annotations
+
+import json
+import re
+import threading
+from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from pathlib import Path
+from typing import Any
+
+from ..errors import DocumentError, ModelProviderError
+from ..locales import LocalizedError, text
+from .engine import StudyEngine, Task
+
+# Receives the system prompt and the prompt; returns the text of the model.
+Complete = Callable[[str, str], str]
+MAX_PARALLEL = 4
+_MAX_TOKENS = 16_000
+
+
+def parse_json(answer: str) -> dict[str, Any]:
+    """First complete JSON object in an answer, tolerating fences and surrounding text."""
+    cleaned = re.sub(r"^\s*```(?:json)?|```\s*$", "", answer.strip())
+    decoder = json.JSONDecoder(strict=False)
+    best: dict[str, Any] | None = None
+    size = 0
+    for match in re.finditer(r"\{", cleaned):
+        if match.start() < size:
+            continue
+        try:
+            value, end = decoder.raw_decode(cleaned, match.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict) and end - match.start() > size:
+            best, size = value, end
+    if best is None:
+        raise LocalizedError("run.no_json")
+    return best
+
+
+def provider_completion(root: Path, preset: str) -> Complete:
+    """Text completion through a saved preset. Each call opens the project in its own thread."""
+
+    def complete(system: str, prompt: str) -> str:
+        from ..execution import (
+            execute_model_preset,
+            execute_model_preset_stream,
+            snapshot_model_preset,
+        )
+        from ..project import Project
+
+        project = Project.open(root)
+        try:
+            snapshot: dict[str, Any] = dict(snapshot_model_preset(project, preset))
+            parameters: dict[str, Any] = dict(snapshot.get("parameters") or {})
+            if str(snapshot.get("provider_id", "")).startswith("anthropic"):
+                # The provider default (4,096) cuts a dense coding in half.
+                parameters["max_tokens"] = max(_MAX_TOKENS, int(parameters.get("max_tokens") or 0))
+            snapshot["parameters"] = parameters
+            try:
+                return "".join(execute_model_preset_stream(project, preset, prompt, system_prompt=system, preset_snapshot=snapshot))
+            except ModelProviderError as error:
+                if "streaming requires" not in str(error):
+                    raise
+                return execute_model_preset(project, preset, prompt, system_prompt=system, preset_snapshot=snapshot).response.text
+        finally:
+            project.close()
+
+    return complete
+
+
+class StudyRunner:
+    """Runs the pending tasks of one study, several codings at a time, until done or stopped."""
+
+    def __init__(self, engine: StudyEngine, complete: Complete, *, parallel: int = 3, attempts: int = 3,
+                 stop: threading.Event | None = None) -> None:
+        self.engine = engine
+        self.complete = complete
+        self.parallel = max(1, min(parallel, MAX_PARALLEL))
+        self.attempts = attempts
+        self.stop = stop or threading.Event()
+
+    def _ask(self, role: str, task: Task, language: str, feedback: tuple[str, list[str]] | None) -> str:
+        prompt = task.prompt
+        if feedback:
+            previous, problems = feedback
+            prompt += (f"\n\n## {text(language, 'run.previous')}\n\n{previous[:40_000]}\n\n{text(language, 'run.retry')}\n"
+                       + "\n".join(f"- {p}" for p in problems))
+        return self.complete(role, prompt)
+
+    def run(self, study_id: str, progress: Callable[[dict[str, Any]], None] | None = None) -> None:
+        engine = self.engine
+        language = engine.study(study_id)["config"]["language"]
+        role = engine.role(study_id)
+        failures: dict[str, int] = {}
+        feedback: dict[str, tuple[str, list[str]]] = {}
+        running: dict[Future[str], Task] = {}
+        engine.set_status(study_id, "running")
+        with ThreadPoolExecutor(self.parallel, thread_name_prefix="cda") as pool:
+            try:
+                while not self.stop.is_set():
+                    busy = {task.id for task in running.values()}
+                    for task_id in [t for t in engine.pending(study_id) if t not in busy][: self.parallel - len(running)]:
+                        task = engine.task(study_id, task_id)
+                        running[pool.submit(self._ask, role, task, language, feedback.pop(task_id, None))] = task
+                    if not running:
+                        break
+                    finished, _ = wait(running, timeout=1.0, return_when=FIRST_COMPLETED)
+                    for future in finished:
+                        task = running.pop(future)
+                        self._receive(study_id, task, future, language, failures, feedback)
+                        if progress:
+                            progress(engine.progress(study_id))
+            except Exception:
+                self.stop.set()
+                for future in running:
+                    future.cancel()
+                raise
+        if self.stop.is_set():
+            engine.set_status(study_id, "paused")
+
+    def _receive(self, study_id: str, task: Task, future: Future[str], language: str, failures: dict[str, int],
+                 feedback: dict[str, tuple[str, list[str]]]) -> None:
+        answer = ""
+        try:
+            answer = future.result()
+            outcome = self.engine.submit(study_id, task.id, parse_json(answer))
+            if not outcome["accepted"]:
+                feedback[task.id] = (answer, outcome["problems"])
+                failures[task.id] = failures.get(task.id, 0) + 1
+                if failures[task.id] >= self.attempts:
+                    raise LocalizedError("run.model_failed", task=task.title, detail=" ".join(outcome["problems"])[:400])
+        except (ModelProviderError, DocumentError) as error:
+            detail = error.localized(language) if isinstance(error, LocalizedError) else str(error)
+            failures[task.id] = failures.get(task.id, 0) + 1
+            if failures[task.id] < self.attempts:
+                if answer:
+                    feedback[task.id] = (answer, [detail])
+                return
+            if task.kind == "segment":
+                self.engine.fail_segment(study_id, int(task.id.partition(":")[2]))
+                return
+            self.engine.set_status(study_id, "error", detail[:600])
+            raise

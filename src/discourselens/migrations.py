@@ -5,7 +5,7 @@ import sqlite3
 from .errors import MigrationError
 from .revision_provenance import basic_extraction_manifest
 
-SCHEMA_VERSION = 52
+SCHEMA_VERSION = 53
 DDL = """
 CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS project_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
@@ -58,6 +58,13 @@ CREATE TABLE IF NOT EXISTS corpus_memberships(corpus_id TEXT NOT NULL,revision_i
 CREATE TABLE IF NOT EXISTS subcorpora(id TEXT PRIMARY KEY,corpus_id TEXT NOT NULL,name TEXT NOT NULL,description TEXT,created_at TEXT NOT NULL,UNIQUE(corpus_id,name));
 CREATE TABLE IF NOT EXISTS subcorpus_memberships(subcorpus_id TEXT NOT NULL,revision_id TEXT NOT NULL,PRIMARY KEY(subcorpus_id,revision_id));
 CREATE TABLE IF NOT EXISTS document_metadata(document_id TEXT NOT NULL,key TEXT NOT NULL,value_json TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(document_id,key));
+CREATE TABLE IF NOT EXISTS linguistic_annotations(revision_id TEXT NOT NULL,signature TEXT NOT NULL,payload BLOB NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(revision_id,signature));
+CREATE TABLE IF NOT EXISTS cda_studies(id TEXT PRIMARY KEY,title TEXT NOT NULL,status TEXT NOT NULL,mode TEXT NOT NULL,revision_ids_json TEXT NOT NULL,config_json TEXT NOT NULL,error TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS cda_stages(study_id TEXT NOT NULL,stage TEXT NOT NULL,payload_json TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(study_id,stage));
+CREATE TABLE IF NOT EXISTS cda_segments(study_id TEXT NOT NULL,ordinal INTEGER NOT NULL,revision_id TEXT NOT NULL,start_offset INTEGER NOT NULL,end_offset INTEGER NOT NULL,status TEXT NOT NULL,payload_json TEXT,PRIMARY KEY(study_id,ordinal));
+CREATE TABLE IF NOT EXISTS cda_propositions(study_id TEXT NOT NULL,ordinal INTEGER NOT NULL,segment_ordinal INTEGER NOT NULL,revision_id TEXT NOT NULL,start_offset INTEGER NOT NULL,end_offset INTEGER NOT NULL,payload_json TEXT NOT NULL,review TEXT,note TEXT,updated_at TEXT NOT NULL,PRIMARY KEY(study_id,ordinal));
+CREATE TABLE IF NOT EXISTS cda_screenings(id TEXT PRIMARY KEY,revision_id TEXT NOT NULL,rater TEXT NOT NULL,mode TEXT NOT NULL,language TEXT NOT NULL,status TEXT NOT NULL,answers_json TEXT NOT NULL,error TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS cda_instructions(key TEXT PRIMARY KEY,content TEXT NOT NULL,updated_at TEXT NOT NULL);
 CREATE VIRTUAL TABLE IF NOT EXISTS revision_fts USING fts5(revision_id UNINDEXED,paragraph_id UNINDEXED,text);
 """
 
@@ -338,7 +345,8 @@ def migrate(db: sqlite3.Connection) -> None:
             )
             db.execute(
                 "UPDATE source_span_segments SET bbox_status='APPROXIMATE' "
-                "WHERE bounding_boxes_json IS NOT NULL AND bounding_boxes_json!='[]'"
+                "WHERE bounding_boxes_json IS NOT NULL AND bounding_boxes_json!='[]' "
+                "AND bbox_projection_version='paragraph-block-v1'"
             )
             _add_column_if_missing(
                 db, "analysis_runs", "software_version TEXT NOT NULL DEFAULT 'unknown'"

@@ -1,0 +1,52 @@
+"""Shapes requested from the analyst, written as compact JSON skeletons."""
+
+CONTEXT_ITEM = '{"value": "…", "basis": "text|researcher|source|background", "evidence": "…"}'
+
+TEMPLATES: dict[str, str] = {
+    "context": f"""{{
+ "genre": {CONTEXT_ITEM}, "date": {CONTEXT_ITEM}, "place": {CONTEXT_ITEM}, "occasion": {CONTEXT_ITEM}, "action": {CONTEXT_ITEM},
+ "speaker": {{"who": "…", "roles": "…", "relation": "…", "basis": "…"}},
+ "recipients": [{{"who": "…", "roles": "…", "relation": "…", "basis": "…"}}],
+ "goals": [{CONTEXT_ITEM}], "shared_knowledge": [{CONTEXT_ITEM}], "sociopolitical": [{CONTEXT_ITEM}],
+ "trajectory": {CONTEXT_ITEM}, "intertexts": [{CONTEXT_ITEM}], "unknown": ["…"]
+}}""",
+    "coding": """{
+ "macro": "…", "function": "…",
+ "propositions": [{
+  "quote": "…", "proposition": "…", "voice": "author", "act": "assertion",
+  "actors": [{"name": "…", "side": "us", "role": "agent", "evaluation": 1}],
+  "category": "goals", "square": "us_good", "issue": "…", "stance": "…",
+  "implicit": [{"content": "…", "trigger": "…", "kind": "presupposition"}],
+  "devices": [{"code": "lexicalization", "form": "…", "function": "…"}],
+  "topos": {"name": "danger", "data": "…", "warrant": "…", "conclusion": "…"},
+  "alternative": "…", "salience": 2
+ }]
+}""",
+    "consolidation": """{
+ "actors": [{"label": "…", "members": ["…"], "side": "us|them|third|unclear", "why": "…", "queries": ["@…"]}],
+ "issues": [{"label": "…", "members": ["…"]}]
+}""",
+    "findings": """{
+ "macroproposition": "…", "topics": ["…"],
+ "findings": [{"title": "…", "level": "macrostructure|actors|syntax|lexicon|semantics|argumentation|rhetoric|pragmatics", "claim": "…",
+  "evidence": ["P1.2", "P9.4"], "form": "…", "alternative": "…", "function": "…", "comparison": "…", "rival": "…", "counterevidence": []}]
+}""",
+    "ideology": """{
+ "schema": [{"category": "identity", "content": "…", "evidence": ["P1.2"]}],
+ "square": [{"cell": "us_good|them_bad|us_bad_mitigated|them_good_mitigated", "content": "…", "means": "…", "evidence": ["P1.2"]}],
+ "attitudes": [{"issue": "…", "content": "…", "evidence": ["P1.2"]}],
+ "ideologies": [{"name": "…", "definition": "…", "beliefs": ["…"], "evidence": ["P1.2"], "strength": "central|secondary|underdetermined", "rival": "…", "counterevidence": []}],
+ "configuration": [{"source": "…", "target": "…", "relation": "reinforces|tension|subordinates|legitimates", "how": "…", "evidence": ["P1.2"]}],
+ "not_ideologies": [{"name": "…", "status": "…", "evidence": ["P1.2"]}],
+ "arguments": [{"claim": "…", "circumstances": "…", "goal": "…", "value": "…", "means": "…", "warrant": "…", "topos": "danger", "weak_point": "…", "evidence": ["P1.2"]}]
+}""",
+    "silences": """{
+ "silences": [{"expected": "…", "basis": "…", "queries": ["@…", "…"], "consequence": "…"}],
+ "unexpected": [{"observation": "…", "why": "…", "evidence": ["P1.2"]}]
+}""",
+    "challenge": """{
+ "verdicts": [{"id": "F1", "verdict": "keep|revise|drop", "objection": "…", "revised": "…", "counterevidence": []}]
+}""",
+    "essay": '{"text": "…"}',
+    "hypothesis": '{"verdict": "supported|partly|contradicted|undecidable", "text": "…", "evidence": ["P1.2"]}',
+}
