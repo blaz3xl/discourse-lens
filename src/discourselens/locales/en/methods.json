@@ -111,6 +111,34 @@
   "caution": "Always look at the explained inertia; points near the centre do not discriminate.",
   "source": "Greenacre (2017)"
  },
+ "by_lot": {
+  "name": "By lot",
+  "formula": "texts in order of part and, within each, at random; one in every N / n of them",
+  "reads": "Every text has the same chance of coming out. What you read in them lets you say how common something is in the whole set.",
+  "caution": "The clearest case may not come out. With few texts, the share you see is very rough.",
+  "source": "Baker and Levon (2015); Riffe, Aust and Lacy (1993)"
+ },
+ "typicality": {
+  "name": "Typical and odd",
+  "formula": "mean number of different keywords in each stretch of 100 words; up to 100 keywords found in several texts",
+  "reads": "A typical text uses many of the words that set the whole apart: it shows what a text of this set is usually like. An odd one uses few: it shows what that picture leaves out.",
+  "caution": "Typical does not mean that there are no exceptions, and the odd ones do not say how many there are. The list also depends on the texts used for comparison.",
+  "source": "Adapted from Anthony and Baker (2015)"
+ },
+ "by_score": {
+  "name": "Most and fewest points",
+  "formula": "points / maximum of the screen; the mean if a text has several",
+  "reads": "Those with most points show how the most loaded cases work. Those with fewest serve as a contrast.",
+  "caution": "They say nothing about the whole set, because they are chosen for being extreme.",
+  "source": "Baker and Levon (2015)"
+ },
+ "even_sample": {
+  "name": "Even sample",
+  "formula": "one passage of each text by lot, then another of each, until the sample is complete",
+  "reads": "As many texts as possible are represented, also those with few hits.",
+  "caution": "If you work out a share from it, every text weighs the same, whether it has many hits or few. It is not the share of the total.",
+  "source": "Sönning (2024)"
+ },
  "chi2": {
   "name": "χ² with adjusted residuals",
   "formula": "Σ(O − E)² / E; Cramér's V as size",

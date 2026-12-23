@@ -851,6 +851,7 @@
   "group_name": "Name of group {n}",
   "add_group": "Add group",
   "ungrouped": "Left out",
+  "undivided": "Not divided",
   "nothing": "Nothing meets these conditions. Try a lower minimum.",
   "no_hits": "It does not appear in the chosen texts. Try the lemma (@word) or an asterisk.",
   "no_company": "It appears, but no word goes with it that often. Lower the minimum.",
@@ -859,6 +860,8 @@
   "hits_other": "{n} occurrences",
   "per_million": "{n} per million words",
   "in_texts": "in {n} of {total} texts.",
+  "every_hit": "Every hit",
+  "sampled": "{n} are shown, drawn by lot and spread over the texts.",
   "more_hits": "Show {n} more",
   "types_found_one": "{n} entry",
   "types_found_other": "{n} different entries",
@@ -943,6 +946,7 @@
    "sort": "Sort by",
    "context": "Words on each side",
    "limit": "Lines",
+   "sample": "Sample",
    "attribute": "Count",
    "content_only": "Content words only",
    "minimum": "Minimum frequency",
@@ -968,7 +972,14 @@
    "quotations": "Count quotations too",
    "axis": "Measure by",
    "spread": "Only words found in several texts",
-   "minimum_words": "Minimum length in words"
+   "minimum_words": "Minimum length in words",
+   "lot": "By lot",
+   "by": "Divide the draw by",
+   "typical": "Typical",
+   "odd": "Odd",
+   "high": "Most points in the screen",
+   "low": "Fewest points in the screen",
+   "seed": "Number of the draw"
   },
   "help": {
    "query": "A word, or @ and a lemma to find all its forms.",
@@ -997,7 +1008,14 @@
    "axis": "Words show how much has to be read. Position lets you compare texts of different length.",
    "spread": "Leaves out those found in fewer than three texts or in under 5% of them.",
    "features_groups": "Optional. With two groups, each feature is tested text by text to see which ones set them apart.",
-   "minimum_words": "Shorter texts are left out. In one of 100 words, a single case already counts as 10 per thousand."
+   "minimum_words": "Shorter texts are left out. In one of 100 words, a single case already counts as 10 per thousand.",
+   "sample": "The first lines come only from the first texts. A sample is drawn by lot and spread over all of them.",
+   "lot": "How many texts. With 0, this way is not used.",
+   "by": "Each part comes in proportion to its number of texts. The detail is the one written for each text.",
+   "typical": "Those that use the most keywords of the whole set.",
+   "odd": "Those that use the fewest.",
+   "high": "Only among the texts with a finished screen.",
+   "seed": "The same number with the same texts always gives the same list. Decide it before you see the result."
   },
   "axis": {
    "words": "Words from the start",
@@ -1085,7 +1103,10 @@
    "never": "Does not appear",
    "half": "Half of them mention it by",
    "position": "Position",
-   "range_ref": "Texts in the comparison"
+   "range_ref": "Texts in the comparison",
+   "reasons": "Why it comes out",
+   "typicality": "Keywords per 100 words",
+   "score": "Points in the screen"
   },
   "apart": "The groups hardly overlap in time, so the hazard ratio cannot be calculated. Compare the curves and the log-rank test.",
   "no_others": "You have chosen every text. Take some out of the selection to use them here."
@@ -1196,6 +1217,19 @@
    "map_note": "Nearby texts use similar words. Words sit close to the texts that favour them.",
    "table": "Distance between each pair",
    "short": "Short texts, with unstable results: {names}."
+  },
+  "choose": {
+   "name": "Choose texts to read",
+   "does": "Takes a few texts to read closely: by lot, typical, odd, or with the most and fewest points.",
+   "more": "When texts are chosen by eye, it is easy to keep those that confirm what one thinks. Here the rule is written down and someone else can repeat the list.",
+   "summary": "{n} of {total} texts.",
+   "short": "Under 100 words there is no telling whether a text is typical or odd. Left out of those two ways: {names}.",
+   "unscored_one": "{n} text has no finished screen and is left out of the choice by points.",
+   "unscored_other": "{n} texts have no finished screen and are left out of the choice by points.",
+   "table": "Chosen texts",
+   "analyse": "Analyse these texts",
+   "sentence": "For your methods section",
+   "keywords": "Keywords used to measure it:"
   },
   "two_by_two": {
    "name": "2×2 table",

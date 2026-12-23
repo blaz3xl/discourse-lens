@@ -148,7 +148,7 @@ def test_every_code_has_its_text():
     assert codes["layers"].keys() == texts["layer"].keys()
     tools = re.findall(r"^  (\w+): \{$|^  (\w+): \{ group:", SCRIPTS["tools.js"], re.MULTILINE)
     names = {first or second for first, second in tools}
-    assert len(names) == 21 and names == texts["tool"].keys()
+    assert len(names) == 22 and names == texts["tool"].keys()
     fields = set(re.findall(r'\{ key: "(\w+)", kind:', SCRIPTS["tools.js"])) | {"query"}
     assert fields <= texts["lab"]["field"].keys()
     assert set(re.findall(r'help: "(\w+)"', SCRIPTS["tools.js"])) <= texts["lab"]["help"].keys()

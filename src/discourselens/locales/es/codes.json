@@ -288,6 +288,20 @@
   "sv": "sueco",
   "und": "lengua no reconocida"
  },
+ "strata": {
+  "year": "año",
+  "month": "mes",
+  "source": "procedencia",
+  "genre": "género",
+  "group": "grupo"
+ },
+ "draws": {
+  "lot": "por sorteo",
+  "typical": "típico",
+  "odd": "raro",
+  "high": "con más puntos",
+  "low": "con menos puntos"
+ },
  "warnings": {
   "few_events": "Hay pocos casos para tantos rasgos: menos de 10 por rasgo. Las estimaciones pueden cambiar mucho con unos textos más.",
   "corrected": "Un rasgo separa por completo los dos grupos, así que los odds ratios se han estimado con la corrección de Firth. Sus intervalos son muy anchos: la cifra solo orienta.",

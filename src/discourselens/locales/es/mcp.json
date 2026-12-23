@@ -15,7 +15,7 @@
   ],
   "search_text": [
    "Buscar en los textos",
-   "Concordancia: cada aparición con su contexto y su página. query admite palabras, @lemas, comodines y condiciones gramaticales. documents: lista de identificadores o nombres; sin ella, todos."
+   "Concordancia: cada aparición con su contexto y su página. query admite palabras, @lemas, comodines y condiciones gramaticales. documents: lista de identificadores o nombres; sin ella, todos. Las primeras apariciones son solo de los primeros textos: con sample=60 salen 60 por sorteo, repartidas entre todos."
   ],
   "word_profile": [
    "Estudiar una palabra",
@@ -44,6 +44,10 @@
   "describe_texts": [
    "Describir los textos",
    "Extensión, variedad léxica, densidad, longitud de frase y legibilidad de cada documento. Con features compara rasgos discursivos por mil palabras; con style mide la semejanza de estilo (al menos 3 textos)."
+  ],
+  "choose_texts": [
+   "Elegir textos para leer",
+   "Saca unos pocos textos para leerlos a fondo y da la frase para el apartado de métodos. Cuántos por cada vía: lot, por sorteo (by lo reparte por year, month, source, genre o group); typical y odd, los que más y menos palabras clave del conjunto usan, frente a reference o, sin ella, a la lengua general; high y low, los de más y menos puntos en el cribado. El mismo seed da la misma lista. Solo los del sorteo sirven para decir cuán común es algo."
   ],
   "statistics": [
    "Calcular estadísticas",
@@ -108,6 +112,7 @@
   "added": "Guardado como {id}: {name} ({words} palabras, {language}).",
   "total": "{n} apariciones en {texts} de {all} textos; {pmw} por millón de palabras.",
   "shown": "Se muestran {n}.",
+  "sampled": "Salen por sorteo, repartidas entre los textos.",
   "no_results": "Sin resultados.",
   "collocates": "Colocaciones",
   "relations": "Relaciones gramaticales",

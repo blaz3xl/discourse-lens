@@ -21,7 +21,7 @@ export function tool(host, id, query) {
   for (const f of spec.fields ?? []) {
     if (!query.has(f.key) || typeof (f.default ?? "") === "object") continue;
     const value = query.get(f.key);
-    values[f.key] = typeof f.default === "boolean" ? value === "true" : typeof f.default === "number" ? Number(value) || f.default : value;
+    values[f.key] = typeof f.default === "boolean" ? value === "true" : typeof f.default === "number" ? (Number.isFinite(Number(value)) ? Number(value) : f.default) : value;
     given = true;
   }
 

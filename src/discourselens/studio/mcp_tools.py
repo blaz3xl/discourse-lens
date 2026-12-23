@@ -141,15 +141,17 @@ def build_server(
     # Laboratory ---------------------------------------------------------- #
 
     @tool()
-    def search_text(query: str, documents: list[str] | None = None, limit: int = 40, offset: int = 0, context: int = 12) -> str:
+    def search_text(query: str, documents: list[str] | None = None, limit: int = 40, offset: int = 0, context: int = 12, sample: int = 0) -> str:
         with opened() as w:
-            found = w.lab("concordance", documents, query=query, limit=max(1, min(limit, 150)), offset=max(0, offset), context=context)
+            found = w.lab("concordance", documents, query=query, limit=max(1, min(max(limit, sample), 150)), offset=max(0, offset), context=context, sample=sample)
         if not found["total"]:
             return say("no_results")
-        head = say("total", n=found["total"], texts=found["range"], all=found["texts"], pmw=found["pmw"]) + " " + say("shown", n=found["shown"])
+        head = [say("total", n=found["total"], texts=found["range"], all=found["texts"], pmw=found["pmw"]), say("shown", n=found["shown"])]
+        if found["drawn"] < found["total"]:
+            head.append(say("sampled"))
         several = found["texts"] > 1
-        return "\n".join([head, "", *(f"- {r['location']}{', ' + r['document'] if several else ''}: {r['left']} **{r['node']}** {r['right']}"
-                                      for r in found["rows"])])
+        return "\n".join([" ".join(head), "", *(f"- {r['location']}{', ' + r['document'] if several else ''}: {r['left']} **{r['node']}** {r['right']}"
+                                                for r in found["rows"])])
 
     @tool()
     def word_profile(word: str, documents: list[str] | None = None, window: int = 5, limit: int = 25) -> str:
@@ -221,6 +223,16 @@ def build_server(
                 result["style"] = w.lab("stylometry", documents)
         methods = [m for value in result.values() for m in value.get("methods", ())]
         return json.dumps(result, ensure_ascii=False, indent=1)[:PART_CHARS] + "\n" + reading(methods)
+
+    @tool()
+    def choose_texts(documents: list[str] | None = None, lot: int = 5, typical: int = 3, odd: int = 2, high: int = 0, low: int = 0,
+                     by: Literal["", "year", "month", "source", "genre", "group"] = "", reference: list[str] | None = None, seed: int = 1) -> str:
+        with opened() as w:
+            found = w.lab("choose", documents, reference=reference, by=by, language=locale, lot=lot, typical=typical, odd=odd, high=high, low=low, seed=seed)
+            ids = {d["revision_id"]: d["id"] for d in w.documents()}
+        names = labels(locale, "draws")
+        rows = [r | {"id": ids[r["revision_id"]], "reasons": ", ".join(names[reason] for reason in r["reasons"])} for r in found["rows"]]
+        return "\n".join([_table(rows, ["id", "document", "reasons", "stratum", "typicality", "score"]), "", found["sentence"], reading(found["methods"])])
 
     @tool()
     def statistics(kind: Literal["two_by_two", "outcome", "cutoff", "first_occurrence", "survival", "agreement"], data: dict[str, Any],

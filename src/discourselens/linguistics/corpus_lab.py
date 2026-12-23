@@ -16,7 +16,8 @@ from collections.abc import Callable, Mapping, Sequence
 from functools import lru_cache
 from typing import Any
 
-from ..locales import LocalizedError
+from ..locales import LocalizedError, languages
+from ..locales import text as message
 from . import stats
 from .annotate import AnnotatedText, Token, is_content
 from .grammar import clauses, discourse_marks, light_words
@@ -72,6 +73,28 @@ def _parts(texts: Sequence[AnnotatedText]) -> tuple[list[tuple[str, list[Token]]
     return [
         (f"{n + 1}/10", words[n * size : (n + 1) * size]) for n in range(10) if words[n * size : (n + 1) * size]
     ], "tenths"
+
+
+@lru_cache(maxsize=1)
+def _months() -> dict[str, int]:
+    return {name: n for language in languages() for n, name in enumerate(message(language, "dates.months").split(), 1)}
+
+
+def when(value: str) -> tuple[int, int, int] | None:
+    """Year, month and day of a date as people write it, with zero for what it does not say."""
+    value = value.casefold()
+    year = re.search(r"(?<!\d)(?:1[4-9]|20)\d\d(?!\d)", value)
+    if year is None:
+        return None
+    before, after = (re.findall(r"(?<!\d)\d\d?(?!\d)", part) for part in (value[: year.start()], value[year.end() :]))
+    if names := re.findall(r"[^\W\d_]{3,}", value):  # with an unknown month name, only the year is certain
+        month = next((n for word in names for name, n in _months().items() if name.startswith(word)), 0)
+        day = int((before + after)[0]) if month and before + after else 0
+    else:
+        month, day = (*map(int, before[::-1] or after), 0, 0)[:2]
+        if month > 12:
+            month, day = day, month
+    return (int(year[0]), month, day if day <= 31 else 0) if 0 < month <= 12 else (int(year[0]), 0, 0)
 
 
 # --------------------------------------------------------------------------- #
@@ -340,6 +363,64 @@ def _keyness_general(
 
 
 # --------------------------------------------------------------------------- #
+# Texts to read closely
+# --------------------------------------------------------------------------- #
+
+_STRETCH = 100
+
+
+def choose(
+    texts: Sequence[AnnotatedText], reference: Sequence[AnnotatedText] | None = None, *, strata: Mapping[str, str] | None = None,
+    scores: Mapping[str, float] | None = None, lot: int = 0, typical: int = 0, odd: int = 0, high: int = 0, low: int = 0, seed: int = 1,
+) -> dict[str, Any]:
+    """Texts for a close reading. Each draw is made apart, so one text can come out for two reasons.
+
+    lot: every text has the same chance and every stratum its share. typical, odd: the most and the fewest
+    keywords of the whole set per 100 words. high, low: the most and the fewest points in the screen.
+    """
+    _require(texts)
+    lot, typical, odd, high, low = (max(0, min(n, len(texts))) for n in (lot, typical, odd, high, low))
+    if not any((lot, typical, odd, high, low)):
+        raise LocalizedError("choose.none")
+    # By name: the same texts and seed give the same list, whatever the order they come in.
+    texts, rng = sorted(texts, key=lambda t: (_label(t), t.revision_id)), random.Random(seed)
+    luck, start = [rng.random() for _ in texts], int(rng.random() * len(texts))
+    parts = [(strata or {}).get(t.revision_id, "") for t in texts]
+    points = [(scores or {}).get(t.revision_id) for t in texts]
+    if (high or low) and points.count(None) == len(points):
+        raise LocalizedError("choose.no_screens")
+    typicality, keywords = _typicality(texts, reference) if typical or odd else ([None] * len(texts), [])
+    mixed = sorted(range(len(texts)), key=lambda i: (parts[i], luck[i]))
+
+    def first(values: Sequence[float | None], size: int, sign: int) -> list[int]:
+        return [i for _, _, i in sorted((sign * v, luck[i], i) for i, v in enumerate(values) if v is not None)[:size]]
+
+    draws = {"lot": [mixed[(start + n * len(texts)) // lot] for n in range(lot)], "typical": first(typicality, typical, -1),
+             "odd": first(typicality, odd, 1), "high": first(points, high, -1), "low": first(points, low, 1)}
+    rows = [{"document": _label(texts[i]), "revision_id": texts[i].revision_id, "reasons": [name for name, found in draws.items() if i in found],
+             "stratum": parts[i], "typicality": _round(typicality[i], 2), "score": _round(points[i])}
+            for i in dict.fromkeys(i for found in draws.values() for i in found)]
+    return {"rows": rows, "texts": len(texts), "seed": seed, "draws": {name: len(found) for name, found in draws.items() if found},
+            "keywords": keywords, "short_texts": [_label(t) for t, v in zip(texts, typicality, strict=True) if v is None] if typical or odd else [],
+            "unscored": points.count(None) if high or low else 0,
+            "methods": [name for name, used in (("by_lot", lot), ("typicality", typical or odd), ("by_score", high or low)) if used]}
+
+
+def _typicality(texts: Sequence[AnnotatedText], reference: Sequence[AnnotatedText] | None) -> tuple[list[float | None], list[str]]:
+    """Mean number of different keywords in each stretch of 100 words: unlike their total, it does not grow with the length."""
+    found = keyness(texts, reference, spread=True)
+    keywords = {row["item"]: row for row in found["rows"]}
+    if len(keywords) < 10:
+        raise LocalizedError("choose.few_keywords")
+    values: list[float | None] = []
+    for text in texts:
+        words = [_key(t, found["attribute"]) for t in text.words]
+        counts = [len(keywords.keys() & words[n : n + _STRETCH]) for n in range(0, len(words) - _STRETCH + 1, _STRETCH)]
+        values.append(sum(counts) / len(counts) if counts else None)
+    return values, list(keywords)
+
+
+# --------------------------------------------------------------------------- #
 # Concordance and collocation
 # --------------------------------------------------------------------------- #
 
@@ -353,12 +434,12 @@ def concordance(
     texts: Sequence[AnnotatedText], query: str, *, context: int = 12, limit: int = 100, offset: int = 0,
     sort: str = "text", sample: int | None = None,
 ) -> dict[str, Any]:
-    """Key word in context with exact offsets. sort: text, left, right, node."""
+    """Key word in context with exact offsets. sort: text, left, right, node. sample: how many, drawn evenly from the texts."""
     _require(texts)
     hits = _hits(texts, compile_query(query))
-    total = len(hits)
+    total, found_in = len(hits), len({h[0] for h in hits})
     if sample is not None and 0 < sample < total:
-        hits = sorted(random.Random(_SEED).sample(hits, sample))
+        hits = _evenly(hits, sample)
     context = max(1, min(context, 40))
 
     def words(n: int, positions: Sequence[int]) -> tuple[str, ...]:
@@ -385,10 +466,19 @@ def concordance(
             "right": _flat(text.text[end : tokens[min(len(tokens), last + context) - 1].end]),
         })
     tokens_total = sum(len(t.words) for t in texts)
-    per_text = Counter(h[0] for h in hits)
-    return {"rows": rows, "total": total, "shown": len(rows), "offset": offset,
+    return {"rows": rows, "total": total, "drawn": len(hits), "shown": len(rows), "offset": offset,
             "pmw": round(stats.per_million(total, tokens_total), 1), "tokens": tokens_total,
-            "range": len(per_text), "texts": len(texts), "query": query}
+            "range": found_in, "texts": len(texts), "query": query, "methods": ["even_sample"] if len(hits) < total else []}
+
+
+def _evenly(hits: Sequence[tuple[int, int, int]], size: int) -> list[tuple[int, int, int]]:
+    """One hit of each text by lot, then another of each, until there are enough: long texts do not fill the sample."""
+    rng = random.Random(_SEED)
+    by_text = defaultdict(list)
+    for hit in sorted(hits, key=lambda _: rng.random()):
+        by_text[hit[0]].append(hit)
+    turns = sorted((turn, rng.random(), hit) for found in by_text.values() for turn, hit in enumerate(found))
+    return sorted(hit for _, _, hit in turns[:size])
 
 
 def _flat(value: str) -> str:

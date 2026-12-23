@@ -111,6 +111,34 @@
   "caution": "Mira siempre la inercia explicada; lo cercano al centro no distingue.",
   "source": "Greenacre (2017)"
  },
+ "by_lot": {
+  "name": "Por sorteo",
+  "formula": "textos en orden de parte y, dentro de cada una, al azar; de ellos, uno cada N / n",
+  "reads": "Cada texto tiene la misma posibilidad de salir. Lo que lees en ellos sirve para decir cuán común es algo en el conjunto.",
+  "caution": "Puede no salir el caso más claro. Con pocos textos, la proporción que veas es muy aproximada.",
+  "source": "Baker y Levon (2015); Riffe, Aust y Lacy (1993)"
+ },
+ "typicality": {
+  "name": "Típicos y raros",
+  "formula": "media de palabras clave distintas en cada tramo de 100 palabras; hasta 100 palabras clave que estén en varios textos",
+  "reads": "Un texto típico usa muchas de las palabras que distinguen al conjunto: enseña cómo suele ser un texto de aquí. Uno raro usa pocas: enseña lo que esa imagen deja fuera.",
+  "caution": "Típico no quiere decir que no haya excepciones, y los raros no dicen cuántas hay. La lista depende también de los textos con que se compara.",
+  "source": "Adaptado de Anthony y Baker (2015)"
+ },
+ "by_score": {
+  "name": "Con más y con menos puntos",
+  "formula": "puntos / máximo del cribado; la media si un texto tiene varios",
+  "reads": "Los de más puntos enseñan cómo funcionan los casos más cargados. Los de menos sirven de contraste.",
+  "caution": "No dicen nada del conjunto, porque se eligen por ser extremos.",
+  "source": "Baker y Levon (2015)"
+ },
+ "even_sample": {
+  "name": "Muestra repartida",
+  "formula": "un pasaje de cada texto por sorteo, luego otro de cada uno, hasta completar la muestra",
+  "reads": "Entran tantos textos como se puede, también los que tienen pocas apariciones.",
+  "caution": "Si calculas una proporción con ella, cada texto pesa lo mismo, tenga muchas apariciones o pocas. No es la proporción del total.",
+  "source": "Sönning (2024)"
+ },
  "chi2": {
   "name": "χ² con residuos ajustados",
   "formula": "Σ(O − E)² / E; V de Cramér como tamaño",

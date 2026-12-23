@@ -17,7 +17,8 @@ from ..linguistics import outcomes as outcome_lab
 from ..linguistics.annotate import AnnotatedText, annotate_revision
 from ..linguistics.grammar import LAYERS, actor_roles, discourse_marks, grammar_profile
 from ..linguistics.markers import markers
-from ..locales import LocalizedError
+from ..locales import LocalizedError, labels, resolve, text
+from ..versioning import software_version
 
 if TYPE_CHECKING:
     from ..project import Project
@@ -208,6 +209,20 @@ class Workspace:
     def _lab_features(self, documents, groups=None):
         return corpus_lab.feature_table(self.groups(groups) if groups else {"": self.texts(documents)})
 
+    def _lab_choose(self, documents, reference=None, by="", language=None, **draws):
+        """Texts to read closely, with the sentence that says how they were chosen."""
+        details = {d["revision_id"]: d["details"] for d in self.documents()}
+        strata = {revision: _stratum(details[revision], by) for revision in self.resolve(documents)} if by else {}
+        if by and not any(strata.values()):
+            raise LocalizedError("choose.no_detail")
+        points: dict[str, list[float]] = {}
+        for row in self.screenings.all():
+            if row["status"] == "complete" and row["maximum"]:
+                points.setdefault(row["revision_id"], []).append(row["score"] / row["maximum"])
+        found = corpus_lab.choose(self.texts(documents), self.texts(reference) if reference else None, strata=strata,
+                                  scores={revision: sum(p) / len(p) for revision, p in points.items()}, **draws)
+        return found | {"by": by, "sentence": _how_chosen(found, by, len(reference or ()), resolve(language))}
+
     def _lab_stylometry(self, documents, **options):
         return corpus_lab.stylometry(self.texts(documents), **options)
 
@@ -240,3 +255,23 @@ class Workspace:
 
     def _lab_survival(self, documents, times, events, groups):
         return outcome_lab.survival(times, events, groups)
+
+
+def _stratum(details: Mapping[str, str], by: str) -> str:
+    """The part of the corpus a text belongs to: its year, its month or one of its details."""
+    if by not in ("year", "month"):
+        return details.get(by, "")
+    year, month, _ = corpus_lab.when(details.get("date", "")) or (0, 0, 0)
+    return f"{year}-{month:02}" if by == "month" and month else str(year or "")
+
+
+def _how_chosen(found: Mapping[str, Any], by: str, reference: int, language: str) -> str:
+    """How many texts, by which rules and with which seed, ready for the methods section."""
+    parts = [text(language, "choose.lot_by" if by and name == "lot" else f"choose.{name}", n=n, by=labels(language, "strata").get(by, by))
+             for name, n in found["draws"].items()]
+    said = [text(language, "choose.sentence", chosen=len(found["rows"]), texts=found["texts"], parts="; ".join(parts))]
+    if sum(found["draws"].values()) > len(found["rows"]):
+        said.append(text(language, "choose.twice"))
+    if found["keywords"]:
+        said.append(text(language, "choose.reference", n=reference) if reference else text(language, "choose.general"))
+    return " ".join([*said, text(language, "choose.seed", seed=found["seed"], version=software_version())])

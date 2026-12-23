@@ -1,7 +1,7 @@
 /** The tools of the laboratory: their fields, what is sent and how the answer is shown. */
 
 import { SERIES, barcode, bars, intervals, map, opposed, roc, spread, strips, survivalCurves, tree } from "./charts.js";
-import { capital, code, codeKeys, csv, documentBy, fixed, h, lab, link, num, percent, pvalue, quiet, save, signed, t, table, tn } from "./core.js";
+import { LANG, capital, code, codeKeys, copy, csv, documentBy, fixed, h, lab, link, num, percent, pvalue, quiet, save, selection, signed, t, table, tn } from "./core.js";
 import { showMarkers } from "./markers.js";
 import { describeTable, rolesTable } from "./views.js";
 
@@ -36,6 +36,14 @@ const FILTERS = [
   { key: "minimum", kind: "number", default: 3, min: 1, max: 1000 },
 ];
 const CONTENT = { key: "content_only", kind: "check", default: true, help: "content_only" };
+/** What the texts are compared with to find their keywords: the general use of the language, or other texts. */
+const AGAINST = [{ key: "against", kind: "select", default: "general", options: () => ["general", "texts"].map((key) => [key, t(`lab.against.${key}`)]), help: "against", redraw: true }, { key: "reference", kind: "picks", others: true, default: [], when: (v) => v.against === "texts", help: "reference" }];
+const compared = ({ against, reference }, context) => {
+  if (against === "general") return {};
+  const others = reference.filter((id) => !context.documents().includes(id));
+  if (!others.length) throw new Error(t("lab.need_reference"));
+  return { reference: others };
+};
 const word = (extra = {}) => ({ key: "query", kind: "query", default: "", ...extra });
 const groupsOf = (values) => {
   const { names, of } = values.groups;
@@ -74,7 +82,7 @@ const APART = { separation: "lab.apart", collinear: "lab.apart" };
 export const TOOLS = {
   // Words ----------------------------------------------------------------- //
   concordance: {
-    group: "words", fields: [word(), { key: "sort", kind: "select", default: "text", options: () => ["text", "left", "right", "node"].map((key) => [key, t(`lab.sort.${key}`)]) }, { key: "context", kind: "number", default: 12, min: 1, max: 40 }, { key: "limit", kind: "select", default: 100, options: () => [50, 100, 300, 1000].map((n) => [n, num(n)]) }],
+    group: "words", fields: [word(), { key: "sort", kind: "select", default: "text", options: () => ["text", "left", "right", "node"].map((key) => [key, t(`lab.sort.${key}`)]) }, { key: "context", kind: "number", default: 12, min: 1, max: 40 }, { key: "limit", kind: "select", default: 100, options: () => [50, 100, 300, 1000].map((n) => [n, num(n)]) }, { key: "sample", kind: "select", default: 0, options: () => [[0, t("lab.every_hit")], ...[50, 100, 200, 500].map((n) => [n, num(n)])], help: "sample" }],
     show(r, context) {
       if (!r.total) return nothing("lab.no_hits");
       const list = h("tbody");
@@ -82,7 +90,7 @@ export const TOOLS = {
       add(r.rows);
       let shown = r.shown;
       const more = h("p", { class: "more" });
-      const next = () => more.replaceChildren(...(shown < r.total ? [quiet(t("lab.more_hits", { n: num(Math.min(100, r.total - shown)) }), async (event) => {
+      const next = () => more.replaceChildren(...(shown < r.drawn ? [quiet(t("lab.more_hits", { n: num(Math.min(100, r.drawn - shown)) }), async (event) => {
         event.currentTarget.disabled = true;
         const answer = await lab("concordance", context.documents(), { ...context.values, limit: 100, offset: shown });
         shown += answer.shown;
@@ -90,7 +98,7 @@ export const TOOLS = {
         next();
       })] : []));
       next();
-      return [summary(tn("lab.hits", r.total), ` (${t("lab.per_million", { n: num(r.pmw, 1) })}) `, t("lab.in_texts", { n: num(r.range), total: num(r.texts) })),
+      return [summary(tn("lab.hits", r.total), ` (${t("lab.per_million", { n: num(r.pmw, 1) })}) `, t("lab.in_texts", { n: num(r.range), total: num(r.texts) }), r.drawn < r.total && ` ${t("lab.sampled", { n: num(r.drawn) })}`),
         h("table", { class: "kwic" }, h("caption", { class: "unseen" }, t("tool.concordance.name")), h("thead", { class: "unseen" }, h("tr", {}, ["left", "node", "right", "location"].map((key) => h("th", { scope: "col" }, t(`lab.col.${key}`))))), list), more,
         h("p", { class: "tools" }, quiet(t("table.csv"), async () => {
           const all = await lab("concordance", context.documents(), { ...context.values, limit: 1000 });
@@ -181,14 +189,8 @@ export const TOOLS = {
 
   // Compare texts -------------------------------------------------------------- //
   keyness: {
-    group: "compare", auto: true, fields: [{ key: "against", kind: "select", default: "general", options: () => ["general", "texts"].map((key) => [key, t(`lab.against.${key}`)]), help: "against", redraw: true }, { key: "reference", kind: "picks", others: true, default: [], when: (v) => v.against === "texts", help: "reference" },
-      ...FILTERS.map((f) => (f.key === "attribute" ? { ...f, when: (v) => v.against === "texts" } : f)), CONTENT, { key: "spread", kind: "check", default: false, help: "spread" }, { key: "negative", kind: "check", default: false, when: (v) => v.against === "texts", help: "negative" }],
-    build({ against, reference, attribute, negative, ...rest }, context) {
-      if (against === "general") return { ...rest, limit: 300 };
-      const others = reference.filter((id) => !context.documents().includes(id));
-      if (!others.length) throw new Error(t("lab.need_reference"));
-      return { ...rest, attribute, negative, reference: others, limit: 300 };
-    },
+    group: "compare", auto: true, fields: [...AGAINST, ...FILTERS.map((f) => (f.key === "attribute" ? { ...f, when: (v) => v.against === "texts" } : f)), CONTENT, { key: "spread", kind: "check", default: false, help: "spread" }, { key: "negative", kind: "check", default: false, when: (v) => v.against === "texts", help: "negative" }],
+    build: ({ against, reference, attribute, negative, ...rest }, context) => ({ ...rest, ...compared({ against, reference }, context), ...(against === "texts" ? { attribute, negative } : {}), limit: 300 }),
     show(r, context) {
       if (!r.rows.length) return nothing();
       const general = r.mode === "general";
@@ -239,6 +241,20 @@ export const TOOLS = {
     show: (r) => [r.short_texts.length > 0 && h("p", { class: "notice" }, t("tool.stylometry.short", { names: r.short_texts.join(", ") })), tree(r.texts, r.tree, { title: t("tool.stylometry.tree"), note: t("tool.stylometry.tree_note"), name: "style-tree" }),
       r.correspondence && r.correspondence.explained.length > 1 && map(r.texts, r.correspondence_words, r.correspondence, { title: t("tool.stylometry.map"), note: t("tool.stylometry.map_note"), name: "style-map" }),
       table({ caption: t("tool.stylometry.table"), name: "style", rows: r.distances, columns: [col("text_a", (x) => x.a), col("text_b", (x) => x.b), col("delta", (x) => x.delta, { number: true, show: (x) => fixed(x.delta, 3) })] })],
+  },
+
+  choose: {
+    group: "compare", fields: [{ key: "lot", kind: "number", default: 5, min: 0, max: 200, help: "lot" }, { key: "by", kind: "select", default: "", options: () => [["", t("lab.undivided")], ...codeKeys("strata").map((key) => [key, capital(code("strata", key))])], help: "by" },
+      { key: "typical", kind: "number", default: 3, min: 0, max: 200, help: "typical" }, { key: "odd", kind: "number", default: 2, min: 0, max: 200, help: "odd" }, ...AGAINST,
+      { key: "high", kind: "number", default: 0, min: 0, max: 200, help: "high" }, { key: "low", kind: "number", default: 0, min: 0, max: 200 }, { key: "seed", kind: "number", default: 1, min: 0, max: 999999, help: "seed" }],
+    build: ({ against, reference, ...rest }, context) => ({ ...rest, ...compared({ against, reference }, context), language: LANG }),
+    show: (r) => [summary(t("tool.choose.summary", { n: num(r.rows.length), total: num(r.texts) })),
+      r.short_texts.length > 0 && h("p", { class: "notice" }, t("tool.choose.short", { names: r.short_texts.join(", ") })), r.unscored > 0 && h("p", { class: "notice" }, tn("tool.choose.unscored", r.unscored)),
+      table({ caption: t("tool.choose.table"), name: "chosen-texts", rows: r.rows, columns: [col("document", (x) => x.document, { show: (x) => link(x.document, `#/reading/${x.revision_id}`) }), col("reasons", (x) => x.reasons.map((key) => code("draws", key)).join(", ")),
+        r.by && { label: capital(code("strata", r.by)), value: (x) => x.stratum || "—" }, r.keywords.length > 0 && amount("typicality", (x) => x.typicality, 1), r.rows.some((x) => x.score !== null) && col("score", (x) => x.score, { number: true, show: (x) => percent(x.score) })] }),
+      h("p", { class: "actions" }, link(t("tool.choose.analyse"), "#/analysis/new", { class: "button quiet", onclick: () => selection.set(r.rows.map((x) => documentBy(x.revision_id).document_id)) })),
+      h("section", { class: "howto" }, h("h2", {}, t("tool.choose.sentence")), h("p", { class: "measure" }, r.sentence), h("p", { class: "actions" }, quiet(t("app.copy"), () => copy(r.sentence)))),
+      r.keywords.length > 0 && h("p", { class: "help measure" }, t("tool.choose.keywords"), " ", r.keywords.join(", "))],
   },
 
   // Statistics ------------------------------------------------------------------- //

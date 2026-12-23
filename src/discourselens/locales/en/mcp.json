@@ -15,7 +15,7 @@
   ],
   "search_text": [
    "Search the texts",
-   "Concordance: every occurrence with its context and page. query accepts words, @lemmas, wildcards and grammatical conditions. documents: list of identifiers or names; without it, all."
+   "Concordance: every occurrence with its context and page. query accepts words, @lemmas, wildcards and grammatical conditions. documents: list of identifiers or names; without it, all. The first occurrences come only from the first texts: sample=60 gives 60 drawn by lot and spread over all of them."
   ],
   "word_profile": [
    "Study a word",
@@ -44,6 +44,10 @@
   "describe_texts": [
    "Describe the texts",
    "Length, lexical diversity, density, sentence length and readability of each document. With features it compares discourse features per thousand words; with style it measures similarity of style (at least 3 texts)."
+  ],
+  "choose_texts": [
+   "Choose texts to read",
+   "Takes a few texts to read closely and gives the sentence for the methods section. How many in each way: lot, drawn by lot (by divides the draw by year, month, source, genre or group); typical and odd, those that use the most and the fewest keywords of the whole set, against reference or, without it, general language; high and low, those with the most and the fewest points in the screen. The same seed gives the same list. Only those drawn by lot let you say how common something is."
   ],
   "statistics": [
    "Compute statistics",
@@ -108,6 +112,7 @@
   "added": "Saved as {id}: {name} ({words} words, {language}).",
   "total": "{n} occurrences in {texts} of {all} texts; {pmw} per million words.",
   "shown": "Showing {n}.",
+  "sampled": "They are drawn by lot and spread over the texts.",
   "no_results": "No results.",
   "collocates": "Collocations",
   "relations": "Grammatical relations",

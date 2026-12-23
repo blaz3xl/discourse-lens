@@ -851,6 +851,7 @@
   "group_name": "Nombre del grupo {n}",
   "add_group": "Añadir grupo",
   "ungrouped": "Fuera",
+  "undivided": "Sin repartir",
   "nothing": "Nada cumple estas condiciones. Prueba con un mínimo más bajo.",
   "no_hits": "No aparece en los textos elegidos. Prueba con el lema (@palabra) o con un asterisco.",
   "no_company": "Aparece, pero ninguna palabra la acompaña tantas veces. Baja el mínimo.",
@@ -859,6 +860,8 @@
   "hits_other": "{n} apariciones",
   "per_million": "{n} por millón de palabras",
   "in_texts": "en {n} de {total} textos.",
+  "every_hit": "Todas las apariciones",
+  "sampled": "Se ven {n}, elegidas por sorteo y repartidas entre los textos.",
   "more_hits": "Mostrar {n} más",
   "types_found_one": "{n} entrada",
   "types_found_other": "{n} entradas distintas",
@@ -943,6 +946,7 @@
    "sort": "Ordenar por",
    "context": "Palabras a cada lado",
    "limit": "Líneas",
+   "sample": "Muestra",
    "attribute": "Contar",
    "content_only": "Solo palabras con contenido",
    "minimum": "Frecuencia mínima",
@@ -968,7 +972,14 @@
    "quotations": "Contar también las citas",
    "axis": "Medir por",
    "spread": "Solo palabras de varios textos",
-   "minimum_words": "Longitud mínima en palabras"
+   "minimum_words": "Longitud mínima en palabras",
+   "lot": "Por sorteo",
+   "by": "Repartir el sorteo por",
+   "typical": "Típicos",
+   "odd": "Raros",
+   "high": "Con más puntos en el cribado",
+   "low": "Con menos puntos en el cribado",
+   "seed": "Número del sorteo"
   },
   "help": {
    "query": "Una palabra, o @ y un lema para encontrar todas sus formas.",
@@ -997,7 +1008,14 @@
    "axis": "En palabras se ve cuánto hay que leer. La posición permite comparar textos de distinta longitud.",
    "spread": "Quita las que están en menos de tres textos o en menos del 5 % de ellos.",
    "features_groups": "Opcional. Con dos grupos se comprueba, texto a texto, qué rasgos los distinguen.",
-   "minimum_words": "Los textos más cortos se dejan fuera. En uno de 100 palabras, un solo caso ya cuenta como 10 por mil."
+   "minimum_words": "Los textos más cortos se dejan fuera. En uno de 100 palabras, un solo caso ya cuenta como 10 por mil.",
+   "sample": "Las primeras líneas son solo de los primeros textos. Una muestra sale por sorteo y se reparte entre todos.",
+   "lot": "Cuántos textos. Con 0, esa vía no se usa.",
+   "by": "Cada parte entra en proporción a sus textos. El dato sale de los detalles de cada texto.",
+   "typical": "Los que más palabras clave del conjunto usan.",
+   "odd": "Los que menos usan.",
+   "high": "Solo entre los textos con un cribado terminado.",
+   "seed": "El mismo número con los mismos textos da siempre la misma lista. Decídelo antes de ver el resultado."
   },
   "axis": {
    "words": "Palabras desde el comienzo",
@@ -1085,7 +1103,10 @@
    "never": "No aparece",
    "half": "La mitad ya lo menciona en",
    "position": "Posición",
-   "range_ref": "Textos de la comparación"
+   "range_ref": "Textos de la comparación",
+   "reasons": "Por qué sale",
+   "typicality": "Palabras clave por cada 100",
+   "score": "Puntos del cribado"
   },
   "apart": "Los grupos apenas coinciden en el tiempo, así que el hazard ratio no se puede calcular. Compara las curvas y la prueba log-rank.",
   "no_others": "Has elegido todos los textos. Quita alguno de la selección para usarlo aquí."
@@ -1196,6 +1217,19 @@
    "map_note": "Los textos cercanos usan palabras parecidas. Las palabras se sitúan junto a los textos que las prefieren.",
    "table": "Distancia entre cada par",
    "short": "Textos cortos, con resultado inestable: {names}."
+  },
+  "choose": {
+   "name": "Elegir textos para leer",
+   "does": "Saca unos pocos textos para leerlos a fondo: por sorteo, típicos, raros o con más y menos puntos.",
+   "more": "Cuando se eligen a ojo, es fácil quedarse con los que confirman lo que se piensa. Aquí la regla queda escrita y otra persona puede repetir la lista.",
+   "summary": "{n} de {total} textos.",
+   "short": "Con menos de 100 palabras no se sabe si un texto es típico o raro. Quedan fuera de esas dos vías: {names}.",
+   "unscored_one": "{n} texto no tiene un cribado terminado y no entra en la elección por puntos.",
+   "unscored_other": "{n} textos no tienen un cribado terminado y no entran en la elección por puntos.",
+   "table": "Textos elegidos",
+   "analyse": "Analizar estos textos",
+   "sentence": "Para tu apartado de métodos",
+   "keywords": "Palabras clave con las que se ha medido:"
   },
   "two_by_two": {
    "name": "Tabla 2×2",
