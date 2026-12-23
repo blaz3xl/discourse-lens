@@ -1,65 +1,213 @@
-# MCP setup
+# Connecting an assistant (MCP)
 
-DiscourseLens supports MCP over standard input/output (stdio), the default
-transport for local clients, and optional read-only Streamable HTTP at `/mcp`.
-For stdio, keep stdout reserved for protocol messages; `--verbose` and
-`--debug` diagnostics are written to stderr. Do not allocate a pseudo-terminal
-for a host-managed stdio session.
+DiscourseLens speaks the Model Context Protocol (MCP). Through it, Claude, ChatGPT or another assistant can read your documents, query the corpus laboratory and carry out a critical discourse analysis. The assistant uses your own subscription: DiscourseLens needs no API key for this. Spanish version: [MCP.es.md](MCP.es.md). What the analysis does is explained in [METHOD.md](METHOD.md).
 
-The browser workspace and MCP adapter are separate services. Starting the web
-app on `127.0.0.1` does not start a public MCP endpoint or expose the web login.
-The browser's local accounts are not used for MCP authorization; point each MCP
-server process at an explicit DiscourseLens project directory.
+> **Before you connect.** Everything the assistant reads goes to the company that runs it. Do not connect material that you may not share.
 
-## Choose a connection
+## Choose a way
 
-- **Claude Code on the same computer:** use stdio. The client starts the MCP
-  process locally; no HTTP listener or tunnel is needed. Follow [Local MCP
-  client](#local-mcp-client).
-- **ChatGPT with a private local MCP server:** use [OpenAI Secure MCP Tunnel
-  with Docker](#chatgpt-secure-mcp-tunnel-with-docker). The tunnel client makes
-  an outbound connection, so neither the MCP HTTP service nor the browser app
-  needs a public URL.
-- **A client that requires a public HTTPS MCP URL:** use the optional
-  [Cloudflare Quick Tunnel](#temporary-cloudflare-quick-tunnel). It exposes
-  only the read-only MCP service, uses a bearer token, and gets a temporary
-  hostname. For a stable OAuth connector with per-user authorization, see the
-  advanced [Cloudflare OAuth bridge](#cloudflare-worker-oauth-bridge-advanced).
+| You use | You have | Do this |
+|---|---|---|
+| claude.ai, Claude Desktop, ChatGPT | a DiscourseLens web address with HTTPS | [Web address with sign-in](#web-address-with-sign-in) |
+| Claude Code, Codex, Cursor, VS Code, Gemini CLI | a web address (public or on this computer) | [Sign-in](#web-address-with-sign-in) or a [personal token](#personal-tokens) |
+| Claude Desktop, Claude Code and other local clients | the program installed on this computer | [Local command](#local-command) |
 
-ChatGPT custom MCP connections are currently managed from the web Plugins
-experience, and availability and permissions depend on the account and
-workspace. Check [OpenAI's current setup and availability
-guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+The web address is your DiscourseLens address followed by `/mcp`, for example `https://lens.example.org/mcp`. It exists when the web application runs with user accounts (the normal setup). On your own computer it is `http://127.0.0.1:8000/mcp`, which only programs on the same computer can reach: claude.ai and ChatGPT cannot. To publish the application over HTTPS, see [WEB_DEPLOYMENT.md](WEB_DEPLOYMENT.md) and set `DISCOURSELENS_WEB_PUBLIC_ORIGIN`.
 
-## Local MCP client
+The connections page of the studio shows the address, the applications you have authorised and your tokens.
 
-From the repository checkout root, install the MCP extra and initialize a
-project. Replace both absolute paths with directories on your computer:
+## Web address with sign-in
+
+You need an account on that DiscourseLens. Create it on its home page first.
+
+The labels in each client may change. Follow the client's own help if they differ.
+
+### claude.ai and Claude Desktop
+
+1. Open **Settings**, then **Connectors**, and choose **Add custom connector**.
+2. Paste the address ending in `/mcp`. It must be public HTTPS on the standard port (443).
+3. Choose **Connect**. A DiscourseLens page opens: sign in with your email and password.
+4. Check the name of the application and the return address, then allow access. Untick **Save results in this workspace** if it should only read.
+5. In a conversation, enable the connector and ask, for example: *Use DiscourseLens to analyse the document "Speech of 3 May" critically.*
+
+The consent page appears in the language of your browser or session, so the labels may be in Spanish (**Guardar resultados en este espacio**).
+
+### ChatGPT
+
+1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins) and choose **Add custom MCP server**. Availability depends on your plan and workspace.
+2. Paste the address ending in `/mcp` and use OAuth.
+3. Sign in and allow access on the DiscourseLens page.
+
+ChatGPT may ask you to confirm each action that writes, such as submitting a task.
+
+### Claude Code
+
+```sh
+claude mcp add --transport http discourselens https://lens.example.org/mcp
+```
+
+Then run `/mcp` inside Claude Code and sign in.
+
+### Other clients
+
+- **Codex**: add to its configuration, then run `codex mcp login discourselens`.
+
+  ```toml
+  [mcp_servers.discourselens]
+  url = "https://lens.example.org/mcp"
+  ```
+
+- **Cursor** (`mcp.json`): `{"mcpServers": {"discourselens": {"url": "https://lens.example.org/mcp"}}}`
+- **VS Code** (`mcp.json`): `{"servers": {"discourselens": {"type": "http", "url": "https://lens.example.org/mcp"}}}`
+- **Gemini CLI**: use the key `httpUrl` with the same address.
+
+Any client that supports Streamable HTTP with OAuth or a bearer token should work. These client settings come from their documentation and were not all tried with DiscourseLens.
+
+## Personal tokens
+
+A token is a long key that stands for your account, for clients that cannot open a sign-in page or for scripts.
+
+1. Open the connections page of the studio.
+2. Create a token: give it a name, an expiry and, if you wish, read only.
+3. Copy it then. It is shown once.
+
+```sh
+claude mcp add --transport http discourselens https://lens.example.org/mcp \
+  --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+Tokens start with `dl_pat_`. An account can have up to 25. Treat a token like a password: do not paste it in a chat, a shared file or a repository.
+
+## Local command
+
+`discourselens-mcp` runs on your computer and the assistant starts it when needed. There is no network address and no sign-in.
+
+From a copy of the repository:
+
+```sh
+uv sync --extra mcp --extra linguistics --group models
+claude mcp add discourselens -- uv run --project /path/to/discourselens discourselens-mcp --language en
+```
+
+For Claude Desktop, add this to its configuration file (`claude_desktop_config.json`) and restart it:
+
+```json
+{
+  "mcpServers": {
+    "discourselens": {
+      "command": "/path/to/discourselens/.venv/bin/discourselens-mcp",
+      "args": ["--language", "en"]
+    }
+  }
+}
+```
+
+| Option | Meaning |
+|---|---|
+| `--project FOLDER` | Workspace folder. Default: `DISCOURSELENS_PROJECT_DIR`, otherwise `DiscourseLens` in your home folder. Created if missing. |
+| `--read-only` | The assistant cannot add documents, start or continue studies, or record reviews. |
+| `--language es` or `en` | Language of tool descriptions and messages. Default: from your system, otherwise Spanish. |
+| `--toolset full` | The [previous, low-level tool set](#previous-tool-set---toolset-full). |
+| `--version` | Shows the version. |
+
+The local command has its own workspace. It does not see the documents you uploaded to a web account. To work on those, connect to the web address.
+
+## What the assistant can do
+
+| Tool | For |
+|---|---|
+| `workspace`, `read_document`, `add_document` | List, read and add documents (pasted text or a public address) |
+| `search_text`, `word_profile`, `frequencies`, `keywords` | Concordances, collocations, frequency lists, keywords |
+| `grammar_profile`, `social_actors` | Voice, agency, discourse marks, who acts and who is affected |
+| `compare_groups`, `describe_texts`, `statistics` | Comparisons between texts and statistical tests |
+| `screen_text`, `discourse_markers` | [Screen](METHOD.md#the-screen-and-the-markers) of twelve questions and ten markers, to decide which texts to analyse first |
+| `start_critical_analysis`, `next_analysis_task`, `submit_analysis_task` | A complete study, task by task |
+| `analysis_report`, `review_proposition` | Read the report and record your decisions |
+
+There are also three ready-made prompts: a critical discourse analysis, the screen of a text and an exploration of its language.
+
+In a study, the assistant reads and reasons. The program checks every quotation, computes the figures and returns what is missing. A long study takes many tasks, so a conversation may reach the limits of your plan. The study is saved: ask to continue it in a new conversation. There is no second coding in these studies (see [METHOD.md](METHOD.md#the-second-coding)). For a blind hypothesis, see [METHOD.md](METHOD.md#how-the-hypothesis-is-withheld).
+
+The assistant **cannot** delete documents or studies, edit the instructions, reopen stages, manage accounts or tokens, or see other accounts. It can write four things: new documents, answers to a screen, study answers and your review decisions. Text inside your documents is material to study, not orders; still, watch what an assistant does with documents from unknown sources.
+
+At the web address, tool descriptions and messages are in the language in which you last authorised a connection or created a token. The language of a study and its report can be chosen (`es` or `en`) when it is created.
+
+## How to revoke access
+
+- **One application or token:** open the connections page of the studio and revoke it.
+- **Everything at once:** change your password. Deactivating or removing the account also cancels all access.
+- **Local command:** remove the server from the client, for example `claude mcp remove discourselens`.
+
+Removing the connector in claude.ai or ChatGPT does not by itself revoke it here. Revoke it in DiscourseLens too. An access token lasts one hour and is renewed for up to 30 days.
+
+## Problems and solutions
+
+| Problem | What to do |
+|---|---|
+| claude.ai or ChatGPT cannot connect | The address must be public HTTPS and end in `/mcp`. `127.0.0.1` only works for programs on your computer. Check `DISCOURSELENS_WEB_PUBLIC_ORIGIN`. |
+| No sign-in page, or the address is not found | The web application must run with user accounts. |
+| Unauthorised (401) | The token or permission expired or was revoked. Connect again or create a new token. |
+| "Too many attempts" | Wait 15 minutes. |
+| "This request has already been used or has expired" | Start the connection again from the client. |
+| Origin not allowed (403) | A browser-based client from a site the server does not accept. Claude, ChatGPT, VS Code for the web and local addresses are accepted. |
+| "This connection can only read" (in Spanish: «Esta conexión solo permite leer») | The connection was authorised without saving, the token is read only, or the command has `--read-only`. Connect again with writing allowed. |
+| The documents do not appear | The local command uses its own folder. Check `--project`, or connect to the web address. |
+| Lemmas or grammar are missing | The parser for that language is not installed. See [METHOD.md](METHOD.md#known-limits). |
+| Dozens of low-level tools appear | Options such as `--import-root`, `--verbose` or `--transport` belong to the previous tool set and start it. Remove them to use the new tools. |
+| The assistant answers from memory | Ask it to use DiscourseLens and to cite the tool results. |
+| The assistant stops in the middle of a study | Ask it to continue the study. |
+
+## Previous tool set (`--toolset full`)
+
+The earlier server, with many low-level tools for scopes, evidence, annotations, semantic retrieval and bundles, is still available. It requires an explicit project and accepts `--import-root`, `--read-only`, `--transport stdio` or `streamable-http`, `--host`, `--port`, `--verbose` and `--debug`. Any command with an option of that server starts it, so earlier configurations and the `compose.mcp-http*.yaml` files keep working without `--toolset full`.
+
+It is separate from the web address above: its HTTP mode has its own bearer token or external OAuth, and does not use web accounts. `discourselens-mcp --help` shows the options of the new entry point only.
+
+For Claude Code on the same computer:
 
 ```sh
 uv sync --extra mcp
-uv run discourselens project init /absolute/path/to/research-project
+claude mcp add --scope user --transport stdio discourselens-full -- \
+  uv run --project /absolute/path/to/discourselens discourselens-mcp \
+  --toolset full --project /absolute/path/to/research-project
 ```
 
-Register the stdio server with Claude Code. `--scope user` stores this setup in
-your local user configuration; omit it to use the default scope. See the
-[Claude Code MCP guide](https://code.claude.com/docs/en/mcp) for other scopes
-and configuration options:
+The rest of this section keeps the reference for this server.
+
+### Prepare a project
+
+Install the MCP extra in a native environment, for example from a checkout
+with `uv`:
 
 ```sh
-claude mcp add --scope user --transport stdio discourselens -- \
-  uv run --project /absolute/path/to/discourselens discourselens-mcp \
-  --project /absolute/path/to/research-project
-claude mcp list
+uv sync --extra mcp
 ```
 
-The client starts and stops this process with its session. Add `--read-only`
-after the project path to restrict the session to the read-only tool set. To
-connect another local MCP client, use the same `command` and `args` shape in
-its documented stdio configuration. The MCP process reads and writes the
-project path supplied above; it does not inherit a browser account session.
+Create or choose a project directory. Use an absolute path and keep it
+available to the MCP process:
 
-## Remote HTTP deployment
+```sh
+export DISCOURSELENS_PROJECT_DIR="/absolute/path/to/research-project"
+discourselens project init "$DISCOURSELENS_PROJECT_DIR"
+```
+
+The directory must be an existing DiscourseLens project when the server starts.
+With `--toolset full`, `--project` is required. An optional `--import-root /absolute/path` limits MCP
+document imports to that directory; if omitted, imports are limited to the
+project root.
+
+Writable MCP file import and PDF reprocessing require operating-system support
+for descriptor-relative, no-follow path traversal. The server pins the opened
+file before opening the project and reads from that handle under the project's
+size limit; it never validates a pathname and then reopens it. If those secure
+primitives are unavailable (including on Windows in the current MCP adapter),
+file import/reprocessing fails closed with an explicit unsupported-platform
+error. This restriction applies only to MCP path-based file access: native
+Python SDK and CLI imports remain available through their own local file APIs.
+Managed research-bundle export, chunk reads, and verification use the same secure
+descriptor-relative primitives and likewise fail closed where they are absent.
+
+### Remote HTTP deployment
 
 Configure `DISCOURSELENS_MCP_OAUTH_ISSUER_URL`,
 `DISCOURSELENS_MCP_OAUTH_RESOURCE_URL`, `DISCOURSELENS_MCP_OAUTH_AUDIENCE`, and
@@ -99,7 +247,7 @@ their configuration file and environment-variable handling; put the fields
 into the host's documented MCP server configuration rather than assuming a
 specific host format.
 
-### ChatGPT Secure MCP Tunnel with Docker
+#### ChatGPT Secure MCP Tunnel with Docker
 
 For a private read-only evaluation, the Compose overlay starts the MCP server
 and OpenAI's official `tunnel-client` sidecar without a public hostname. Create
@@ -151,7 +299,7 @@ set. The web app is not part of this Compose command and remains local. The
 is pinned by version and digest in Compose; review its release notes and update
 both values deliberately when changing versions.
 
-## Temporary Cloudflare Quick Tunnel
+### Temporary Cloudflare Quick Tunnel
 
 Use this for a short-lived remote test when a client needs a normal HTTPS MCP
 URL. It exposes the read-only MCP service on a temporary `trycloudflare.com`
@@ -193,40 +341,7 @@ and keep the origin port unpublished. The advanced OAuth bridge below adds
 per-user connector authorization; a Cloudflare Tunnel by itself does not add
 user accounts or access control.
 
-## Prepare a project
-
-Install the MCP extra in a native environment, for example from a checkout
-with `uv`:
-
-```sh
-uv sync --extra mcp
-```
-
-Create or choose a project directory. Use an absolute path and keep it
-available to the MCP process:
-
-```sh
-export DISCOURSELENS_PROJECT_DIR="/absolute/path/to/research-project"
-discourselens project init "$DISCOURSELENS_PROJECT_DIR"
-```
-
-The directory must be an existing DiscourseLens project when the server starts.
-`--project` is required. An optional `--import-root /absolute/path` limits MCP
-document imports to that directory; if omitted, imports are limited to the
-project root.
-
-Writable MCP file import and PDF reprocessing require operating-system support
-for descriptor-relative, no-follow path traversal. The server pins the opened
-file before opening the project and reads from that handle under the project's
-size limit; it never validates a pathname and then reopens it. If those secure
-primitives are unavailable (including on Windows in the current MCP adapter),
-file import/reprocessing fails closed with an explicit unsupported-platform
-error. This restriction applies only to MCP path-based file access: native
-Python SDK and CLI imports remain available through their own local file APIs.
-Managed research-bundle export, chunk reads, and verification use the same secure
-descriptor-relative primitives and likewise fail closed where they are absent.
-
-## Build local parsed-token artifacts
+### Build local parsed-token artifacts
 
 The writable `build_parsed_token_artifact` tool requires one explicit
 `revision_id`, `backend`, and portable `model` ID. The revision's document must
@@ -248,7 +363,7 @@ offline mode. This write tool is unavailable in `--read-only` sessions.
 The resulting artifact stores each token's surface text as well as annotations;
 treat it as sensitive corpus data when copying, backing up, or exporting it.
 
-## Read parsed-token frequency in a frozen scope
+### Read parsed-token frequency in a frozen scope
 
 The read-only `corpus_parsed_frequency_for_scope(scope_id, artifact_ids, field,
 offset=0, limit=100)` tool reads an existing immutable `ScopeSnapshot` directly;
@@ -268,7 +383,7 @@ The revision-list tool `corpus_parsed_frequency(revision_ids, artifact_ids,
 field, offset=0, limit=100)` remains distinct: it creates a scope from the
 supplied revision selection and is not exposed in `--read-only` mode.
 
-## Read dependency-pattern candidates in a frozen scope
+### Read dependency-pattern candidates in a frozen scope
 
 The read-only tool
 `corpus_dependency_patterns_for_scope(scope_id, artifact_ids, relation=None,
@@ -301,7 +416,7 @@ head_lemma=None, dependent_lemma=None, limit=100, offset=0)` tool is separate:
 it creates a scope from the supplied revision list and is unavailable in
 `--read-only` sessions.
 
-## Deterministic textual descriptors
+### Deterministic textual descriptors
 
 The writable adapter exposes `run_textual_descriptors`. It requires
 `revision_ids`, an explicit list of 1–100 unique revision IDs. One call creates
@@ -315,7 +430,7 @@ A result with no detections means only that no marker matched the selected
 inventory and language settings in the supplied scope. It does not establish
 that modality or the phenomenon is absent.
 
-## Evidence-grounded research questions
+### Evidence-grounded research questions
 
 The writable `ask_question` tool answers one question using a registered
 interpretive framework and an explicitly supplied set of document revisions.
@@ -338,7 +453,7 @@ destinations and the project's offline setting first. Credential secrets are
 never tool arguments. `ask_question` is unavailable in `--read-only` mode for
 both retrieval modes.
 
-## Import local documents
+### Import local documents
 
 The writable server provides `import_document` for one file and
 `import_documents` for an ordered batch of 1..100 paths. Each batch path is
@@ -359,7 +474,7 @@ path follows the same resolution and import-root checks as `import_document`.
 The result contains the document ID, new revision ID, status, and warnings, but
 never the source path. This tool is unavailable in `--read-only` mode.
 
-## Evidence-bound built-in skills
+### Evidence-bound built-in skills
 
 The writable server exposes two additional, explicitly scoped deterministic
 operations. Both create ordinary immutable analysis/skill runs; neither loads
@@ -400,15 +515,15 @@ status, the tool rejects the operation. These outputs are evidence-linked
 observations only: they do not classify social or discursive representation,
 interpret agency or responsibility, or infer author intention.
 
-## Native stdio
+### Native stdio
 
-For a native installation, configure the MCP host to start the executable and
-pass the project path as an argument:
+For a native installation, configure the MCP host to start the executable,
+select the previous tool set and pass the project path as arguments:
 
 ```json
 {
   "command": "/absolute/path/to/venv/bin/discourselens-mcp",
-  "args": ["--project", "/absolute/path/to/research-project"]
+  "args": ["--toolset", "full", "--project", "/absolute/path/to/research-project"]
 }
 ```
 
@@ -416,7 +531,7 @@ The host should own the process lifetime and communicate over its stdin/stdout.
 For a read-only session, add `"--read-only"` to `args`:
 
 ```json
-["--project", "/absolute/path/to/research-project", "--read-only"]
+["--toolset", "full", "--project", "/absolute/path/to/research-project", "--read-only"]
 ```
 
 `--read-only` opens the project without migrations or writes, restricts the MCP
@@ -539,7 +654,7 @@ canonical hashes, extractor and MIME type, source size, creation time, OCR
 settings, and page/paragraph counts. It never returns canonical document text
 or absolute paths.
 
-## Semantic retrieval from an existing local index
+### Semantic retrieval from an existing local index
 
 The read-only `list_semantic_indexes(scope_id, offset=0, limit=100)` tool lists
 verified local vector indexes for the revisions in an existing frozen scope.
@@ -746,7 +861,7 @@ totals and `scope_id`, while `documents` contains only the requested page. The
 serialized response is bounded to 64 KiB of UTF-8 JSON. The existing
 `corpus_dispersion` tool remains the explicit-revision-list form.
 
-## Docker stdio
+### Docker stdio
 
 Build the image separately from the host-managed MCP session, then pass the
 project as an explicit bind mount. The project mount is writable in this
@@ -766,7 +881,7 @@ docker run --rm -i \
   --user "$DISCOURSELENS_UID:$DISCOURSELENS_GID" \
   --mount "type=bind,src=$DISCOURSELENS_PROJECT_DIR,dst=/workspace/project" \
   --network none \
-  discourselens:local-checkout-a discourselens-mcp --project /workspace/project
+  discourselens:local-checkout-a discourselens-mcp --toolset full --project /workspace/project
 ```
 
 `-i` keeps stdin open; omit `-t` so Docker does not allocate a pseudo-terminal.
@@ -795,7 +910,7 @@ The same Docker invocation can be represented as generic host `command` and
     "--mount", "type=bind,src=/absolute/path/to/research-project,dst=/workspace/project",
     "--network", "none",
     "discourselens:local-checkout-a", "discourselens-mcp",
-    "--project", "/workspace/project"
+    "--toolset", "full", "--project", "/workspace/project"
   ]
 }
 ```
@@ -804,7 +919,9 @@ This is only the command/argument shape: it does not assume a host-specific
 configuration schema or environment expansion. The numeric user must be able
 to access the mounted project.
 
-### Compose option
+#### Compose option
+
+> The `mcp` and `mcp-readonly` services in `compose.yaml` call `discourselens-mcp` without `--toolset full`. They therefore start the current tool set described above, not the previous one. The `--read-only` flag still applies.
 
 The repository's `compose.yaml` has no `ports:` mapping. Its default image tag
 is `discourselens:<project-name>`, so separate checkout directories get
@@ -844,7 +961,7 @@ docker compose --profile read-only run --rm --no-deps -T mcp-readonly
 `-T` disables pseudo-TTY allocation; Compose run keeps stdin interactive by
 default. These are one-off stdio processes; `docker compose up` is not needed.
 
-## Provider credentials and network safety
+### Provider credentials and network safety
 
 Project configuration stores credential references, not secret values. For
 example, register an environment-variable name and a provider endpoint, then
@@ -880,7 +997,7 @@ corpus tools. Loopback endpoints may still be used. Disable the setting with
 `--no-enabled`. This application setting is not a replacement for OS/container
 network isolation; Docker `--network none` is the stronger no-network boundary.
 
-## What the host and its LLM can see
+### What the host and its LLM can see
 
 Stdio avoids opening a local network listener, but it is not a confidentiality
 boundary between DiscourseLens and the MCP host. The host receives every tool
@@ -898,7 +1015,7 @@ host model or put it in MCP arguments. A model request can still send the
 selected prompt/evidence to the configured provider; check the destination and
 project's offline setting before running it.
 
-## Troubleshooting
+### Troubleshooting
 
 - **“MCP requires an explicit project” / project unavailable:** pass
   `--project` with a valid project directory. In Docker, pass the in-container
@@ -930,7 +1047,7 @@ discourselens models save-preset --help
 discourselens project offline --help
 ```
 
-## Streamable HTTP for trusted clients
+### Streamable HTTP for trusted clients
 
 The optional [`compose.mcp-http.yaml`](../compose.mcp-http.yaml) runs the
 existing MCP tool registry over Streamable HTTP in read-only mode, with a
@@ -953,7 +1070,7 @@ authentication. For private ChatGPT access, use the Secure MCP Tunnel above;
 for public OAuth connectors with separate user accounts, use the Cloudflare
 bridge below.
 
-## Cloudflare Worker OAuth bridge (advanced)
+### Cloudflare Worker OAuth bridge (advanced)
 
 Use the [Cloudflare MCP OAuth bridge](../deploy/cloudflare-mcp-oauth/README.md)
 when you need a conventional public HTTPS connector with OAuth, dynamic client
@@ -971,7 +1088,7 @@ share projects with this bridge automatically. The direct external OIDC
 resource-server mode below remains a separate deployment option for an operator
 whose authorization server issues MCP audience tokens.
 
-## OAuth with an external OIDC identity provider
+### OAuth with an external OIDC identity provider
 
 The MCP adapter can validate RS256 access tokens from an existing OAuth/OIDC
 provider. It does not host the identity provider or create user accounts. The

@@ -55,3 +55,27 @@ use would require a different license arrangement for the integrated program;
 do not add a noncommercial-only license to this repository while PyMuPDF remains
 an integrated AGPL dependency without first resolving that compatibility with
 qualified counsel and Artifex.
+
+## Language models and data for text analysis
+
+The parsers are spaCy model packages. They are not part of the DiscourseLens source code and each keeps its own licence. The versions installed by the project are pinned in `uv.lock`.
+
+| Language | Package | Licence recorded | Installed by |
+|---|---|---|---|
+| Spanish | `es_core_news_md` | GPL-3.0 | group `models` |
+| English | `en_core_web_md` | MIT | group `models` |
+| Catalan | `ca_core_news_md` | GPL-3.0 | group `models` |
+| Portuguese | `pt_core_news_sm` | CC BY-SA 4.0 | group `models` |
+| French | `fr_core_news_sm` | LGPL-LR | group `models` |
+| German | `de_core_news_sm` | MIT | group `models` |
+| Italian | `it_core_news_sm` | CC BY-NC-SA 3.0 | group `models-noncommercial`, only if you ask for it |
+
+The Docker image installs the group `models`. Anyone who distributes the image distributes these packages and must keep their notices and meet their terms.
+
+**Italian.** Its licence forbids commercial use. That restriction is incompatible with what the AGPL allows, so the model is not bundled, not in the image and not installed by default. Install it yourself, with `uv sync --group models-noncommercial` added to your usual options, only for a non-commercial use.
+
+**Word frequencies.** The comparison with general language uses `wordfreq`: its code is Apache-2.0 and its data are CC BY-SA 4.0. Keep the attribution and share adaptations of the data under the same terms.
+
+**Discourse-form lists.** The Spanish and English lists in `src/discourselens/linguistics/lexicons/` are part of this repository.
+
+These licences were recorded during a review in December 2026. Check the licence file shipped with the exact version you install or redistribute. This page is not legal advice.

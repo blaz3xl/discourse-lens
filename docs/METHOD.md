@@ -1,0 +1,206 @@
+# How DiscourseLens analyses a text
+
+This guide is for linguists. It says what theory the program follows, what happens in each stage of a study, what the program checks by itself and what only you can check. Spanish version: [METODO.es.md](METODO.es.md). The literature behind these decisions is reviewed, in Spanish, in [research/REVISION.es.md](research/REVISION.es.md).
+
+## In one paragraph
+
+A study is a fixed sequence of tasks. An analyst does the reading: a language model you connect, or an assistant such as Claude or ChatGPT through [MCP](MCP_SETUP.md). The program splits the text, states each task, checks that quotations are in the text, computes every table and stores the results. You decide the question and the context, review the coded passages and answer for the conclusions.
+
+## The theory and why
+
+### Van Dijk: discourse, cognition and society
+
+The frame is the sociocognitive approach of Teun A. van Dijk. Discourse and society are not related directly, but through what people know and believe. The program keeps three things apart:
+
+- **Ideology**: basic beliefs shared by a group.
+- **Attitude**: the group's opinion on one issue, such as immigration or taxes.
+- **What the text says**: propositions, each tied to a passage.
+
+A study first builds a **context model**: genre, date, place, occasion, the action the text performs, who speaks and in which role, to whom, with what goals and what knowledge is taken for granted. Each item is marked with its origin: the text says it, you supplied it, a source says it, or it is the analyst's unverified background knowledge. What cannot be known is listed as unknown.
+
+The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. All four cells must be filled, even to say that one is empty. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
+
+### Practical argumentation
+
+Political texts argue for doing something. For three to six main arguments, the analyst writes down the claim, circumstances, goal, value, means, warrant and weakest premise. This follows the premise scheme of Fairclough and Fairclough. Their critical questions are not run one by one: the weakest premise stands in for them.
+
+### Social actors
+
+Every proposition records its actors: name as used in the text, side (Us, Them, third, unassigned), role and evaluation from −2 to 2. Devices such as actor description, categorisation, agent omission and nominalisation are coded too. The parser adds the grammatical side: how often each actor acts or is acted upon. This is inspired by van Leeuwen's work on social actors, but it is **not** van Leeuwen's full network. Nor does the program code the four types of legitimation; it only marks legitimation and delegitimation as devices.
+
+### Topoi with their warrant
+
+A topos is a general rule that lets an argument pass from data to conclusion. Here a topos label alone is not accepted. It needs the data, the warrant (the "if…, then…" rule) and the conclusion. If one is missing, the program removes the topos. The list of names is closed (danger, burden, law, history and others).
+
+## The stages of a study
+
+| Stage | What the analyst does | What the program checks |
+|---|---|---|
+| 1. Context | Builds the context model from the list of documents, your notes and the opening of the text | The shape of the answer |
+| 2. Coding | Codes every segment: literal quotation, proposition, voice, speech act, actors, schema category, square cell, issue, implicit meaning, devices, topos, alternative wording, salience | Quotations, devices, topoi and uncovered stretches |
+| 3. Second coding | Codes one segment in five again (not in MCP studies) | Compares both codings |
+| 4. Actors and issues | Groups names that refer to the same actor or issue and writes searches for each actor | That the searches are valid |
+| 5. Findings | Writes 8 to 12 claims about how the text builds its version of reality | At least five findings, three levels, two passages each, an alternative, a function and a rival reading |
+| 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | All slots and cells; a rival ideology; a "central" ideology needs four passages from at least two thirds of the text |
+| 7. Silences and surprises | Proposes what is missing but could be expected, with searches that would find it | Runs those searches on the documents |
+| 8. Critical examination | Tries to prove each finding, ideology, relation and silence wrong: keep, revise or drop | That every item gets a verdict |
+| 9. Report | Writes five sections: context and thesis; actors and agency; strategies and argumentation; ideological configuration; silences, counter-evidence and conclusion | Cited identifiers, length, number of citations, figures, empty formulas, excess hedging, devices named without explanation, piles of quotations |
+| 10. Hypothesis | Only if you gave one: confronts it with the finished analysis | Cited identifiers |
+
+The quality checks are fixed rules. When an answer fails them, it comes back once with the reasons. The second answer is accepted, and the defects that remain are written into the report. These rules catch habits of weak analysis. They do not judge whether an analysis is good.
+
+Points worth knowing:
+
+- **Segments** are about 5,000 characters, cut between paragraphs or sentences. By default at most 80 are read. A longer corpus is sampled at regular intervals, and the report states how much was read.
+- **The examination** is done by the same model, or the same assistant, that wrote the analysis. It is a second look, not an independent judge. In an MCP study it happens in the same conversation.
+- **Silences**: the program counts the matches of each proposed search and shows the counts to the examiner. It does not delete a silence by itself. Read the counts before repeating that something is absent.
+- **Comparison**: without comparison documents, keywords are measured against general frequency lists. Claims about what is distinctive or missing are then weaker.
+
+## How a quotation is verified
+
+For each coded proposition the program looks for the quotation inside its segment.
+
+- It compares letters and digits only. Case, spacing, punctuation and line breaks are ignored. Words are not: a changed, added or skipped word fails.
+- The match must begin and end at word boundaries and have at least six letters or digits.
+- What is stored and shown is the text of the document, not the analyst's copy.
+- A quotation that is not found is returned once for correction. If it fails again it is discarded and counted in the report.
+- A device whose exact form is not in the segment is discarded.
+- If a third or more of a long segment has no proposition, the analyst is asked once to read that stretch.
+
+In the report, each reference such as [P3.7] leads to the literal passage with its page or paragraph. P3.7 is the seventh proposition stored for segment 3.
+
+**What this does not prove.** The words are in the text. It does not follow that the paraphrase is faithful, that the implicit meaning is really there, that the voice is right (the author's or a quoted one) or that the interpretation holds. Those are yours to check.
+
+## How the hypothesis is withheld
+
+The hypothesis you enter is not included in any task until the analysis and the report are written. Only then is it confronted with them, with one of four verdicts: holds, holds in part, contradicted, cannot be decided with this text.
+
+This protects the program's tasks, not your conversation. If you tell the assistant your hypothesis in the chat, or ask it to create the study with the hypothesis, the assistant has seen it. For a blind reading, create the study in the studio and then let an assistant in a new conversation work on it, or do not state a hypothesis until the end. Your research question, unlike the hypothesis, is shown during coding.
+
+## The second coding
+
+When a connected model runs the study, one segment in five (at least two, in studies with three or more segments) is coded again from scratch. The program pairs the propositions of both codings that overlap in the text and reports:
+
+- **detection**: how many propositions both codings found;
+- for voice, speech act, schema category and square cell (when at least five pairs exist): percentage agreement, Krippendorff's alpha and Gwet's AC1.
+
+It measures whether the same method gives the same result twice. It does **not** measure whether the coding is right: one model can repeat the same error with great consistency. It is not inter-coder reliability between people. For that, code a sample yourself, blind, and compare.
+
+The second coding does not exist in MCP studies, because the assistant would see its own first coding. The comparison uses the propositions as they are now, so your corrections change the figures. Record them before you review.
+
+## What the statistics are and are not
+
+All figures are computed by the program, never by the model. The essay is checked against them: a number of two or more characters that appears in no table, quotation, context item or note of yours is flagged.
+
+Two kinds of figures must not be confused:
+
+1. **Counts of the coding** (actors, evaluations, devices, topoi, voices, the Us/Them contrast). The arithmetic is exact. The labels behind it are a model's judgements. Review them before quoting the figures.
+2. **Counts of the text** (frequencies, keywords, collocations, concordances, grammar). They do not depend on the model. They do depend on the parser, the lists and the quality of the extracted text.
+
+A figure is a reason to read, not a finding. In particular:
+
+- A significance test assumes independent observations. Words in a text are not.
+- With a single text, figures are descriptive. They say nothing about a discourse or a population.
+- Effect size (Log Ratio) says how big a difference is. G² only says how much evidence there is that it is not chance.
+- Readability formulas count word and sentence length. They say nothing about ideology or comprehension.
+- Grammar marks for evaluation, metaphor, topos, mitigation and disclaimers are candidates to be read, not findings.
+- Odds ratios, cut-off points and survival curves describe association in your texts. The outcome must have been judged independently of the features.
+
+In the program, each measure comes with its name, formula, how to read it, a caution and a source.
+
+## The screen and the markers
+
+Analysing a text well takes time. With many texts it helps to know which to start with. The program offers two aids, modelled on clinical nutrition: a short questionnaire, like those that detect the risk of malnutrition, and measures that are computed, like a blood test.
+
+### Twelve questions
+
+Each question is answered with 0, 1 or 2 points, or “not applicable”: labelled groups, Us and Them, negative traits of a group, dehumanisation, visible and hidden agents, acts versus character, evaluation presented as information, missing voices, blame, threat, what is taken for granted, and the speaker's power. You can answer, or a connected model, or an assistant through MCP.
+
+- **Every point carries its evidence.** It needs a literal quotation, which the program looks up in the text. For “missing voices” and “the speaker's power” a note is enough, because the evidence is an absence or lies outside the text.
+- **The sum ranks texts.** It does not measure a hidden trait or say that a text is racist, manipulative or ideological. With fewer than eight applicable questions it is not compared.
+- **There is no cut-off.** Once you have fully analysed at least ten texts that deserved it and ten that did not, the program looks for the cut-off in yours (under “Does it work?”). That cut-off holds for your kind of texts.
+- **Agreement is measured.** If two people screen the same texts, the program computes Krippendorff's alpha for each question. A model's answers that you have corrected do not count, because they no longer belong to either of you.
+
+### Ten markers
+
+They are proportions anyone can recount: so many cases out of so many occasions. Each has its confidence interval and examples with their place in the text. With fewer than ten occasions it is not assessed. If you choose comparison texts, you will see whether the value is usual among them: 20 are needed, and 120 make it more solid. By default, quotations of five words or more are not counted, because they are someone else's.
+
+### What has been tested
+
+The markers were tested on two public corpora in English labelled by people: 1,193 news articles judged partisan or not (SemEval-2019, task 4) and 351 articles with their propaganda passages marked (SemEval-2020, task 11). The AUC is the probability that a partisan text has a higher value than one that is not; 0.5 is chance. The last column says how many times more often the marker appears inside labelled propaganda than in the text as a whole.
+
+| Marker | AUC in 600 articles from new outlets (95% CI) | Inside labelled propaganda (95% CI) |
+|---|---|---|
+| Loaded words | 0.71 (0.67-0.75) | 1.7 (1.6-1.9) |
+| Groups with an adjective | 0.66 (0.59-0.73) | 1.5 (1.3-1.7) |
+| Certainty without a source | 0.64 (0.56-0.72) | 1.4 (1.2-1.7) |
+| Sentences with we or they | 0.63 (0.58-0.68) | 1.2 (1.1-1.3) |
+| Groups named as a block | 0.57 (0.46-0.68) | 1.1 (0.9-1.2) |
+| Dehumanising images | 0.54 (0.45-0.63) | 1.9 (1.2-2.5) |
+| Actions turned into nouns | 0.53 (0.49-0.58) | 1.1 (1.0-1.2) |
+| Actions without an agent | 0.42 (0.37-0.48) | 1.0 (0.9-1.1) |
+| Actors with a name or an office | 0.42 (0.37-0.47) | 0.7 (0.6-0.7) |
+| Negative evaluation near groups | 0.34 (0.17-0.52), only 49 texts | 2.0 (1.7-2.2) |
+
+Three lessons:
+
+1. **Leaving out the agent does not give a text away.** That marker and the one for actions turned into nouns mostly follow genre. Use them to compare how one text treats different actors.
+2. **Length misleads.** In that corpus partisan texts are longer, and length alone reaches an AUC of 0.72. Compare texts of similar length.
+3. **The questions separate better than the markers.** In 60 of those articles, paired by length, the score of the screen reached an AUC of 0.86 (0.76-0.96), and loaded words 0.71.
+
+Two language models screened those 60 articles without knowing their origin or label. They agreed well on the total (intraclass correlation 0.88; 0.77-0.94) and only provisionally on the questions (alpha 0.76). “Missing voices” (0.45) and “the speaker's power” (0.37) are the least reliable. Without those two questions the result does not change (AUC 0.86).
+
+In 48 texts in Spanish (political speeches, news and encyclopaedia articles), the same raters agreed equally well on the total (0.91; 0.83-0.94) and the score separated the speeches from the rest (AUC 0.94; 0.84-1.00). It is an easy contrast, because genre changes too. “Missing voices” was not reliable in Spanish (alpha 0.06): take that point as a note, not as a measure.
+
+**What is missing.** Being partisan is not the same as deserving a critical analysis. Nobody has yet compared the screen with the judgement of discourse analysts or measured agreement between people. The models may also have seen those public corpora in training. Until that validation is done, use the score to order your reading, not to conclude.
+
+## Reviewing and correcting
+
+Review before you cite. The minimum is every passage cited in the report.
+
+- **Each proposition** can be accepted, edited or rejected, with a note. You can change the labels and the paraphrase, not the quotation. Rejected propositions leave the tables and every later task.
+- **Text already written does not change by itself.** After a correction, discard the stage you want redone (from actors and issues onwards, or one report section). That stage and all that follow are redone. Context and coding cannot be reopened this way: for that, start a new study.
+- **The report** says how many propositions were accepted, edited and rejected, or that nobody reviewed them. It lists the discarded interpretations with the objection.
+- **Export** as Markdown, HTML, DOCX or PDF.
+
+Through MCP, ask the assistant to record your decision (tool `review_proposition`). Reopening a stage is done in the studio.
+
+## Editing the instructions
+
+The analyst works from eleven texts: role, context, coding, actors and issues, findings, ideology, silences, critical examination, report writing, hypothesis and screen. You can edit each one, per language, and restore the original. Edits are kept in your workspace, apply to tasks not yet done and are named in the report.
+
+The shape of the answers, the closed lists of codes and the automatic checks cannot be edited from the program. An edited instruction can ask for more than the checks allow for, so test a change on a short text first. The originals are in `src/discourselens/locales/<language>/instructions/`.
+
+## Known limits
+
+**Languages.** The interface, instructions and reports exist in Spanish and English. Text analysis depends on the language:
+
+| Language | Parser in the standard web image | Discourse-form lists |
+|---|---|---|
+| Spanish, English | yes | yes |
+| Catalan, Portuguese, French, German | yes | yes, not reviewed by native speakers |
+| Italian | optional, installed separately (non-commercial licence) | yes, not reviewed by native speakers |
+| Dutch, Swedish | not included; you can install one | no |
+
+Without discourse-form lists, modality, presupposition, evidentiality and similar marks are not located, and grammar figures are incomplete. Without a parser, there are only word forms and sentences: no lemmas, word sketches or actor roles. No accuracy figures for these parsers on your genre are provided here. Parsers make mistakes, above all with old texts, speech and unusual layouts.
+
+**Categories are coded by a model that no study has validated.** We know of no validation of automatic coding of topoi, of this scheme as a whole, or of Spanish critical discourse analysis of this kind. Published work finds models stronger on general structure than on fine cases such as euphemism. Treat every label as a proposal.
+
+**PDF.** The program reads the text layer. Columns, footnotes, tables, boxes and headers can end up out of order or mixed into sentences. Scanned pages need OCR, which must be installed and requested. Read the document inside the program before analysing it.
+
+**Not analysed.** Images, typography, layout, sound, production and reception. No claim about effects on readers follows from a text analysis.
+
+**Privacy.** With a connected model or an assistant, the text leaves your machine and goes to that provider. Do not use them for material you may not share.
+
+## Describing the method in a paper
+
+State what was done, by whom and with what. Take the details from the report and your notes. A model to adapt:
+
+> We analysed [corpus: documents, dates, size] with DiscourseLens [version or commit], following a sociocognitive approach (van Dijk) with reconstruction of practical arguments and topoi. The text was split into [n] segments, of which [n] were coded ([percentage]). Coding and synthesis were carried out by [model or assistant, exact version, dates] using the program's instructions [unchanged / modified as follows]. The program verified that each quotation appears in the source. [We] reviewed [n] propositions: [n] accepted, [n] edited and [n] rejected. [A second automatic coding of n segments matched x % of propositions; this indicates stability, not validity.] [A person coded a blind sample of n segments; agreement was α = x.] The hypothesis was [withheld until the analysis was complete / not withheld]. Frequencies and keywords were computed with [measure, reference, thresholds].
+
+Also:
+
+- Publish or deposit the instructions, the question, the context notes and the coded propositions, if the rights allow it.
+- Report what you did not analyse and the rival readings you considered.
+- Do not present model consistency as reliability, or automatic verification of quotations as verification of the analysis.
+- Follow your journal's policy on declaring the use of language models.
