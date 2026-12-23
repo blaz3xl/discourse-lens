@@ -14,6 +14,7 @@ from discourselens.linguistics.corpus_lab import (
     choose,
     compare_query,
     concordance,
+    consecutive,
     feature_table,
     keyness,
     when,
@@ -153,3 +154,18 @@ def test_a_sample_of_passages_is_spread_over_the_texts():
 ])
 def test_dates_are_read_as_people_write_them(written, read):
     assert when(written) == read
+
+
+@pytest.mark.parametrize(("before", "after", "follow"), [
+    (["2017", "2018"], ["2019", "2020"], True), (["2017", "2019"], ["2018", "2020"], False), (["2019-03-01", "2019-04-30"], ["2019-05-02"], True),
+    (["2019-05-02", "2019-06"], ["2019-03", ""], True), (["2017", "2019-05-03"], ["2019-10", "2021"], True), (["2018", "2019"], ["2019-05", "2020"], False),
+    (["2018"], ["", ""], False),
+])
+def test_groups_that_follow_each_other_in_time_are_recognised(before, after, follow):
+    groups: dict[str, list[Any]] = {
+        name: [SimpleNamespace(revision_id=f"{name}{i}") for i in range(len(found))] for name, found in (("a", before), ("b", after))
+    }
+    written = {f"{name}{i}": date for name, found in (("a", before), ("b", after)) for i, date in enumerate(found)}
+    dates = {revision: date for revision, value in written.items() if (date := when(value))}
+    assert consecutive(groups, dates) is follow
+    assert not consecutive({"a": groups["a"]}, dates)

@@ -310,6 +310,7 @@
   "collinear": "Dos rasgos dicen lo mismo o uno no varía. Quita uno.",
   "no_event": "El suceso no ocurre en ningún texto.",
   "small_group": "Hay grupos con menos de 5 textos: el resultado es solo descriptivo.",
+  "periods": "Los grupos van uno detrás de otro en el tiempo. Los textos de fechas cercanas se parecen entre sí, así que la prueba entre grupos parece más firme de lo que es. Además, un cambio que ya venía de antes puede parecer obra de la fecha que los separa.",
   "lengths_differ": "Los textos tienen longitudes muy distintas. En uno largo hay más sitio para que algo aparezca, así que parte de la diferencia puede deberse a la longitud.",
   "in_sample": "El corte se eligió con estos mismos textos: su acierto será algo menor con textos nuevos.",
   "marker_not_diagnosis": "Un marcador dice que algo es frecuente, no por qué. Lee los ejemplos antes de interpretarlo.",

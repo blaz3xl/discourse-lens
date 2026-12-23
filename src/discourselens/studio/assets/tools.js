@@ -1,7 +1,7 @@
 /** The tools of the laboratory: their fields, what is sent and how the answer is shown. */
 
-import { SERIES, barcode, bars, intervals, map, opposed, roc, spread, strips, survivalCurves, tree } from "./charts.js";
-import { LANG, capital, code, codeKeys, copy, csv, documentBy, fixed, h, lab, link, num, percent, pvalue, quiet, save, selection, signed, t, table, tn } from "./core.js";
+import { SERIES, barcode, bars, intervals, map, opposed, roc, spread, strips, survivalCurves, timeline, tree } from "./charts.js";
+import { LANG, capital, code, codeKeys, copy, csv, dated, documentBy, fixed, h, lab, link, num, percent, pvalue, quiet, save, selection, signed, t, table, tn } from "./core.js";
 import { showMarkers } from "./markers.js";
 import { describeTable, rolesTable } from "./views.js";
 
@@ -29,6 +29,13 @@ const summary = (...content) => h("p", { class: "summary" }, ...content);
 
 const col = (key, value, extra = {}) => ({ label: t(`lab.col.${key}`), value, ...extra });
 const amount = (key, value, digits = 0) => col(key, value, { number: true, show: (r) => num(value(r), digits, digits) });
+/** As much of a date as is known, so that it can be sorted. */
+const moment = (of) => col("date", (r) => of(r)?.filter(Boolean).map((n) => String(n).padStart(2, "0")).join("-") ?? null, { show: (r) => (of(r) ? dated(of(r)) : "—") });
+/** The same rates by date. With fewer than three dates there is no course to see. */
+function course(series, name) {
+  const found = series.map(({ label, rates, texts, dates }) => ({ label, points: rates.map((value, i) => ({ value, name: texts[i], date: dates[i] })).filter((p) => p.date) })).filter((s) => s.points.length);
+  return new Set(found.flatMap((s) => s.points.map((p) => p.date.join()))).size > 2 && timeline(found, { title: t("chart.timeline"), note: t("chart.timeline_note"), name, axis: t("lab.col.pmw") });
+}
 
 const attributes = () => ["lemma", "form", "lemma_pos"].map((key) => [key, t(`lab.attribute.${key}`)]);
 const FILTERS = [
@@ -151,8 +158,9 @@ export const TOOLS = {
   distribution: {
     group: "words", fields: [{ key: "queries", kind: "queries", default: [{ label: "", query: "" }, { label: "", query: "" }], help: "queries" }], build: (v) => ({ queries: named(v.queries) }),
     show: (r, context) => [barcode(r, { title: t("tool.distribution.chart"), note: t(r.texts.length > 1 ? "tool.distribution.note_many" : "tool.distribution.note_one"), name: "distribution" }),
+      course(r.series.map((s) => ({ label: s.label, rates: s.pmw, texts: r.texts, dates: r.dates })), "distribution-by-date"),
       table({ caption: t("tool.distribution.totals"), name: "distribution-totals", rows: r.series, columns: [col("search", (s) => s.label, { show: (s) => examples(s.label, s.query, context) }), amount("f", (s) => s.total), r.texts.length > 1 && amount("range", (s) => s.range), col("dp", (s) => s.dp, { number: true, show: (s) => num(s.dp, 2, 2) })] }),
-      r.texts.length > 1 && table({ caption: t("tool.distribution.table"), name: "distribution", rows: r.series.flatMap((s) => r.texts.map((text, i) => ({ s, text, i }))), columns: [col("search", ({ s }) => s.label, { show: ({ s }) => examples(s.label, s.query, context) }), col("document", (x) => x.text), amount("f", ({ s, i }) => s.counts[i]), amount("pmw", ({ s, i }) => s.pmw[i], 1)] })],
+      r.texts.length > 1 && table({ caption: t("tool.distribution.table"), name: "distribution", rows: r.series.flatMap((s) => r.texts.map((text, i) => ({ s, text, i }))), columns: [col("search", ({ s }) => s.label, { show: ({ s }) => examples(s.label, s.query, context) }), col("document", (x) => x.text), r.dates.some(Boolean) && moment(({ i }) => r.dates[i]), amount("f", ({ s, i }) => s.counts[i]), amount("pmw", ({ s, i }) => s.pmw[i], 1)] })],
   },
   describe: { group: "words", auto: true, show: (r) => [describeTable(r), r.texts.some((x) => x.unknown_words) && table({ caption: t("describe.unknown"), name: "unlisted", rows: r.texts.filter((x) => x.unknown_words), columns: [col("document", (x) => x.document), amount("f", (x) => x.unknown_words), col("examples", (x) => x.unknown_examples.join(", "))] })] },
 
@@ -211,9 +219,12 @@ export const TOOLS = {
     group: "compare", fields: [word(), { key: "groups", kind: "groups", default: { names: [], of: {} } }], build: (v, context) => ({ query: v.query, groups: inside(context, groupsOf(v)) }),
     show: (r, context) => [r.log_ratio !== undefined && summary(t("tool.compare.summary", { a: r.groups[0].group, b: r.groups[1].group, ratio: num(2 ** Math.abs(r.log_ratio), 1, 1), more: r.groups[r.log_ratio >= 0 ? 0 : 1].group }), r.text_test && ` ${verdict("compare", r.text_test.p < 0.05, r.text_test.least)}`),
       strips(r.groups, { title: t("tool.compare.chart"), note: t("tool.compare.note"), name: "groups", axis: t("lab.col.pmw") }),
+      course(r.groups.map((g) => ({ label: g.group, rates: g.rates, texts: g.documents, dates: g.dates })), "groups-by-date"),
       table({ caption: t("tool.compare.table"), name: "groups", rows: r.groups, columns: [col("group", (x) => x.group), amount("texts", (x) => x.texts), amount("f", (x) => x.f), amount("words", (x) => x.tokens), amount("pmw", (x) => x.pmw, 1), amount("mean_rate", (x) => x.mean_rate, 1), col("interval", (x) => x.interval?.[0] ?? null, { number: true, show: (x) => (x.interval ? `${num(x.interval[0], 1)}; ${num(x.interval[1], 1)}` : "—") })] }),
       r.log_ratio !== undefined && results([[t("lab.col.log_ratio"), signed(r.log_ratio)], [t("lab.col.g2"), fixed(r.g2)], ...(r.text_test ? [[t("lab.col.p_texts"), pvalue(r.text_test.p)], [t("lab.col.p_permutation"), pvalue(r.text_test.permutation_p)], [t("lab.col.cliff"), signed(r.text_test.cliffs_delta)]] : [])]),
-      !r.text_test && h("p", { class: "notice" }, t("tool.compare.few")), h("p", {}, examples(t("lab.see_passages"), r.query, context))],
+      !r.text_test && h("p", { class: "notice" }, t("tool.compare.few")),
+      table({ caption: t("tool.compare.texts"), name: "texts", rows: r.groups.flatMap((g) => g.documents.map((document, i) => ({ document, group: g.group, date: g.dates[i], rate: g.rates[i] }))), columns: [col("document", (x) => x.document), col("group", (x) => x.group), r.groups.some((g) => g.dates.some(Boolean)) && moment((x) => x.date), amount("pmw", (x) => x.rate, 1)] }),
+      h("p", {}, examples(t("lab.see_passages"), r.query, context))],
   },
   markers: {
     group: "compare", auto: true, fields: [{ key: "reference", kind: "picks", others: true, default: [], help: "usual" }, { key: "focus", kind: "text", default: "", optional: true, help: "focus" }, { key: "quotations", kind: "check", default: false, help: "quotations" }],

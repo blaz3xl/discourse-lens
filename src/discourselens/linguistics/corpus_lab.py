@@ -14,6 +14,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from functools import lru_cache
+from itertools import pairwise
 from typing import Any
 
 from ..locales import LocalizedError, languages
@@ -95,6 +96,15 @@ def when(value: str) -> tuple[int, int, int] | None:
         if month > 12:
             month, day = day, month
     return (int(year[0]), month, day if day <= 31 else 0) if 0 < month <= 12 else (int(year[0]), 0, 0)
+
+
+def consecutive(groups: Mapping[str, Sequence[AnnotatedText]], dates: Mapping[str, tuple[int, int, int]]) -> bool:
+    """Whether the groups come one after the other in time. A date that only says the year may be any day of it."""
+    known = [[dates[t.revision_id] for t in texts if t.revision_id in dates] for texts in groups.values()]
+    if len(known) < 2 or not all(known):
+        return False
+    spans = sorted((min((y, m or 1, d or 1) for y, m, d in group), max((y, m or 12, d or 31) for y, m, d in group)) for group in known)
+    return all(before[1] < after[0] for before, after in pairwise(spans))
 
 
 # --------------------------------------------------------------------------- #
@@ -610,8 +620,10 @@ def _clause_index(text: AnnotatedText) -> tuple[dict, dict]:
 # --------------------------------------------------------------------------- #
 
 
-def distribution(texts: Sequence[AnnotatedText], queries: Mapping[str, str]) -> dict[str, Any]:
-    """Where each query occurs: relative positions for a barcode, counts per text."""
+def distribution(
+    texts: Sequence[AnnotatedText], queries: Mapping[str, str], dates: Mapping[str, tuple[int, int, int]] | None = None,
+) -> dict[str, Any]:
+    """Where each query occurs: relative positions for a barcode, counts per text and the date of each one."""
     _require(texts)
     if not queries or len(queries) > 12:
         raise LocalizedError("lab.queries")
@@ -630,11 +642,12 @@ def distribution(texts: Sequence[AnnotatedText], queries: Mapping[str, str]) -> 
                        "pmw": [round(r, 1) for r in rates], "positions": positions,
                        "range": stats.range_count(counts), "dp": _round(dp[1] if dp else None),
                        "juilland_d": _round(stats.juilland_d(rates))})
-    return {"texts": [_label(t) for t in texts], "sizes": sizes, "series": series, "methods": ["dp"]}
+    return {"texts": [_label(t) for t in texts], "dates": [(dates or {}).get(t.revision_id) for t in texts], "sizes": sizes, "series": series,
+            "methods": ["dp"]}
 
 
 def compare_query(
-    groups: Mapping[str, Sequence[AnnotatedText]], query: str,
+    groups: Mapping[str, Sequence[AnnotatedText]], query: str, dates: Mapping[str, tuple[int, int, int]] | None = None,
 ) -> dict[str, Any]:
     """Rate of one query in two or more groups of texts, one value per text."""
     if len(groups) < 2:
@@ -651,6 +664,7 @@ def compare_query(
         rows.append({"group": name, "texts": len(texts), "f": sum(counts), "tokens": sum(sizes),
                      "pmw": round(stats.per_million(sum(counts), sum(sizes)), 1),
                      "mean_rate": round(sum(rates) / len(rates), 1), "rates": [round(r, 1) for r in rates],
+                     "documents": [_label(t) for t in texts], "dates": [(dates or {}).get(t.revision_id) for t in texts],
                      "interval": [round(v, 1) for v in interval] if interval else None})
     result: dict[str, Any] = {"query": query, "groups": rows, "methods": ["log_ratio", "text_test"]}
     if len(rows) == 2:

@@ -99,6 +99,10 @@ class Workspace:
             raise LocalizedError("workspace.groups")
         return {str(name).strip(): self.texts(members) for name, members in groups.items()}
 
+    def dates(self) -> dict[str, tuple[int, int, int]]:
+        """When each text was published, for those whose details say it."""
+        return {d["revision_id"]: found for d in self.documents() if (found := corpus_lab.when(d["details"].get("date", "")))}
+
     def studies(self) -> list[dict[str, Any]]:
         return [s for s in self.engine.studies() if self.only is None or set(s["revision_ids"]) <= set(self.only)]
 
@@ -169,7 +173,7 @@ class Workspace:
         return corpus_lab.word_sketch(self.texts(documents), **options)
 
     def _lab_distribution(self, documents, **options):
-        return corpus_lab.distribution(self.texts(documents), **options)
+        return corpus_lab.distribution(self.texts(documents), **options, dates=self.dates())
 
     def _lab_grammar(self, documents):
         return grammar_profile(self.texts(documents))
@@ -203,11 +207,19 @@ class Workspace:
         return markers(self.texts(documents), self.texts(reference) if reference else (), [str(f) for f in focus or () if str(f).strip()],
                        quotations=bool(quotations))
 
+    def _in_time(self, found: dict[str, Any], groups: Mapping[str, Sequence[AnnotatedText]]) -> dict[str, Any]:
+        """With a warning when the groups are periods: texts of nearby dates are not independent of each other."""
+        if corpus_lab.consecutive(groups, self.dates()):
+            found.setdefault("warnings", []).append("periods")
+        return found
+
     def _lab_compare(self, documents, groups, query):
-        return corpus_lab.compare_query(self.groups(groups), query)
+        found = self.groups(groups)
+        return self._in_time(corpus_lab.compare_query(found, query, self.dates()), found)
 
     def _lab_features(self, documents, groups=None):
-        return corpus_lab.feature_table(self.groups(groups) if groups else {"": self.texts(documents)})
+        found = self.groups(groups) if groups else {"": self.texts(documents)}
+        return self._in_time(corpus_lab.feature_table(found), found)
 
     def _lab_choose(self, documents, reference=None, by="", language=None, **draws):
         """Texts to read closely, with the sentence that says how they were chosen."""
@@ -251,7 +263,7 @@ class Workspace:
 
     def _lab_first_occurrence(self, documents, query, groups=None, axis="words"):
         found = self.groups(groups) if groups else {"": self.texts(documents)}
-        return outcome_lab.first_occurrence(found, query, axis)
+        return self._in_time(outcome_lab.first_occurrence(found, query, axis), found)
 
     def _lab_survival(self, documents, times, events, groups):
         return outcome_lab.survival(times, events, groups)

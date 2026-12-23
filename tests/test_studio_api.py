@@ -133,6 +133,20 @@ def test_texts_of_one_origin_are_pointed_out(client):
     assert "same_origin" in client.post("/api/studio/lab/outcome", json=body).json()["warnings"]
 
 
+def test_groups_that_are_periods_come_with_their_dates_and_a_warning(client):
+    documents = client.get("/api/studio/workspace").json()["documents"]
+    groups = {"groups": {"a": [documents[0]["id"]], "b": [documents[1]["id"]]}, "query": "@barrio"}
+    for dates, warned in ((("2019-03", "2020"), True), (("2019", "2019"), False)):
+        for document, date in zip(documents, dates, strict=True):
+            client.put(f"/api/studio/documents/{document['document_id']}/details", json={"date": date})
+        found = client.post("/api/studio/lab/compare", json={"options": groups}).json()
+        assert ("periods" in found.get("warnings", ())) is warned
+        for tool, options in (("features", {"groups": groups["groups"]}), ("first_occurrence", groups)):
+            assert ("periods" in client.post(f"/api/studio/lab/{tool}", json={"options": options}).json().get("warnings", ())) is warned
+        spread = client.post("/api/studio/lab/distribution", json={"options": {"queries": {"a": "@barrio"}}}).json()
+        assert spread["dates"] == [d for g in found["groups"] for d in g["dates"]] == ([[2019, 3, 0], [2020, 0, 0]] if warned else [[2019, 0, 0]] * 2)
+
+
 def test_the_choice_of_texts_comes_with_the_sentence_that_explains_it(client, root, monkeypatch):
     def choose(**options):
         return client.post("/api/studio/lab/choose", json={"options": options})

@@ -81,6 +81,10 @@ def build_server(
         known = catalog(locale, "methods")
         return "\n".join([f"\n{say('method')}:", *(f"- {known[m]['name']}: {known[m]['reads']} {known[m]['caution']}" for m in methods if m in known)])
 
+    def figures(found: dict[str, Any]) -> str:
+        warnings = [labels(locale, "warnings")[code] for code in found.pop("warnings", ())]
+        return "\n".join([json.dumps(found, ensure_ascii=False, indent=1)[:PART_CHARS], *(f"- {w}" for w in warnings), reading(found.get("methods", ()))])
+
     # Documents ----------------------------------------------------------- #
 
     @tool()
@@ -210,8 +214,7 @@ def build_server(
     @tool()
     def compare_groups(groups: dict[str, list[str]], query: str = "") -> str:
         with opened() as w:
-            found = w.lab("compare", None, groups=groups, query=query) if query.strip() else w.lab("features", None, groups=groups)
-        return json.dumps(found, ensure_ascii=False, indent=1)[:PART_CHARS] + "\n" + reading(found.get("methods", ()))
+            return figures(w.lab("compare", None, groups=groups, query=query) if query.strip() else w.lab("features", None, groups=groups))
 
     @tool()
     def describe_texts(documents: list[str] | None = None, features: bool = False, style: bool = False) -> str:
@@ -238,9 +241,7 @@ def build_server(
     def statistics(kind: Literal["two_by_two", "outcome", "cutoff", "first_occurrence", "survival", "agreement"], data: dict[str, Any],
                    documents: list[str] | None = None) -> str:
         with opened() as w:
-            found = w.lab(kind, documents, **data)
-        warnings = [labels(locale, "warnings")[code] for code in found.pop("warnings", ())]
-        return "\n".join([json.dumps(found, ensure_ascii=False, indent=1)[:PART_CHARS], *(f"- {w}" for w in warnings), reading(found.get("methods", ()))])
+            return figures(w.lab(kind, documents, **data))
 
     # Critical analysis --------------------------------------------------- #
 

@@ -78,6 +78,17 @@ async def test_laboratory_tools_answer_with_text(root):
 
 
 @pytest.mark.anyio
+async def test_groups_that_are_periods_are_explained(root):
+    with Project.open(root) as project:
+        for document, date in zip(Workspace(project).documents(), ("2019", "2020"), strict=True):
+            project.set_document_metadata(document["document_id"], "date", date)
+    async with Client(build_server(lambda: root, language="en")) as client:
+        for query in ("@barrio", ""):
+            _, body = await _call(client, "compare_groups", groups={"a": ["barrio"], "b": ["otro"]}, query=query)
+            assert catalog("en", "codes")["warnings"]["periods"] in body
+
+
+@pytest.mark.anyio
 async def test_mistakes_come_back_as_readable_errors(root):
     async with Client(build_server(lambda: root, language="es")) as client:
         failed, body = await _call(client, "read_document", document="no existe")

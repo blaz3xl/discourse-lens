@@ -310,6 +310,7 @@
   "collinear": "Two features say the same thing or one does not vary. Remove one.",
   "no_event": "The event does not occur in any text.",
   "small_group": "Some groups have fewer than 5 texts: the result is only descriptive.",
+  "periods": "The groups come one after the other in time. Texts with nearby dates resemble each other, so the test between groups looks more solid than it is. A change that was already under way can also look like the work of the date that divides them.",
   "lengths_differ": "The texts differ greatly in length. A long one has more room for something to appear, so part of a difference may come from length.",
   "in_sample": "The cut-off was chosen with these same texts: its accuracy will be somewhat lower with new ones.",
   "marker_not_diagnosis": "A marker says that something is frequent, not why. Read the examples before interpreting it.",
