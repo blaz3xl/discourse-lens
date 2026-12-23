@@ -966,7 +966,8 @@
    "level": "Tipo de datos",
    "focus": "Grupos que interesan",
    "quotations": "Contar también las citas",
-   "axis": "Medir por"
+   "axis": "Medir por",
+   "spread": "Solo palabras de varios textos"
   },
   "help": {
    "query": "Una palabra, o @ y un lema para encontrar todas sus formas.",
@@ -993,6 +994,7 @@
    "focus": "Nombres separados por comas, por ejemplo: migrantes, jóvenes. Si lo dejas vacío, se buscan los grupos que nombra el texto.",
    "quotations": "Lo que va entre comillas suele ser de otra persona.",
    "axis": "En palabras se ve cuánto hay que leer. La posición permite comparar textos de distinta longitud.",
+   "spread": "Quita las que están en menos de tres textos o en menos del 5 % de ellos.",
    "features_groups": "Opcional. Con dos grupos se comprueba, texto a texto, qué rasgos los distinguen."
   },
   "axis": {
@@ -1080,7 +1082,8 @@
    "harm": "Nombran un daño",
    "never": "No aparece",
    "half": "La mitad ya lo menciona en",
-   "position": "Posición"
+   "position": "Posición",
+   "range_ref": "Textos de la comparación"
   },
   "apart": "Los grupos apenas coinciden en el tiempo, así que el hazard ratio no se puede calcular. Compara las curvas y la prueba log-rank.",
   "no_others": "Has elegido todos los textos. Quita alguno de la selección para usarlo aquí."
@@ -1153,7 +1156,9 @@
    "table": "Palabras clave",
    "unlisted": "Frecuentes aquí y ausentes del léxico general:",
    "firm": "Al comparar texto a texto, {n} se mantienen (p ajustada menor de 0,05).",
-   "loose": "Al comparar texto a texto, ninguna se mantiene (p ajustada de 0,05 o más): tómalas como indicios."
+   "loose": "Al comparar texto a texto, ninguna se mantiene (p ajustada de 0,05 o más): tómalas como indicios.",
+   "cannot": "Al comparar texto a texto, ninguna se mantiene. Con tan pocos textos, una palabra sola no podría: {texts} frente a {reference} no bastan para {candidates} palabras candidatas. Tómalas como indicios.",
+   "star": "El asterisco señala las palabras que están en menos de tres textos o en menos del 5 % de ellos: pueden ser cosa de un texto y no del conjunto."
   },
   "compare": {
    "name": "Comparar grupos",
@@ -1162,9 +1167,10 @@
    "chart": "Uso en cada texto",
    "note": "Cada punto es un texto. El rombo es la media del grupo; la línea, su intervalo del 95 %.",
    "table": "Uso por grupo",
-   "few": "Hacen falta al menos dos textos por grupo para saber si la diferencia va más allá de un texto concreto.",
+   "few": "Hacen falta al menos tres textos por grupo para saber si la diferencia va más allá de unos textos concretos.",
    "firm": "La diferencia se mantiene al comparar texto a texto.",
-   "loose": "Texto a texto, la diferencia no es firme: puede ser azar."
+   "loose": "Texto a texto, la diferencia no es firme: puede ser azar.",
+   "cannot": "Con tan pocos textos la diferencia no podría salir firme, aunque los grupos no se parecieran en nada. Hacen falta al menos cuatro por grupo."
   },
   "features": {
    "name": "Rasgos del discurso",

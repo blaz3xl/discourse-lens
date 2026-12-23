@@ -7,11 +7,30 @@ import pytest
 
 from discourselens.linguistics import corpus_lab, stats
 from discourselens.linguistics.annotate import annotate_text
-from discourselens.linguistics.corpus_lab import FEATURES, feature_table
+from discourselens.linguistics.corpus_lab import FEATURES, compare_query, feature_table, keyness
 
 
 def _texts(contents, prefix="t"):
     return [annotate_text(c, language="es", name=f"{prefix}{i}") for i, c in enumerate(contents)]
+
+
+def test_keywords_say_in_how_many_texts_they_are():
+    target = _texts(["frontera casa " * 20] * 3 + ["frontera casa " * 20 + "avalancha " * 10])
+    reference = _texts(["plaza casa " * 20] * 4)
+    options = {"attribute": "form", "content_only": False}
+    rows = {r["item"]: r for r in keyness(target, reference, **options)["rows"]}
+    assert {w: (r["range"], r["range_ref"], r["few"]) for w, r in rows.items()} == {
+        "frontera": (4, 0, False), "avalancha": (1, 0, True)}
+    assert [r["item"] for r in keyness(target, reference, spread=True, **options)["rows"]] == ["frontera"]
+    lacking = keyness(target, reference, negative=True, **options)["rows"]
+    assert [(r["item"], r["few"]) for r in lacking] == [("plaza", False)]
+
+
+def test_the_lowest_p_within_reach_depends_on_the_number_of_texts():
+    four = keyness(_texts(["frontera casa " * 20] * 4), _texts(["plaza casa " * 20] * 4), attribute="form", content_only=False)
+    assert four["rows"][0]["p_adjusted"] == four["least"] == pytest.approx(2 / 70, abs=1e-4)
+    three = compare_query({"a": _texts(["frontera " * 5] * 3), "b": _texts(["plaza " * 5] * 3)}, "frontera")["text_test"]
+    assert three["p"] == three["least"] == pytest.approx(0.1)
 
 
 def test_features_of_several_texts_are_described_and_not_tested():

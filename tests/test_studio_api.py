@@ -93,6 +93,7 @@ def test_a_study_runs_in_the_background_and_exports(client):
     ("describe", {}), ("frequency", {"limit": 5}), ("ngrams", {"n": 2}), ("concordance", {"query": "@barrio"}), ("collocations", {"query": "@barrio"}),
     ("sketch", {"query": "@barrio"}), ("distribution", {"queries": {"a": "@barrio"}}), ("grammar", {}), ("marks", {"layer": "agency"}),
     ("actors", {}), ("markers", {}), ("markers", {"focus": ["vecino"], "quotations": True}), ("compare", {"groups": {"a": ["barrio"], "b": ["otro"]}, "query": "@barrio"}), ("features", {}),
+    ("features", {"groups": {"a": ["barrio"], "b": ["otro"]}}), ("keyness", {"spread": True}),
     ("agreement", {"units": [["a", "a"], ["b", "a"], ["b", "b"]]}), ("two_by_two", {"a": 8, "b": 2, "c": 3, "d": 9}),
     ("cutoff", {"scores": [1, 2, 3, 4], "outcomes": [0, 1, 0, 1]}), ("first_occurrence", {"query": "@orden"}), ("first_occurrence", {"query": "@orden", "axis": "position", "groups": {"a": ["barrio"], "b": ["otro"]}}),
     ("survival", {"times": [3, 5, 8, 2], "events": [1, 0, 1, 1], "groups": ["a", "a", "b", "b"]}),

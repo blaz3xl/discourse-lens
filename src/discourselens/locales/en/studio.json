@@ -966,7 +966,8 @@
    "level": "Type of data",
    "focus": "Groups of interest",
    "quotations": "Count quotations too",
-   "axis": "Measure by"
+   "axis": "Measure by",
+   "spread": "Only words found in several texts"
   },
   "help": {
    "query": "A word, or @ and a lemma to find all its forms.",
@@ -993,6 +994,7 @@
    "focus": "Names separated by commas, for example: migrants, young people. If left empty, the groups named in the text are used.",
    "quotations": "What is in quotation marks usually belongs to someone else.",
    "axis": "Words show how much has to be read. Position lets you compare texts of different length.",
+   "spread": "Leaves out those found in fewer than three texts or in under 5% of them.",
    "features_groups": "Optional. With two groups, each feature is tested text by text to see which ones set them apart."
   },
   "axis": {
@@ -1080,7 +1082,8 @@
    "harm": "Name a harm",
    "never": "Does not appear",
    "half": "Half of them mention it by",
-   "position": "Position"
+   "position": "Position",
+   "range_ref": "Texts in the comparison"
   },
   "apart": "The groups hardly overlap in time, so the hazard ratio cannot be calculated. Compare the curves and the log-rank test.",
   "no_others": "You have chosen every text. Take some out of the selection to use them here."
@@ -1153,7 +1156,9 @@
    "table": "Keywords",
    "unlisted": "Frequent here and absent from the general lexicon:",
    "firm": "When texts are compared one by one, {n} hold (adjusted p below 0.05).",
-   "loose": "When texts are compared one by one, none holds (adjusted p of 0.05 or more): take them as leads."
+   "loose": "When texts are compared one by one, none holds (adjusted p of 0.05 or more): take them as leads.",
+   "cannot": "When texts are compared one by one, none holds. With so few texts, no single word could: {texts} against {reference} are not enough for {candidates} candidate words. Take them as leads.",
+   "star": "The asterisk marks words found in fewer than three texts or in under 5% of them: they may belong to one text and not to the whole."
   },
   "compare": {
    "name": "Compare groups",
@@ -1162,9 +1167,10 @@
    "chart": "Use in each text",
    "note": "Each dot is a text. The diamond is the group mean; the line, its 95% interval.",
    "table": "Use by group",
-   "few": "At least two texts per group are needed to tell whether the difference goes beyond a single text.",
+   "few": "At least three texts per group are needed to tell whether the difference goes beyond a few particular texts.",
    "firm": "The difference holds when texts are compared one by one.",
-   "loose": "Text by text the difference is not solid: it may be chance."
+   "loose": "Text by text the difference is not solid: it may be chance.",
+   "cannot": "With so few texts the difference could not come out solid, even if the groups had nothing in common. At least four per group are needed."
   },
   "features": {
    "name": "Discourse features",

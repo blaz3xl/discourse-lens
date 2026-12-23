@@ -236,12 +236,12 @@ def ngrams(
 def keyness(
     target: Sequence[AnnotatedText], reference: Sequence[AnnotatedText] | None = None, *,
     attribute: str = "lemma", pos: Sequence[str] | None = None, content_only: bool = True,
-    minimum: int = 3, limit: int = 100, negative: bool = False,
+    minimum: int = 3, limit: int = 100, negative: bool = False, spread: bool = False,
 ) -> dict[str, Any]:
-    """Words that set the target apart from other texts, or from general language."""
+    """Words that set the target apart from other texts, or from general language. spread: only those of several texts."""
     _require(target)
     if reference is None:
-        return _keyness_general(target, pos=pos, content_only=content_only, minimum=minimum, limit=limit)
+        return _keyness_general(target, pos=pos, content_only=content_only, minimum=minimum, limit=limit, spread=spread)
     _require(reference)
     if {t.revision_id for t in target if t.revision_id} & {t.revision_id for t in reference}:
         raise LocalizedError("lab.same_document")
@@ -277,6 +277,7 @@ def keyness(
                "bic": round(stats.bic_ll(g2, c + d), 1), "z": round(odds[word][1], 2) if word in odds else None,
                "range": sum(1 for x in left if x[word]), "range_ref": sum(1 for x in right if x[word]),
                "absent": not a or not b}
+        row["few"] = _few(row["range_ref"], len(right)) if negative else _few(row["range"], len(left))
         if by_text:
             result = stats.mann_whitney([x[word] / n for x, n in zip(left, left_sizes, strict=True) if n],
                                         [x[word] / n for x, n in zip(right, right_sizes, strict=True) if n])
@@ -285,12 +286,18 @@ def keyness(
     if by_text and rows:
         for row, adjusted in zip(rows, stats.benjamini_hochberg([r["p_text"] for r in rows]), strict=True):
             row["p_text"], row["p_adjusted"] = round(row["p_text"], 4), round(adjusted, 4)
-    solid = [r for r in rows if r["g2"] >= 6.63]
+    solid = [r for r in rows if r["g2"] >= 6.63 and not (spread and r["few"])]
     # Ordered by the shrunken log-odds: effect size without the noise of rare words.
     solid.sort(key=lambda r: -abs(r["z"] or 0))
     return {"rows": solid[: min(limit, MAX_ROWS)], "candidates": len(rows), "kept": len(solid), "mode": "corpus",
             "tokens": c, "tokens_ref": d, "texts": len(left), "texts_ref": len(right), "attribute": attribute,
-            "text_test": by_text, "methods": ["log_ratio", "g2", "bic", "log_odds", *(["text_test"] if by_text else [])]}
+            "text_test": by_text, "least": _least(len(left), len(right), len(rows)) if by_text else None,
+            "methods": ["log_ratio", "g2", "bic", "log_odds", *(["text_test"] if by_text else [])]}
+
+
+def _few(texts: int, total: int) -> bool:
+    """A word of fewer than three texts, or of under 5% of them, may belong to one text and not to the whole."""
+    return total >= 3 and texts < max(3, 0.05 * total)
 
 
 def _least(left: int, right: int, comparisons: int = 1) -> float:
@@ -299,7 +306,7 @@ def _least(left: int, right: int, comparisons: int = 1) -> float:
 
 
 def _keyness_general(
-    target: Sequence[AnnotatedText], *, pos: Sequence[str] | None, content_only: bool, minimum: int, limit: int,
+    target: Sequence[AnnotatedText], *, pos: Sequence[str] | None, content_only: bool, minimum: int, limit: int, spread: bool,
 ) -> dict[str, Any]:
     languages = {t.language for t in target}
     if len(languages) != 1:
@@ -320,10 +327,11 @@ def _keyness_general(
             unlisted.append({"item": word, "f": f})
             continue
         ratio = math.log2(pmw / general)
-        if ratio > 0:
+        texts = sum(1 for t in target if word in t.index.tables["norm"])
+        if ratio > 0 and not (spread and _few(texts, len(target))):
             rows.append({"item": word, "f": f, "pmw": round(pmw, 1), "pmw_ref": round(general, 2),
                          "log_ratio": round(ratio, 2), "simple_maths": round((pmw + 100) / (general + 100), 2),
-                         "range": sum(1 for t in target if word in t.index.tables["norm"])})
+                         "range": texts, "few": _few(texts, len(target))})
     # Simple maths with n=100 (Kilgarriff 2009) favours words that are frequent and distinctive.
     rows.sort(key=lambda r: -r["simple_maths"])
     return {"rows": rows[: min(limit, MAX_ROWS)], "candidates": len(rows), "kept": len(rows), "mode": "general",
@@ -562,7 +570,8 @@ def compare_query(
         if min(len(rates_by_group[0]), len(rates_by_group[1])) >= 3:
             test = stats.mann_whitney(*rates_by_group)
             result["text_test"] = {"u": test["u"], "p": round(test["p"], 4), "cliffs_delta": round(test["cliffs_delta"], 2),
-                                   "permutation_p": round(stats.permutation_test(*rates_by_group), 4)}
+                                   "permutation_p": round(stats.permutation_test(*rates_by_group), 4),
+                                   "least": _least(len(rates_by_group[0]), len(rates_by_group[1]))}
     return result
 
 

@@ -176,12 +176,12 @@ def build_server(
         return _table(found["rows"], ["rank", "item", "f", "pmw", "range", "dp"]) + "\n" + reading(["dp"])
 
     @tool()
-    def keywords(documents: list[str], reference: list[str] | None = None, limit: int = 40) -> str:
+    def keywords(documents: list[str], reference: list[str] | None = None, limit: int = 40, spread: bool = False) -> str:
         with opened() as w:
-            found = w.lab("keyness", documents, reference=reference, limit=max(1, min(limit, 200)))
+            found = w.lab("keyness", documents, reference=reference, limit=max(1, min(limit, 200)), spread=spread)
         if not found["rows"]:
             return say("no_results")
-        columns = ["item", "f", "f_ref", "pmw", "pmw_ref", "log_ratio", "low", "high", "g2", "bic", "p_adjusted", "range"]
+        columns = ["item", "f", "f_ref", "pmw", "pmw_ref", "log_ratio", "low", "high", "g2", "bic", "p_adjusted", "range", "range_ref"]
         return _table(found["rows"], [c for c in columns if c in found["rows"][0]]) + "\n" + reading(found.get("methods", ()))
 
     @tool()

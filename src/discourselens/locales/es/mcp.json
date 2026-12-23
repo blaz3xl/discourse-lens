@@ -27,7 +27,7 @@
   ],
   "keywords": [
    "Encontrar palabras clave",
-   "Palabras características de los documentos frente a reference (otros documentos) o, sin ella, frente a la lengua general. Ordena por tamaño del efecto, no por significación."
+   "Palabras características de los documentos frente a reference (otros documentos) o, sin ella, frente a la lengua general. Ordena por tamaño del efecto, no por significación. range y range_ref dicen en cuántos textos está cada una; spread=true quita las que están en menos de tres o en menos del 5 %."
   ],
   "grammar_profile": [
    "Analizar la gramática",

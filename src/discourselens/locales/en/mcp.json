@@ -27,7 +27,7 @@
   ],
   "keywords": [
    "Find keywords",
-   "Words characteristic of the documents against reference (other documents) or, without it, against general language. Ranked by effect size, not by significance."
+   "Words characteristic of the documents against reference (other documents) or, without it, against general language. Ranked by effect size, not by significance. range and range_ref say in how many texts each one occurs; spread=true leaves out those in fewer than three or in under 5%."
   ],
   "grammar_profile": [
    "Analyse the grammar",
