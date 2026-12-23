@@ -8,7 +8,11 @@ TEMPLATES: dict[str, str] = {
  "speaker": {{"who": "…", "roles": "…", "relation": "…", "basis": "…"}},
  "recipients": [{{"who": "…", "roles": "…", "relation": "…", "basis": "…"}}],
  "goals": [{CONTEXT_ITEM}], "shared_knowledge": [{CONTEXT_ITEM}], "sociopolitical": [{CONTEXT_ITEM}],
- "trajectory": {CONTEXT_ITEM}, "intertexts": [{CONTEXT_ITEM}], "unknown": ["…"]
+ "trajectory": {CONTEXT_ITEM}, "intertexts": [{CONTEXT_ITEM}], "unknown": ["…"],
+ "power": {{"speaker": {CONTEXT_ITEM},
+  "groups": [{{"who": "…", "power": "less|equal|more|unclear", "answers": "yes|no|unclear", "basis": "researcher|source|background", "evidence": "…"}}],
+  "stake": {CONTEXT_ITEM}, "norm": {CONTEXT_ITEM},
+  "orientation": "supports|resists|solidarity|accountability|equals|unclear", "why": "…"}}
 }}""",
     "coding": """{
  "macro": "…", "function": "…",

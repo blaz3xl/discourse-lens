@@ -21,6 +21,9 @@ LEVELS = ("macrostructure", "lexicon", "syntax", "semantics", "rhetoric", "argum
 STRENGTHS = ("central", "secondary", "underdetermined")
 RELATIONS = ("reinforces", "tension", "subordinates", "legitimates")
 BASIS = ("text", "researcher", "source", "background")
+POWER = ("less", "equal", "more", "unclear")
+ANSWERS = ("yes", "no", "unclear")
+ORIENTATIONS = ("supports", "resists", "solidarity", "accountability", "equals", "unclear")
 
 
 def _clean(value: object) -> object:
@@ -106,6 +109,25 @@ class ContextParticipant(Model):
     basis: Annotated[str, _code(BASIS, "background")] = "background"
 
 
+class PowerRelation(Model):
+    who: Text
+    power: Annotated[str, _code(POWER, "unclear")] = "unclear"  # beside the speaker, here and now
+    answers: Annotated[str, _code(ANSWERS, "unclear")] = "unclear"  # in the same place
+    basis: Annotated[str, _code(BASIS, "background")] = "background"
+    evidence: Text = ""
+
+
+class Power(Model):
+    """A relation outside the text: without it, a harsh text against the weak and one against the strong look alike."""
+
+    speaker: ContextField = Field(default_factory=ContextField)
+    groups: list[PowerRelation] = Field(default_factory=list)
+    stake: ContextField = Field(default_factory=ContextField)
+    norm: ContextField = Field(default_factory=ContextField)
+    orientation: Annotated[str, _code(ORIENTATIONS, "unclear")] = "unclear"
+    why: Text = ""
+
+
 class ContextModel(Model):
     genre: ContextField
     date: ContextField
@@ -117,6 +139,7 @@ class ContextModel(Model):
     goals: list[ContextField] = Field(default_factory=list)
     shared_knowledge: list[ContextField] = Field(default_factory=list)
     sociopolitical: list[ContextField] = Field(default_factory=list)
+    power: Power = Field(default_factory=Power)
     trajectory: ContextField | None = None
     intertexts: list[ContextField] = Field(default_factory=list)
     unknown: list[Text] = Field(default_factory=list)

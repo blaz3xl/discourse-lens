@@ -147,6 +147,25 @@
   "source": "fuente consultada",
   "background": "conocimiento general sin verificar"
  },
+ "power": {
+  "less": "menos poder que quien habla",
+  "equal": "el mismo poder que quien habla",
+  "more": "más poder que quien habla",
+  "unclear": "no se sabe cuánto poder tiene"
+ },
+ "answers": {
+  "yes": "puede responder en el mismo sitio",
+  "no": "no puede responder en el mismo sitio",
+  "unclear": "no se sabe si puede responder"
+ },
+ "orientations": {
+  "supports": "sostiene una dominación",
+  "resists": "resiste una dominación",
+  "solidarity": "apoya a quienes resisten una dominación",
+  "accountability": "pide cuentas a un poder",
+  "equals": "disputa entre iguales",
+  "unclear": "no se puede saber"
+ },
  "layers": {
   "agency": "Agencia y voz",
   "actors": "Actores sociales",

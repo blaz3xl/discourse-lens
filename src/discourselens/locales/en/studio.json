@@ -692,6 +692,12 @@
   "goal": "Goal",
   "shared": "Shared knowledge",
   "political": "Social and political situation",
+  "power": "Power of the speaker",
+  "relation": "Relation of power",
+  "stake": "What is at stake",
+  "norm": "Norm that protects it",
+  "orientation": "Orientation",
+  "provisional": "It is provisional: it rests on general knowledge, unverified.",
   "trajectory": "Background of the author",
   "intertext": "Texts it responds to",
   "unknown": "What is not known"

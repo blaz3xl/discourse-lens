@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Collection, Mapping, Sequence
 from functools import lru_cache
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from ..locales import catalog
 from ..locales import text as message
@@ -85,6 +85,21 @@ def _canonical(number: str) -> str:
 
 def allowed_numbers(*sources: str) -> set[str]:
     return {_canonical(n) for source in sources for n in _NUMBER.findall(source)}
+
+
+def established(power: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """The known relations of power. What the text says about who is in charge is what it represents, not a fact."""
+    return [g for g in power["groups"] if g["power"] != "unclear" and g["basis"] != "text"]
+
+
+def check_power(power: Mapping[str, Any], *, language: str) -> list[str]:
+    if not power["groups"] and not power["why"]:
+        return [message(language, "quality.no_power")]
+    problems = [message(language, "quality.power_from_text", item=g["who"])
+                for g in power["groups"] if g["power"] != "unclear" and g["basis"] == "text"]
+    if power["orientation"] != "unclear" and not established(power):
+        problems.append(message(language, "quality.no_orientation"))
+    return problems
 
 
 def check_findings(

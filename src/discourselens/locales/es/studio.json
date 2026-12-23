@@ -692,6 +692,12 @@
   "goal": "Fin",
   "shared": "Saber compartido",
   "political": "Situación social y política",
+  "power": "Poder de quien habla",
+  "relation": "Relación de poder",
+  "stake": "Qué está en juego",
+  "norm": "Norma que lo protege",
+  "orientation": "Orientación",
+  "provisional": "Es provisional: se apoya en conocimiento general sin verificar.",
   "trajectory": "Trayectoria del autor",
   "intertext": "Textos con los que dialoga",
   "unknown": "Lo que no se sabe"

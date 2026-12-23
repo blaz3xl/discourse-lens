@@ -10,7 +10,7 @@ from html import escape
 from typing import Any
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from ..locales import instruction, labels, text
+from ..locales import catalog, instruction, labels, text
 from .engine import INSTRUCTIONS, SECTIONS, StudyEngine
 from .quality import CITATION, citations
 
@@ -78,6 +78,9 @@ def build(engine: StudyEngine, study_id: str) -> Report:
         blocks.append(Block("paragraph", f"**{say('question')}:** {config['question']}"))
     if findings:
         blocks += [Block("heading", say("summary")), Block("paragraph", findings["macroproposition"])]
+    context = engine.stage(study_id, "context")
+    if context and "power" in context:
+        blocks += _power(context["power"], language, say)
 
     problems: list[str] = []
     for key, *_ in SECTIONS:
@@ -121,6 +124,10 @@ def build(engine: StudyEngine, study_id: str) -> Report:
         blocks += [Block("heading", say("hypothesis")), Block("paragraph", f"*{config['hypothesis']}*"),
                    Block("paragraph", f"**{labels(language, 'hypothesis')[hypothesis['verdict']].capitalize()}.**{_refs(hypothesis['evidence'][:6])}"),
                    *_prose(hypothesis["text"], 3)]
+
+    if context:
+        blocks += [Block("heading", say("context")), Block("paragraph", say("context_help")),
+                   Block("table", rows=[[say("field"), say("content"), say("basis")], *_context(context, language)])]
 
     blocks += [Block("heading", say("data")), Block("paragraph", say("data_intro"))]
     if coding["actors"]:
@@ -189,6 +196,38 @@ def build(engine: StudyEngine, study_id: str) -> Report:
             place = f"{p['document']}, {p['location']}" if several else p["location"]
             blocks.append(Block("evidence", f"«{p['quote']}» ({place}). {p['proposition']}", anchor=p["id"]))
     return Report(study["title"], language, blocks, {p["id"]: p["location"] for p in every})
+
+
+def _power(power: Mapping[str, Any], language: str, say: Callable[..., str]) -> list[Block]:
+    """Who has power over whom, what is at stake and where the text stands: without it nothing else can be judged."""
+    names = catalog(language, "studio")["context"]
+    paragraphs = [
+        _joined(power["speaker"]["value"], *_relations(power, language)),
+        _joined(*(f"**{names[k]}:** {power[k]['value']}" for k in ("stake", "norm") if power[k]["value"])),
+        _joined(f"**{names['orientation']}:** {labels(language, 'orientations')[power['orientation']]}", power["why"], names["provisional"] if power["provisional"] else "")]
+    return [Block("heading", say("power")), *(Block("paragraph", p) for p in paragraphs if p)]
+
+
+def _relations(power: Mapping[str, Any], language: str) -> list[str]:
+    more, answers = labels(language, "power"), labels(language, "answers")
+    return [f"{g['who']}: {more[g['power']]}; {answers[g['answers']]}" for g in power["groups"]]
+
+
+def _context(context: Mapping[str, Any], language: str) -> Iterable[list[str]]:
+    """Every fact the analysis took as given, and where it comes from."""
+    names, basis = catalog(language, "studio")["context"], labels(language, "basis")
+    facts = [("speaker", context["speaker"]), *(("recipient", r) for r in context["recipients"]),
+             *((k, context[k]) for k in ("genre", "date", "place", "occasion", "action")),
+             *((k, x) for k, field in (("goal", "goals"), ("shared", "shared_knowledge"), ("political", "sociopolitical")) for x in context[field])]
+    if power := context.get("power"):
+        facts += [("power", power["speaker"]), *(("relation", g | {"value": said}) for g, said in zip(power["groups"], _relations(power, language), strict=True)),
+                  ("stake", power["stake"]), ("norm", power["norm"])]
+    facts += [("trajectory", context["trajectory"] or {}), *(("intertext", x) for x in context["intertexts"])]
+    for key, x in facts:
+        if value := x.get("value") or ". ".join(filter(None, (x.get(k) for k in ("who", "roles", "relation")))):
+            yield [names[key], value, basis[x["basis"]] + (f": {x['evidence']}" if x.get("evidence") else "")]
+    if context["unknown"]:
+        yield [names["unknown"], _joined(*context["unknown"]), ""]
 
 
 def _finding(f: Mapping[str, Any], say: Callable[..., str]) -> list[Block]:

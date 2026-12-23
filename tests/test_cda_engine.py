@@ -81,9 +81,12 @@ class Analyst:
     def _context(self, task):
         item = {"value": "manifiesto vecinal", "basis": "text", "evidence": "Nuestro barrio"}
         party = {"who": "asociación de vecinos", "roles": "portavoz", "relation": "representa", "basis": "text"}
+        fact = {"value": "habla en nombre del barrio", "basis": "researcher", "evidence": "notas"}
         return {"genre": item, "date": item, "place": item, "occasion": item, "action": item, "speaker": party,
                 "recipients": [party], "goals": [item], "shared_knowledge": [], "sociopolitical": [],
-                "trajectory": item, "intertexts": [], "unknown": []}
+                "trajectory": item, "intertexts": [], "unknown": [],
+                "power": {"speaker": fact, "groups": [{"who": "los recién llegados", "power": "less", "answers": "no", "basis": "researcher", "evidence": "notas"}],
+                          "stake": fact, "norm": fact, "orientation": "supports", "why": "habla de quien no puede contestar"}}
 
     def _segment(self, task):
         return {"macro": "El barrio está en peligro", "function": "alarma",
@@ -237,6 +240,61 @@ def test_weak_findings_are_returned_and_unknown_evidence_is_removed(project, rev
     assert len(engine.stage(study, "findings")["findings"]) == 5
 
 
+def test_power_is_established_outside_the_text(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    answer = Analyst().answer(engine.tasks(study)[0])
+    power = answer["power"]
+    relation = power["groups"][0]
+    # What the text says about who is in charge proves nothing, so neither does an orientation that rests on it.
+    from_text = answer | {"power": power | {"groups": [relation | {"basis": "text"}]}}
+    first = engine.submit(study, "context", from_text)
+    assert not first["accepted"]
+    assert len(first["problems"]) == 2
+    assert engine.submit(study, "context", from_text)["accepted"]
+    stored = engine.stage(study, "context")
+    assert (stored["power"]["orientation"], stored["power"]["provisional"], len(stored["problems"])) == ("unclear", False, 2)
+
+    def check(**changes):
+        other = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+        outcome = engine.submit(other, "context", answer | {"power": power | changes})
+        return outcome["accepted"], (engine.stage(other, "context") or {}).get("power")
+
+    assert check(groups=[], why="") == (False, None)
+    # Not knowing is an answer, and so is a text without groups.
+    assert check(groups=[relation | {"power": "unclear"}], orientation="unclear")[0]
+    assert check(groups=[], orientation="unclear", why="No hay grupos enfrentados.")[0]
+    for basis, provisional in (("source", False), ("background", True)):
+        accepted, kept = check(groups=[relation | {"basis": basis}])
+        assert accepted
+        assert (kept["orientation"], kept["provisional"]) == ("supports", provisional)
+
+
+def test_coding_knows_who_has_power_and_only_the_interpretation_knows_the_orientation(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    relation = "los recién llegados: menos poder que quien habla; no puede responder en el mismo sitio"
+    for kind in ("segment", "consolidation"):
+        material = _until(engine, study, analyst, kind).material
+        assert relation in material
+        assert "supports" not in material
+    for kind in ("findings", "challenge", "essay"):
+        assert '"orientation": "supports"' in _until(engine, study, analyst, kind).material
+
+
+def test_a_context_from_before_the_power_block_still_works(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    engine.submit(study, "context", analyst.answer(engine.tasks(study)[0]))
+    engine.save_stage(study, "context", {k: v for k, v in engine.stage(study, "context").items() if k not in {"power", "problems"}})
+    _complete(engine, study, analyst)
+    markdown = render(engine, study, "md").decode()
+    assert "Contexto usado" in markdown
+    assert "Quién tiene poder sobre quién" not in markdown
+
+
 def test_a_label_comes_back_and_an_explanation_passes(project, revision):
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
@@ -383,6 +441,10 @@ def test_the_report_opens_in_every_format(project, revision):
     markdown = render(engine, study, "md").decode()
     assert "## Actores y agencia" in markdown
     assert "Es clasista" in markdown
+    # Who has power over whom comes first, and where each fact of the context comes from.
+    assert "Los recién llegados: menos poder que quien habla; no puede responder en el mismo sitio." in markdown
+    assert "**Orientación:** sostiene una dominación. Habla de quien no puede contestar." in markdown
+    assert "| Norma que lo protege | habla en nombre del barrio | lo aportó el investigador: notas |" in markdown
     # Each finding is told as an explanation, with what speaks against it.
     assert "Quien lee da por sabido que todo el barrio piensa lo mismo. Ganan los vecinos" in markdown
     assert "**Objeción más fuerte:** o." in markdown

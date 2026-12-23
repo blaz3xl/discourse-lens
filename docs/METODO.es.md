@@ -18,6 +18,19 @@ El marco es el enfoque sociocognitivo de Teun A. van Dijk. El discurso y la soci
 
 El estudio construye primero un **modelo de contexto**: género, fecha, lugar, ocasión, acción que realiza el texto, quién habla y con qué papel, a quién, con qué metas y qué conocimiento da por sabido. Cada dato lleva su origen: lo dice el texto, lo aportó usted, lo dice una fuente o es conocimiento general del analista, sin verificar. Lo que no se puede saber queda anotado como desconocido.
 
+### El poder se establece fuera del texto
+
+La dominación es una relación entre grupos, no un rasgo de las palabras. Un texto duro contra quien manda y otro contra quien no puede responder se parecen en la forma y hacen cosas opuestas. Por eso el modelo de contexto lleva, antes de codificar, un bloque sobre el poder:
+
+- qué poder tiene quien habla y a cuánta gente llega;
+- cada grupo: si tiene menos, igual o más poder que quien habla, aquí y ahora, y si puede responder en el mismo sitio;
+- qué derecho, recurso o interés está en juego, y qué norma lo protege;
+- la **orientación** del texto: sostiene una dominación, la resiste, apoya a quienes la resisten, pide cuentas a un poder, es una disputa entre iguales o no se puede saber.
+
+Lo que el texto dice sobre quién manda es lo que representa, no una prueba: el programa no acepta que la relación de poder se apoye solo en él. Sin una relación conocida, la orientación queda en «no se puede saber». Si solo se apoya en el conocimiento general del analista, el informe la da como provisional. **Este bloque es el que más conviene que complete usted** en las notas de contexto, con datos y fuentes.
+
+La codificación recibe quién tiene poder sobre quién, pero no la orientación, para que no condicione la lectura.
+
 La reconstrucción ideológica usa el esquema de seis casillas de van Dijk (identidad, actividades, metas, normas y valores, relaciones entre grupos, recursos) y el **cuadrado ideológico**: destacar lo bueno de Nosotros y lo malo de Ellos, atenuar lo malo de Nosotros y lo bueno de Ellos. Las cuatro casillas deben rellenarse, aunque sea para decir que una está vacía. El populismo, el autoritarismo y la polarización no se admiten como nombres de ideologías: se anotan aparte, como estrategias, formas de ejercer el poder o recursos.
 
 ### De la etiqueta a la explicación
@@ -46,7 +59,7 @@ Un topos es una regla general que permite pasar de un dato a una conclusión. Aq
 
 | Etapa | Qué hace el analista | Qué comprueba el programa |
 |---|---|---|
-| 1. Contexto | Construye el modelo de contexto con la lista de documentos, sus notas y el comienzo del texto | La forma de la respuesta |
+| 1. Contexto | Construye el modelo de contexto, con la relación de poder, a partir de la lista de documentos, sus notas y el comienzo del texto | Que la relación de poder esté, o que se diga que no se conoce, y que no se apoye solo en el texto |
 | 2. Codificación | Codifica cada segmento: cita literal, proposición, voz, acto de habla, actores, casilla del esquema, casilla del cuadrado, tema, sentido implícito, recursos, topos, formulación alternativa y relevancia | Citas, recursos, topoi y tramos sin codificar |
 | 3. Segunda codificación | Vuelve a codificar un segmento de cada cinco (no en los estudios por MCP) | Compara las dos codificaciones |
 | 4. Actores y temas | Agrupa los nombres de un mismo actor o tema y escribe búsquedas para cada actor | Que las búsquedas sean válidas |
@@ -170,7 +183,7 @@ Revise antes de citar. Como mínimo, todos los pasajes citados en el informe.
 
 - **Cada proposición** se puede aceptar, corregir o rechazar, con una nota. Puede cambiar las etiquetas y la paráfrasis, no la cita. Las rechazadas salen de las tablas y de todas las tareas posteriores.
 - **Lo ya redactado no cambia solo.** Tras una corrección, descarte la etapa que quiera rehacer (de actores y temas en adelante, o una sección del informe). Se rehacen esa etapa y las siguientes. El contexto y la codificación no se pueden reabrir así: para eso, cree un estudio nuevo.
-- **El informe** dice cuántas proposiciones se aceptaron, corrigieron y rechazaron, o que nadie las revisó. Recoge además las interpretaciones descartadas con su objeción.
+- **El informe** imprime el contexto usado, con el origen de cada dato. Dice cuántas proposiciones se aceptaron, corrigieron y rechazaron, o que nadie las revisó. Recoge además las interpretaciones descartadas con su objeción.
 - **Exportación** a Markdown, HTML, DOCX o PDF.
 
 Por MCP, pida al asistente que registre su decisión (herramienta `review_proposition`). Las etapas se reabren en el Estudio web.

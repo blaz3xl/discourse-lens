@@ -147,6 +147,25 @@
   "source": "consulted source",
   "background": "general knowledge, unverified"
  },
+ "power": {
+  "less": "less power than the speaker",
+  "equal": "the same power as the speaker",
+  "more": "more power than the speaker",
+  "unclear": "how much power it has is not known"
+ },
+ "answers": {
+  "yes": "it can answer in the same place",
+  "no": "it cannot answer in the same place",
+  "unclear": "whether it can answer is not known"
+ },
+ "orientations": {
+  "supports": "supports domination",
+  "resists": "resists domination",
+  "solidarity": "stands with those who resist domination",
+  "accountability": "asks a power for accounts",
+  "equals": "dispute between equals",
+  "unclear": "cannot tell"
+ },
  "layers": {
   "agency": "Agency and voice",
   "actors": "Social actors",

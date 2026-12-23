@@ -416,13 +416,19 @@ class StudyEngine:
                 parts.append(say.block("closing", annotated.render(tail, len(annotated.tokens))))
         return "\n\n".join(parts)
 
-    def _context_line(self, study_id: str) -> str:
+    def _context_line(self, study_id: str, language: str) -> str:
+        """What the coding needs: who speaks and over whom they have power. The orientation stays out, so as not to lead it."""
         context = self.stage(study_id, "context")
         if not context:
             return ""
         fields = [context["speaker"]["who"], context["speaker"]["roles"], context["genre"]["value"], context["date"]["value"],
                   context["place"]["value"], context["occasion"]["value"]]
-        return "; ".join(f for f in fields if f)
+        power, answers = labels(language, "power"), labels(language, "answers")
+        relations = [f"{g['who']}: {power[g['power']]}; {answers[g['answers']]}" for g in context.get("power", {}).get("groups", ())]
+        return "\n- ".join(["; ".join(f for f in fields if f), *relations])
+
+    def _situation(self, study_id: str, say: _Say) -> str:
+        return say.block("context", json.dumps(self.stage(study_id, "context"), ensure_ascii=False))
 
     def _segment(self, study_id: str, ordinal: int) -> tuple[AnnotatedText, int, int, dict[str, Any]]:
         row = next(s for s in self.segments(study_id) if s["ordinal"] == ordinal)
@@ -433,7 +439,7 @@ class StudyEngine:
         say = _Say(config.language)
         annotated, first, last, _ = self._segment(study["id"], int(detail))
         total = len(self.segments(study["id"]))
-        parts = [say.block("document", annotated.name), say.block("context", self._context_line(study["id"]))]
+        parts = [say.block("document", annotated.name), say.block("context", self._context_line(study["id"], config.language))]
         if config.question.strip():
             parts.append(say.block("question", config.question.strip()))
         if first > 0:
@@ -460,7 +466,7 @@ class StudyEngine:
             if p["issue"]:
                 issues[p["issue"]] += 1
         listing = "\n".join(f"- {n} ({c}): " + ", ".join(f"{s} {k}" for s, k in sides[n].most_common()) for n, c in names.most_common(220))
-        return "\n\n".join([say.block("context", self._context_line(study["id"])), say.block("names", listing),
+        return "\n\n".join([say.block("context", self._context_line(study["id"], config.language)), say.block("names", listing),
                             say.block("issue_names", "\n".join(f"- {n} ({c})" for n, c in issues.most_common(160)))])
 
     def tables(self, study_id: str) -> dict[str, Any]:
@@ -502,7 +508,7 @@ class StudyEngine:
     def _overview(self, study: Mapping[str, Any], config: StudyConfig) -> list[str]:
         say = _Say(config.language)
         macros = "\n".join(f"{s['ordinal'] + 1}. {s['macro']}" for s in self.segments(study["id"]) if s.get("macro"))
-        parts = [say.block("context", json.dumps(self.stage(study["id"], "context"), ensure_ascii=False))]
+        parts = [self._situation(study["id"], say)]
         if config.question.strip():
             parts.append(say.block("question", config.question.strip()))
         return [*parts, say.block("macro", macros), say.block("tables", self.tables_text(study["id"]))]
@@ -555,7 +561,7 @@ class StudyEngine:
             extra = "".join(f"\n   {k}: {item[k]}" for k in (*STEPS, "comparison", "rival", "basis", "consequence") if item.get(k))
             hits = f"\n   {self._hits_text(item, config.language)}" if item["kind"] == "silence" else ""
             lines.append(f"{item['id']}. {item['statement']} [{', '.join(item.get('evidence', ()))}]{extra}{hits}")
-        return "\n\n".join([say.block("context", self._context_line(study["id"])), say.block("tables", self.tables_text(study["id"])),
+        return "\n\n".join([self._situation(study["id"], say), say.block("tables", self.tables_text(study["id"])),
                             say.block("examined", "\n".join(lines)), say.block("evidence", self._quotes(study["id"], used))])
 
     @staticmethod
@@ -585,8 +591,7 @@ class StudyEngine:
         findings = [i for i in approved if i["kind"] == "finding" and (i["level"] in levels or not levels)]
         parts = [f"## {say('section')}: {text(config.language, f'cda.section.{detail}')}\n\n{text(config.language, f'cda.guide.{detail}')}"]
         overview = self.stage(study_id, "findings")
-        context = self.stage(study_id, "context")
-        parts.append(say.block("context", json.dumps(context, ensure_ascii=False) if detail in {"planteamiento", "cierre"} else self._context_line(study_id)))
+        parts.append(self._situation(study_id, say))
         if config.question.strip():
             parts.append(say.block("question", config.question.strip()))
         parts.append(say.block("macro", overview["macroproposition"] + "\n" + "; ".join(overview["topics"])))
@@ -668,8 +673,18 @@ class StudyEngine:
         return {p["id"]: i / max(1, len(propositions)) for i, p in enumerate(propositions)}
 
     def _accept_context(self, study_id: str, config: StudyConfig, _: str, result: object, attempt: int) -> tuple[list[str], bool]:
-        self.save_stage(study_id, "context", ContextModel.model_validate(result).model_dump())
-        return [], True
+        payload = ContextModel.model_validate(result).model_dump()
+        power = payload["power"]
+        problems = quality.check_power(power, language=config.language)
+        if problems and attempt == 1:
+            return problems, False
+        known = quality.established(power)
+        if not known:
+            power["orientation"] = "unclear"
+        power["provisional"] = bool(known) and all(g["basis"] == "background" for g in known)
+        payload["problems"] = problems
+        self.save_stage(study_id, "context", payload)
+        return problems, True
 
     def _accept_segment(self, study_id: str, config: StudyConfig, detail: str, result: object, attempt: int) -> tuple[list[str], bool]:
         ordinal = int(detail)

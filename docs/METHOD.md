@@ -18,6 +18,19 @@ The frame is the sociocognitive approach of Teun A. van Dijk. Discourse and soci
 
 A study first builds a **context model**: genre, date, place, occasion, the action the text performs, who speaks and in which role, to whom, with what goals and what knowledge is taken for granted. Each item is marked with its origin: the text says it, you supplied it, a source says it, or it is the analyst's unverified background knowledge. What cannot be known is listed as unknown.
 
+### Power is established outside the text
+
+Domination is a relation between groups, not a feature of the words. A harsh text against those in charge and one against those who cannot answer look alike in form and do opposite things. That is why the context model carries a block on power, before any coding:
+
+- what power the speaker has and how many people they reach;
+- each group: whether it has less, equal or more power than the speaker, here and now, and whether it can answer in the same place;
+- which right, resource or interest is at stake, and which norm protects it;
+- the **orientation** of the text: it supports domination, resists it, stands with those who resist it, asks a power for accounts, is a dispute between equals, or cannot be told.
+
+What the text says about who is in charge is what it represents, not evidence: the program does not accept a relation of power that rests on the text alone. Without a known relation, the orientation stays at "cannot tell". If it rests only on the analyst's general knowledge, the report gives it as provisional. **This is the block that you should most want to fill in yourself**, in the context notes, with facts and sources.
+
+The coding receives who has power over whom, but not the orientation, so that it does not condition the reading.
+
 The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. All four cells must be filled, even to say that one is empty. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
 
 ### From label to explanation
@@ -46,7 +59,7 @@ A topos is a general rule that lets an argument pass from data to conclusion. He
 
 | Stage | What the analyst does | What the program checks |
 |---|---|---|
-| 1. Context | Builds the context model from the list of documents, your notes and the opening of the text | The shape of the answer |
+| 1. Context | Builds the context model, with the relation of power, from the list of documents, your notes and the opening of the text | That the relation of power is there, or said to be unknown, and does not rest on the text alone |
 | 2. Coding | Codes every segment: literal quotation, proposition, voice, speech act, actors, schema category, square cell, issue, implicit meaning, devices, topos, alternative wording, salience | Quotations, devices, topoi and uncovered stretches |
 | 3. Second coding | Codes one segment in five again (not in MCP studies) | Compares both codings |
 | 4. Actors and issues | Groups names that refer to the same actor or issue and writes searches for each actor | That the searches are valid |
@@ -170,7 +183,7 @@ Review before you cite. The minimum is every passage cited in the report.
 
 - **Each proposition** can be accepted, edited or rejected, with a note. You can change the labels and the paraphrase, not the quotation. Rejected propositions leave the tables and every later task.
 - **Text already written does not change by itself.** After a correction, discard the stage you want redone (from actors and issues onwards, or one report section). That stage and all that follow are redone. Context and coding cannot be reopened this way: for that, start a new study.
-- **The report** says how many propositions were accepted, edited and rejected, or that nobody reviewed them. It lists the discarded interpretations with the objection.
+- **The report** prints the context used, with the origin of each item. It says how many propositions were accepted, edited and rejected, or that nobody reviewed them. It lists the discarded interpretations with the objection.
 - **Export** as Markdown, HTML, DOCX or PDF.
 
 Through MCP, ask the assistant to record your decision (tool `review_proposition`). Reopening a stage is done in the studio.
