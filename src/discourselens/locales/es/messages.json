@@ -151,6 +151,7 @@
  "report.content": "Contenido",
  "report.context": "Contexto usado",
  "report.context_help": "Lo que se dio por sabido de la situación y de dónde sale cada dato.",
+ "report.contradictions": "Proposiciones sin revisar en las que la casilla del cuadrado no encaja con el lado o la evaluación de los actores: {n}. Conviene releerlas antes de usar esas cifras.",
  "report.corrected": "Qué se corrigió: {items}. El programa conserva la codificación original.",
  "report.counter": "Pasajes en contra",
  "report.coverage": "Se leyeron {read} de {total} segmentos ({percent} % del texto) y se codificaron {n} proposiciones.",

@@ -204,6 +204,8 @@ def _checks(engine: StudyEngine, study_id: str, language: str, say: Callable[...
         yield Block("paragraph", say("unverified", n=unverified))
     if replaced := Counter(k for p in engine.propositions(study_id, rejected=True) for k in p.get("replaced", ())):
         yield Block("paragraph", say("replaced", items="; ".join(f"{say(f'field.{k}')}, {n}" for k, n in replaced.most_common())))
+    if contradictions := engine.tables(study_id)["coding"]["contradictions"]:
+        yield Block("paragraph", say("contradictions", n=len(contradictions)) + _refs(contradictions[:12]))
     if engine.stage(study_id, "hypothesis"):
         yield Block("paragraph", say("hypothesis_blind"))
     if consistency := engine.consistency(study_id):

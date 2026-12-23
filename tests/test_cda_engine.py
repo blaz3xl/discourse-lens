@@ -242,6 +242,33 @@ def test_a_voice_nobody_gave_is_not_the_authors(project, revision):
     assert "quedaron en el valor neutro: Voz, 2; Lado, 1; Evaluación, 1." in render(engine, study, "md").decode()
 
 
+def test_a_square_that_contradicts_its_actors_is_listed_for_review(project, revision):
+    engine = StudyEngine(project)
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    task = _until(engine, study, analyst, "segment")
+    answer = analyst.answer(task)
+    first, second, third, fourth, fifth = answer["propositions"][:5]
+    first["actors"][0]["evaluation"] = 0  # our good things, and nobody of ours judged well
+    second["square"] = "us_bad"  # our bad things, and nobody of ours
+    third |= {"square": "us_bad_mitigated"}  # softened: no judgement left to compare
+    fourth |= {"square": "us_good", "voice": "quoted"}  # not what the text itself does
+    fifth["actors"][0]["side"] = "unclear"
+    engine.submit(study, task.id, answer)
+
+    def listed():
+        return engine.tables(study)["coding"]["contradictions"]
+
+    assert listed() == ["P1.1", "P1.2", "P1.5"]
+    # Once the names are put together, the side is the one given to the actor.
+    engine.submit(study, "consolidation", analyst.answer(engine.tasks(study)[0]))
+    assert listed() == ["P1.1", "P1.2"]
+    # Whoever reviews it decides, and it is no longer pending.
+    engine.update_proposition(study, "P1.1", by="page", review="accepted")
+    assert listed() == ["P1.2"]
+    assert "no encaja con el lado o la evaluación de los actores: 1." in render(engine, study, "md").decode()
+
+
 def test_unread_stretches_are_pointed_out(project, revision):
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")

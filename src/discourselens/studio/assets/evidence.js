@@ -86,7 +86,8 @@ export function showEvidence(context, id, { ids, from, focus = true, edit = fals
     h("details", { class: "meanings" }, h("summary", {}, t("evidence.terms")), h("dl", { class: "glossary" }, terms(["proposition", "voice", "act", "square", "presupposition", "implicature", "device", "topos", "warrant"]).map(([name, body]) => h("div", {}, h("dt", {}, name), h("dd", {}, body))))),
   ];
   openPanel({ title: t("evidence.title", { place: p.location }), content, from, focus });
-  const draw = (current) => fill(place, decision(context, current, draw), coding(current), current.original && h("details", {}, h("summary", {}, t("evidence.original")), coding(current.original)));
+  const unfit = context.results.tables?.coding.contradictions.includes(id);
+  const draw = (current) => fill(place, unfit && !current.review && h("p", { class: "notice" }, t("evidence.unfit")), decision(context, current, draw), coding(current), current.original && h("details", {}, h("summary", {}, t("evidence.original")), coding(current.original)));
   if (edit) correct(); else draw(p);
 
   function correct() {

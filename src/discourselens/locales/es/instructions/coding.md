@@ -19,7 +19,7 @@ Para cada proposición:
 
 Códigos de devices: {codes:devices}.
 
-Cuidado con estos errores: llamar eufemismo a cualquier palabra suave; llamar metáfora a un uso literal; ver ocultación del agente en un sujeto omitido que el contexto recupera; atribuir al autor una voz citada; codificar solo lo negativo de Ellos y olvidar lo que se atenúa de Nosotros.
+Cuidado con estos errores: llamar eufemismo a cualquier palabra suave; llamar metáfora a un uso literal; ver ocultación del agente en un sujeto omitido que el contexto recupera; atribuir al autor una voz citada; codificar solo lo negativo de Ellos y olvidar lo que se dice a su favor y lo que se atenúa de Nosotros.
 
 Usa solo los códigos de cada lista. El que falta o no existe se cambia por un valor neutro, y el informe lo cuenta.
 

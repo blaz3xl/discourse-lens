@@ -44,12 +44,15 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
     issues: dict[str, dict[str, Any]] = {}
     us_values: list[int] = []
     them_values: list[int] = []
+    contradictions: list[str] = []
     for p in own:
         sides = set()
+        judged: list[tuple[str, int]] = []
         for actor in p["actors"]:
             name = label_of.get(str(actor["name"]).casefold(), str(actor["name"]))
             side = side_of.get(name, actor["side"])
             sides.add(side)
+            judged.append((side, actor["evaluation"]))
             row = actors.setdefault(name, {"actor": name, "side": side, "propositions": 0, "values": [], "roles": Counter(), "ids": []})
             row["propositions"] += 1
             row["values"].append(actor["evaluation"])
@@ -59,6 +62,8 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
                 us_values.append(actor["evaluation"])
             elif side == "them":
                 them_values.append(actor["evaluation"])
+        if not p["review"] and not _fits(p["square"], judged):
+            contradictions.append(p["id"])
         if p["category"] in categories:
             for side in sides or {"unclear"}:
                 categories[p["category"]][side] += 1
@@ -76,10 +81,9 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
     actor_rows = []
     for row in actors.values():
         values = row.pop("values")
-        judged = [v for v in values if v]
         actor_rows.append(row | {
             "mean": round(sum(values) / len(values), 2), "positive": sum(v > 0 for v in values),
-            "negative": sum(v < 0 for v in values), "neutral": len(values) - len(judged), "roles": dict(row["roles"].most_common()),
+            "negative": sum(v < 0 for v in values), "neutral": values.count(0), "roles": dict(row["roles"].most_common()),
         })
     actor_rows.sort(key=lambda r: -r["propositions"])
     top = [d for d, _ in Counter({k: sum(v.values()) for k, v in device_side.items()}).most_common(12) if sum(device_side[d].values()) >= 5]
@@ -103,8 +107,16 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
         "devices": [{"device": d, "count": len(ids), "ids": ids} for d, ids in sorted(device_ids.items(), key=lambda x: -len(x[1]))],
         "device_contrast": contrast, "polarization": polarization,
         "topoi": [{"topos": t, "count": n} for t, n in Counter(p["topos"]["name"] for p in own if p.get("topos")).most_common()],
-        "implicit": dict(Counter(i["kind"] for p in own for i in p["implicit"])),
+        "implicit": dict(Counter(i["kind"] for p in own for i in p["implicit"])), "contradictions": contradictions,
     }
+
+
+def _fits(move: str, judged: Sequence[tuple[str, int]]) -> bool:
+    """Whether an actor of that side is judged that way. A softened move leaves no judgement to see: the actor is enough."""
+    if move == "none":
+        return True
+    side, tone, *softened = move.split("_")
+    return any(who == side and (softened or (value > 0 if tone == "good" else value < 0)) for who, value in judged)
 
 
 def _counts(rows: Sequence[Mapping[str, Any]], field: str, codes: Sequence[str]) -> dict[str, int]:

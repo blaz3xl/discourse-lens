@@ -151,6 +151,7 @@
  "report.content": "Content",
  "report.context": "Context used",
  "report.context_help": "What was taken as known about the situation and where each item comes from.",
+ "report.contradictions": "Propositions not reviewed in which the square cell does not fit the side or the evaluation of the actors: {n}. They should be reread before those figures are used.",
  "report.corrected": "What was corrected: {items}. The program keeps the original coding.",
  "report.counter": "Passages against it",
  "report.coverage": "{read} of {total} segments were read ({percent}% of the text) and {n} propositions were coded.",

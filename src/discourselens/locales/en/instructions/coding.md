@@ -19,7 +19,7 @@ For each proposition:
 
 Codes for devices: {codes:devices}.
 
-Beware of these mistakes: calling any mild word a euphemism; calling a literal use a metaphor; seeing agent omission in an unexpressed subject that the context recovers; attributing a quoted voice to the author; coding only what is negative about Them and forgetting what is mitigated about Us.
+Beware of these mistakes: calling any mild word a euphemism; calling a literal use a metaphor; seeing agent omission in an unexpressed subject that the context recovers; attributing a quoted voice to the author; coding only what is negative about Them and forgetting what is said in their favour and what is mitigated about Us.
 
 Use only the codes of each list. One that is missing or does not exist is changed for a neutral value, and the report counts it.
 
