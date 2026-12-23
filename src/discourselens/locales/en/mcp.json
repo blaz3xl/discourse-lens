@@ -71,7 +71,7 @@
   ],
   "screen_text": [
    "Screen a text",
-   "Twelve-question screen to decide which texts deserve a full critical analysis. Without answers it returns the questionnaire and the text (read all of it, in parts if needed). With answers it saves them: a list of twelve objects {item, score, quote, note}. Every point needs a literal quotation; the program checks it and returns what is missing. There is no cut-off: it ranks texts, it does not judge them."
+   "Thirteen-question screen to decide which texts deserve a full critical analysis: eleven add points and two are on trial. Without answers it returns the questionnaire and the text (read all of it, in parts if needed). With answers it saves them: a list of objects {item, score, quote, note, target, form, crossing, voice}; in relations, how much power each attacked group has. Every point needs a literal quotation; the program checks it and returns what is missing. With blind=true the author, source and name of the text are not shown. There is no cut-off: it ranks texts, it does not judge them."
   ],
   "discourse_markers": [
    "Compute discourse markers",
@@ -91,8 +91,8 @@
   ],
   "screen_documents": [
    "Screen a text",
-   "Twelve questions with quotations and ten markers, to decide whether it deserves a full analysis",
-   "Screen \"{document}\" with DiscourseLens: ask for the questionnaire with screen_text, read the whole text, answer the twelve questions and submit them. Then compute its markers with discourse_markers. Tell me the score, the questions with 2 points and their quotations, and whether you recommend a full analysis. Remember that the score has no validated cut-off."
+   "Thirteen questions with quotations and ten markers, to decide whether it deserves a full analysis",
+   "Screen \"{document}\" with DiscourseLens: ask for the questionnaire with screen_text, read the whole text and submit the thirteen answers, each with its quotation, who is attacked, on what ground and in whose voice, and the power of each attacked group. Then compute its markers with discourse_markers. Tell me the score with its margin of error, the profile, the questions with 2 points and their quotations, and whether you recommend a full analysis. Remember that the score has no validated cut-off."
   ]
  },
  "out": {
@@ -127,7 +127,13 @@
   "method": "How to read it",
   "assistant": "Assistant",
   "screen": "screen {score}/{maximum}",
-  "screened": "Saved. {score} of {maximum} points, with {central} questions at the highest level. There is no validated cut-off: compare it with other texts of the same genre.",
-  "screening_hint": "Submit the twelve answers with screen_text(document=\"{document}\", answers=[…])."
+  "screened": "Saved. {score} of {maximum} points; with the margin of error, between {low} and {high}. Questions at the highest level: {central}. There is no validated cut-off: compare it with other texts of the same genre.",
+  "screen_earlier": "screen with the earlier questionnaire {score}/{maximum}",
+  "screened_denounces": "Answers about something the text quotes in order to reject it: {n}. They add no points.",
+  "screened_profile": "Profile by the power of the group attacked. An attack for two reasons appears under both, so the profile does not add up to the total:",
+  "screened_nothing": "No answer with points names a particular reason for the attack.",
+  "screened_loose": "With points, but without a particular reason: {items}.",
+  "screened_look": "What to look at in the full analysis:",
+  "screening_hint": "Submit the answers with screen_text(document=\"{document}\", answers=[…], relations=[…]{more})."
  }
 }

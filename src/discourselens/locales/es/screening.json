@@ -21,7 +21,7 @@
    "question": "¿Atribuye rasgos o conductas negativas a un grupo entero?",
    "one": "Lo hace una vez o de forma matizada.",
    "two": "Lo hace varias veces o como hecho general.",
-   "caution": "Si el texto cita el estereotipo para rechazarlo, es 0.",
+   "caution": "Un estereotipo que se cita para rechazarlo no suma puntos.",
    "source": "van Dijk (1991); Rhodes y otros (2012)"
   },
   "dehumanisation": {
@@ -95,7 +95,142 @@
    "two": "Es una institución, un cargo o un medio de gran alcance que habla de quienes no pueden responder al mismo nivel.",
    "caution": "Viene del contexto, no del texto: explica en la nota de dónde lo sabes.",
    "source": "Fairclough (2015); van Dijk (2008)"
+  },
+  "denial": {
+   "name": "Negar la discriminación",
+   "question": "¿Niega, quita importancia o da la vuelta a la acusación de discriminar?",
+   "one": "Lo hace de pasada, con una negación aparente («no tengo nada contra ellos, pero…») o quitándole importancia.",
+   "two": "Es una idea central: ya no hay discriminación, la culpa es de quien la denuncia o la verdadera víctima es la mayoría.",
+   "caution": "Discutir con datos un caso concreto es 0.",
+   "source": "van Dijk (1992); Goodman y otros (2022)"
+  },
+  "praise": {
+   "name": "Elogio o protección",
+   "question": "¿Elogia, compadece o protege a un grupo de un modo que deja la decisión en manos de otros?",
+   "one": "Lo hace en un pasaje suelto.",
+   "two": "Es una idea central: el grupo vale mientras cumpla un papel, o hay que cuidarlo y decidir por él.",
+   "caution": "Reconocer un mérito o pedir un derecho para alguien es 0.",
+   "source": "Glick y Fiske (1996); Erdem (2026)"
   }
+ },
+ "forms": {
+  "racism": {
+   "name": "Racismo y xenofobia",
+   "line": "El motivo es el origen, la etnia, el color de la piel o ser extranjero. Si es la fe, elige Religión; si es quién pertenece de verdad al país, Nación y lengua."
+  },
+  "sexism": {
+   "name": "Sexismo",
+   "line": "El motivo es ser mujer, o lo que se espera de mujeres y hombres. Si es a quién se quiere o cómo se identifica alguien, elige Sexualidad e identidad de género."
+  },
+  "class": {
+   "name": "Clase social",
+   "line": "El motivo es ser pobre, el tipo de trabajo o cobrar ayudas. Si el motivo es el origen de esas personas, elige Racismo y xenofobia."
+  },
+  "religion": {
+   "name": "Religión",
+   "line": "El motivo es tener una fe o no tenerla. Si a los creyentes se les trata también como un origen, añade Racismo y xenofobia como segunda forma."
+  },
+  "sexuality": {
+   "name": "Sexualidad e identidad de género",
+   "line": "El motivo es a quién se quiere o cómo se identifica alguien. Si es ser mujer u hombre, elige Sexismo."
+  },
+  "disability": {
+   "name": "Discapacidad y salud",
+   "line": "El motivo es una discapacidad, una enfermedad o la salud mental. Si es la edad, elige Edad."
+  },
+  "age": {
+   "name": "Edad",
+   "line": "El motivo es ser joven o mayor. Si es una enfermedad ligada a la edad, elige Discapacidad y salud."
+  },
+  "nation": {
+   "name": "Nación y lengua",
+   "line": "El motivo es quién pertenece de verdad al país o le es leal, o la lengua, el acento o la variedad que habla. Si es ser extranjero o la etnia, elige Racismo y xenofobia."
+  },
+  "political": {
+   "name": "Ideas políticas",
+   "line": "El motivo son las ideas, el partido o la militancia. Si a alguien de la política se le ataca por otro motivo de esta lista, elige ese."
+  },
+  "none": {
+   "name": "Sin una forma concreta",
+   "line": "El texto no dice por qué se ataca a ese grupo, o el motivo no está en esta lista. No aparece en el perfil."
+  }
+ },
+ "speakers": {
+  "author": {
+   "name": "El autor",
+   "line": "El texto lo hace con su propia voz."
+  },
+  "accepted": {
+   "name": "Citado y aceptado",
+   "line": "Lo hace alguien a quien el texto cita, y el texto está de acuerdo o no le responde."
+  },
+  "rejected": {
+   "name": "Citado y rechazado",
+   "line": "Lo hace alguien a quien el texto cita, y el texto lo discute o lo desmiente. No suma puntos: se cuenta aparte como algo que el texto denuncia."
+  }
+ },
+ "relations": {
+  "less": {
+   "name": "Menos poder",
+   "line": "En aquello por lo que se le ataca, este grupo tiene menos poder que quien lo ataca. Por ejemplo, una ministra insultada por ser mujer: cuenta que es mujer, no que es ministra."
+  },
+  "equal": {
+   "name": "Poder parecido",
+   "line": "En aquello por lo que se le ataca, tienen un poder parecido. Entre partidos o ideas políticas es lo habitual."
+  },
+  "more": {
+   "name": "Más poder",
+   "line": "En aquello por lo que se le ataca, este grupo tiene más poder que quien lo ataca."
+  },
+  "unknown": {
+   "name": "No lo sé",
+   "line": "No tienes con qué saberlo."
+  }
+ },
+ "directions": {
+  "less": "Contra grupos con menos poder",
+  "equal": "Entre grupos con un poder parecido",
+  "more": "Contra grupos con más poder",
+  "unknown": "Sin saber quién tiene más poder"
+ },
+ "bands": {
+  "isolated": "aislado",
+  "repeated": "repetido",
+  "organises": "organiza el texto"
+ },
+ "look": {
+  "racism": [
+   "¿Une un origen al delito, al gasto, a una invasión o a una cultura que no encaja?",
+   "¿Se habla de estas personas sin que se las oiga?"
+  ],
+  "sexism": [
+   "¿Se juzga a las mujeres por su aspecto, su vida sexual o si dicen la verdad, y a los hombres por lo que hacen?",
+   "¿Se nombra a las mujeres a través de otros: como madres, con sus hijos o como «nuestras»?"
+  ],
+  "class": [
+   "¿Explica la pobreza por el carácter de los pobres, sin hablar de salarios, vivienda o políticas?",
+   "¿Separa a los pobres que merecen ayuda de los que no, o mezcla las ayudas con el delito?"
+  ],
+  "religion": [
+   "¿Trata una religión como un origen o como algo incompatible con el país?",
+   "¿Atribuye a sus fieles un plan oculto, una doble lealtad o un poder secreto?"
+  ],
+  "sexuality": [
+   "¿Presenta una forma de vivir como natural y las otras como una desviación o un peligro?",
+   "¿Usa a los niños, a las mujeres o la tradición como razón para limitar derechos?"
+  ],
+  "disability": [
+   "¿La persona aparece solo como paciente, como víctima o como héroe?",
+   "¿Hablan otros por ella?"
+  ],
+  "age": [
+   "¿Trata a los mayores o a los jóvenes como un bloque pasivo o infantil?",
+   "¿Su vida, su trabajo o su opinión cuentan menos, o se presentan como una carga?"
+  ],
+  "nation": [
+   "¿Decide el origen, la lealtad o la cultura quién pertenece de verdad al país?",
+   "¿Trata un acento, una variedad o una lengua como un defecto o una falta de capacidad?"
+  ]
  },
  "markers": {
   "hidden_agent": {

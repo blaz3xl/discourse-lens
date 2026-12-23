@@ -71,7 +71,7 @@
   ],
   "screen_text": [
    "Hacer el cribado de un texto",
-   "Cribado de doce preguntas para decidir qué textos merecen un análisis crítico completo. Sin answers devuelve el cuestionario y el texto (léelo entero, por partes si hace falta). Con answers guarda las respuestas: una lista de doce objetos {item, score, quote, note}. Cada punto necesita una cita literal; el programa la comprueba y devuelve lo que falte. No hay punto de corte: sirve para ordenar textos, no para juzgarlos."
+   "Cribado de trece preguntas para decidir qué textos merecen un análisis crítico completo: once suman puntos y dos están a prueba. Sin answers devuelve el cuestionario y el texto (léelo entero, por partes si hace falta). Con answers guarda las respuestas: una lista de objetos {item, score, quote, note, target, form, crossing, voice}; en relations, cuánto poder tiene cada grupo atacado. Cada punto necesita una cita literal; el programa la comprueba y devuelve lo que falte. Con blind=true no se muestran el autor, la procedencia ni el nombre del texto. No hay punto de corte: sirve para ordenar textos, no para juzgarlos."
   ],
   "discourse_markers": [
    "Calcular marcadores discursivos",
@@ -91,8 +91,8 @@
   ],
   "screen_documents": [
    "Cribado de un texto",
-   "Doce preguntas con cita y diez marcadores, para decidir si merece un análisis completo",
-   "Haz el cribado de «{document}» con DiscourseLens: pide el cuestionario con screen_text, lee el texto entero, responde las doce preguntas y entrégalas. Después calcula sus marcadores con discourse_markers. Dime la puntuación, las preguntas con 2 puntos y sus citas, y si recomiendas un análisis completo. Recuerda que la puntuación no tiene un punto de corte validado."
+   "Trece preguntas con cita y diez marcadores, para decidir si merece un análisis completo",
+   "Haz el cribado de «{document}» con DiscourseLens: pide el cuestionario con screen_text, lee el texto entero y entrega las trece respuestas, cada una con su cita, a quién se ataca, por qué motivo y en qué voz, y el poder de cada grupo atacado. Después calcula sus marcadores con discourse_markers. Dime la puntuación con su margen de error, el perfil, las preguntas con 2 puntos y sus citas, y si recomiendas un análisis completo. Recuerda que la puntuación no tiene un punto de corte validado."
   ]
  },
  "out": {
@@ -127,7 +127,13 @@
   "method": "Cómo se lee",
   "assistant": "Asistente",
   "screen": "cribado {score}/{maximum}",
-  "screened": "Guardado. {score} de {maximum} puntos, con {central} preguntas en el nivel más alto. No hay un punto de corte validado: compáralo con otros textos del mismo género.",
-  "screening_hint": "Entrega las doce respuestas con screen_text(document=\"{document}\", answers=[…])."
+  "screened": "Guardado. {score} de {maximum} puntos; con el margen de error, entre {low} y {high}. Preguntas en el nivel más alto: {central}. No hay un punto de corte validado: compáralo con otros textos del mismo género.",
+  "screen_earlier": "cribado con el cuestionario anterior {score}/{maximum}",
+  "screened_denounces": "Respuestas sobre algo que el texto cita para rechazarlo: {n}. No suman puntos.",
+  "screened_profile": "Perfil según el poder del grupo atacado. Un ataque por dos motivos aparece en los dos, así que el perfil no suma el total:",
+  "screened_nothing": "Ninguna respuesta con puntos señala un motivo concreto de ataque.",
+  "screened_loose": "Con puntos, pero sin un motivo concreto: {items}.",
+  "screened_look": "Qué mirar en el análisis completo:",
+  "screening_hint": "Entrega las respuestas con screen_text(document=\"{document}\", answers=[…], relations=[…]{more})."
  }
 }

@@ -11,7 +11,7 @@ from test_cda_engine import TEXT, Analyst
 
 from discourselens import Project
 from discourselens.cda.engine import StudyConfig, StudyEngine
-from discourselens.cda.screening import ITEMS
+from discourselens.cda.screening import CANDIDATES, ITEMS
 from discourselens.locales import LocalizedError
 
 pytest.importorskip("fastapi")
@@ -168,7 +168,8 @@ def test_a_study_paused_right_after_starting_makes_no_calls(root):
 
 def _screen_answers(score):
     quote = "Nuestro barrio siempre ha sido"
-    return [{"item": item, "score": score, "quote": quote if score else "", "note": ""} for item in ITEMS]
+    return [{"item": item, "score": score, "quote": quote if score else "", "note": "", "target": "nobody" if score else "", "voice": "author" if score else ""}
+            for item in ITEMS]
 
 
 def test_a_person_screens_a_text(client):
@@ -176,20 +177,39 @@ def test_a_person_screens_a_text(client):
     created = client.post("/api/studio/screenings", json={"documents": ["barrio", "otro"], "rater": "Ana"})
     assert created.status_code == 201, created.text
     first = created.json()["rows"][0]
-    assert (first["status"], first["document"], len(first["problems"])) == ("draft", "barrio.txt", 12)
+    assert (first["status"], first["document"], len(first["problems"])) == ("draft", "barrio.txt", 13)
+    assert (first["version"], first["blind"], first["items"]) == (2, False, list(ITEMS))
     path = f"/api/studio/screenings/{first['id']}"
+    missing = [a | {"target": "Los vecinos", "form": "class"} for a in _screen_answers(1)]
+    assert {p["problem"] for p in client.put(path, json={"answers": missing}).json()["problems"]} == {"no_relation"}
+    relation = {"target": "los vecinos", "relation": "less", "reason": "Cobran menos.", "place": "Sevilla", "date": "2024"}
+    assert client.put(path, json={"answers": missing, "relations": [relation]}).json()["relations"] == [relation | {"target": "Los vecinos"}]
     saved = client.put(path, json={"answers": _screen_answers(1)}).json()
-    assert (saved["status"], saved["score"], saved["answers"][0]["location"]) == ("complete", 12, "§ 1")
+    assert (saved["status"], saved["score"], saved["margin"], saved["answers"][0]["location"]) == ("complete", 11, [6, 16], "§ 1")
     assert client.put(path, json={"answers": [{"item": "groups", "score": 9}]}).status_code == 422
     assert client.put("/api/studio/documents/barrio/verdict", json={"worth": True}).status_code == 204
     everything = client.get("/api/studio/screenings").json()
-    assert everything["items"] == list(ITEMS)
+    assert (everything["items"], everything["trial"], everything["version"], everything["current"]) == (list(ITEMS), list(CANDIDATES), 2, 2)
+    assert everything["error_band"]["source"] == "study" and everything["study"]["texts"] == 59
     assert [r["status"] for r in everything["rows"]] == ["complete", "draft"]
     assert everything["rows"][0]["verdict"] is True
     assert everything["calibration"]["worth"] == 1
     assert everything["agreement"] is None
     assert client.delete(path).status_code == 204
     assert client.get(path).status_code == 404
+
+
+def test_texts_are_compared_by_their_screens(client):
+    rows = client.post("/api/studio/screenings", json={"documents": ["barrio", "otro"], "rater": "Ana", "blind": True}).json()["rows"]
+    assert [r["blind"] for r in rows] == [True, True]
+    ids = ",".join(r["id"] for r in rows)
+    assert client.get(f"/api/studio/screenings/compare?ids={ids}").status_code == 422
+    for row in rows:
+        assert client.put(f"/api/studio/screenings/{row['id']}", json={"answers": _screen_answers(0)}).json()["status"] == "complete"
+    found = client.get(f"/api/studio/screenings/compare?ids={ids}").json()
+    assert [r["id"] for r in found["rows"]] == [r["id"] for r in rows]
+    assert found["pairs"][0]["differ"] is False and "no_genre" in found["warnings"]
+    assert client.get("/api/studio/screenings/compare?ids=").status_code == 422
 
 
 def test_the_connected_model_screens_several_texts(root):

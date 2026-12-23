@@ -21,7 +21,7 @@
    "question": "Does it attribute negative traits or conduct to a whole group?",
    "one": "Once, or with qualifications.",
    "two": "Several times, or as a general fact.",
-   "caution": "If the text quotes the stereotype in order to reject it, it is 0.",
+   "caution": "A stereotype quoted in order to reject it adds no points.",
    "source": "van Dijk (1991); Rhodes et al. (2012)"
   },
   "dehumanisation": {
@@ -95,7 +95,142 @@
    "two": "It is an institution, an office holder or a far-reaching outlet speaking about people who cannot answer on equal terms.",
    "caution": "This comes from the context, not the text: say in the note how you know.",
    "source": "Fairclough (2015); van Dijk (2008)"
+  },
+  "denial": {
+   "name": "Denying discrimination",
+   "question": "Does it deny, play down or turn round the accusation of discrimination?",
+   "one": "It does so in passing, with an apparent denial (“I have nothing against them, but…”) or by playing it down.",
+   "two": "It is a central idea: there is no longer any discrimination, the fault lies with those who denounce it, or the real victim is the majority.",
+   "caution": "Arguing with facts about one specific case is 0.",
+   "source": "van Dijk (1992); Goodman et al. (2022)"
+  },
+  "praise": {
+   "name": "Praise or protection",
+   "question": "Does it praise, pity or protect a group in a way that leaves the decision to somebody else?",
+   "one": "It does so in one passage.",
+   "two": "It is a central idea: the group has value while it keeps to a role, or others must look after it and decide for it.",
+   "caution": "Recognising a merit or asking for a right for someone is 0.",
+   "source": "Glick and Fiske (1996); Erdem (2026)"
   }
+ },
+ "forms": {
+  "racism": {
+   "name": "Racism and xenophobia",
+   "line": "The reason is origin, ethnicity, skin colour or being a foreigner. If it is faith, choose Religion; if it is who truly belongs to the country, Nation and language."
+  },
+  "sexism": {
+   "name": "Sexism",
+   "line": "The reason is being a woman, or what is expected of women and men. If it is who someone loves or how they identify, choose Sexuality and gender identity."
+  },
+  "class": {
+   "name": "Social class",
+   "line": "The reason is being poor, the kind of work or receiving benefits. If the reason is where these people come from, choose Racism and xenophobia."
+  },
+  "religion": {
+   "name": "Religion",
+   "line": "The reason is having a faith, or having none. If believers are also treated as people of an origin, add Racism and xenophobia as a second form."
+  },
+  "sexuality": {
+   "name": "Sexuality and gender identity",
+   "line": "The reason is who someone loves or how they identify. If it is being a woman or a man, choose Sexism."
+  },
+  "disability": {
+   "name": "Disability and health",
+   "line": "The reason is a disability, an illness or mental health. If it is age, choose Age."
+  },
+  "age": {
+   "name": "Age",
+   "line": "The reason is being young or old. If it is an illness linked to age, choose Disability and health."
+  },
+  "nation": {
+   "name": "Nation and language",
+   "line": "The reason is who truly belongs to the country or is loyal to it, or the language, accent or variety they speak. If it is being a foreigner or ethnicity, choose Racism and xenophobia."
+  },
+  "political": {
+   "name": "Political ideas",
+   "line": "The reason is ideas, a party or activism. If someone in politics is attacked for another reason on this list, choose that one."
+  },
+  "none": {
+   "name": "No particular form",
+   "line": "The text does not say why this group is attacked, or the reason is not on this list. It does not appear in the profile."
+  }
+ },
+ "speakers": {
+  "author": {
+   "name": "The author",
+   "line": "The text does it in its own voice."
+  },
+  "accepted": {
+   "name": "Quoted and accepted",
+   "line": "Someone quoted in the text does it, and the text agrees or does not answer."
+  },
+  "rejected": {
+   "name": "Quoted and rejected",
+   "line": "Someone quoted in the text does it, and the text argues against it or refutes it. It adds no points: it is counted apart, as something the text denounces."
+  }
+ },
+ "relations": {
+  "less": {
+   "name": "Less power",
+   "line": "On the ground of the attack, this group has less power than whoever attacks it. For example, a minister insulted for being a woman: what counts is being a woman, not being a minister."
+  },
+  "equal": {
+   "name": "Similar power",
+   "line": "On the ground of the attack, they have similar power. This is usual between parties or political ideas."
+  },
+  "more": {
+   "name": "More power",
+   "line": "On the ground of the attack, this group has more power than whoever attacks it."
+  },
+  "unknown": {
+   "name": "I cannot tell",
+   "line": "You have nothing to go on."
+  }
+ },
+ "directions": {
+  "less": "Against groups with less power",
+  "equal": "Between groups with similar power",
+  "more": "Against groups with more power",
+  "unknown": "Not known who has more power"
+ },
+ "bands": {
+  "isolated": "isolated",
+  "repeated": "repeated",
+  "organises": "organises the text"
+ },
+ "look": {
+  "racism": [
+   "Does it link an origin to crime, cost, invasion or a culture that cannot fit?",
+   "Are these people spoken about without being heard?"
+  ],
+  "sexism": [
+   "Are women judged by their looks, their sexual life or their truthfulness, and men by what they do?",
+   "Are women named through others: as mothers, with their children or as “ours”?"
+  ],
+  "class": [
+   "Does it explain poverty by the character of the poor, with no word on wages, housing or policy?",
+   "Does it divide the poor into deserving and undeserving, or mix benefits with crime?"
+  ],
+  "religion": [
+   "Does it treat a religion as an origin or as something incompatible with the country?",
+   "Does it attribute a hidden plan, a double loyalty or a secret power to its believers?"
+  ],
+  "sexuality": [
+   "Is one way of living shown as natural and the others as a deviation or a danger?",
+   "Are children, women or tradition the reason given for limiting rights?"
+  ],
+  "disability": [
+   "Does the person appear only as a patient, a victim or a hero?",
+   "Do others speak for them?"
+  ],
+  "age": [
+   "Are the old or the young treated as one passive or childish block?",
+   "Do their lives, work or opinions count less, or appear as a burden?"
+  ],
+  "nation": [
+   "Do origin, loyalty or culture decide who truly belongs to the country?",
+   "Is an accent, a variety or a language treated as a defect or a lack of ability?"
+  ]
  },
  "markers": {
   "hidden_agent": {

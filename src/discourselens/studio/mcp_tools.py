@@ -19,6 +19,7 @@ from mcp.types import ToolAnnotations
 
 from ..cda.engine import SECTIONS, StudyConfig
 from ..cda.report import build, render_markdown
+from ..cda.screening import VERSION
 from ..errors import ProjectError
 from ..linguistics.grammar import LAYERS
 from ..locales import LocalizedError, catalog, labels, resolve
@@ -92,7 +93,7 @@ def build_server(
         lines = [f"# {say('documents')}"]
         lines += [f"- {d['id']} · {d['name']} · {names.get(d['language'] or '', '') or say('unknown_words')}"
                   + "".join(f" · {k}: {v}" for k, v in d["details"].items() if k != "language")
-                  + (f" · {say('screen', score=s['score'], maximum=s['maximum'])}" if (s := screens.get(d["revision_id"])) else "")
+                  + (f" · {say('screen' if s['version'] == VERSION else 'screen_earlier', score=s['score'], maximum=s['maximum'])}" if (s := screens.get(d["revision_id"])) else "")
                   for d in documents] or [say("no_documents")]
         lines += ["", f"# {say('studies')}"]
         lines += [f"- {s['id']} · {s['title']} · {say('progress', done=s['progress']['done'], total=s['progress']['total'])}" for s in studies] or [
@@ -318,21 +319,26 @@ def build_server(
     # Screening ----------------------------------------------------------- #
 
     @tool(writes=True)
-    def screen_text(document: str, answers: list[dict[str, Any]] | None = None, part: int = 1, rater: str = "") -> str:
+    def screen_text(document: str, answers: list[dict[str, Any]] | None = None, relations: list[dict[str, Any]] | None = None, part: int = 1,
+                    rater: str = "", blind: bool = False) -> str:
         with opened(write=answers is not None) as w:
             revision = w.resolve([document])[0]
             if answers is None:
-                form = w.screenings.task(revision, locale)
+                form = w.screenings.task(revision, locale, blind=blind)
                 shown = _part(form, part, say, "read_all_parts")
-                return f"{shown}\n\n{say('screening_hint', document=document)}" if part >= _parts(form) else shown
+                # The hint of a screen without author and name must not name the text either.
+                known = next(d["id"] for d in w.documents() if d["revision_id"] == revision) if blind else document
+                hint = say("screening_hint", document=known, more=", blind=true" if blind else "")
+                return f"{shown}\n\n{hint}" if part >= _parts(form) else shown
             name = rater.strip() or say("assistant")
-            drafts = [r["id"] for r in w.screenings.all() if r["revision_id"] == revision and r["rater"] == name and r["mode"] == "host" and r["status"] == "draft"]
-            screening = drafts[0] if drafts else w.screenings.create(revision, rater=name, mode="host", language=locale)
-            result = w.screenings.save(screening, answers)
+            drafts = [r["id"] for r in w.screenings.all() if (r["revision_id"], r["rater"], r["mode"], r["status"], r["version"], r["blind"])
+                      == (revision, name, "host", "draft", VERSION, blind)]
+            screening = drafts[0] if drafts else w.screenings.create(revision, rater=name, mode="host", language=locale, blind=blind)
+            result = w.screenings.save(screening, answers, relations or [])
             problems = w.screenings.problems_text(result["problems"], locale)
         if problems:
             return "\n".join([say("returned"), *(f"- {p}" for p in problems)])
-        return say("screened", score=result["score"], maximum=result["maximum"], central=result["central"])
+        return _screened(result, say, catalog(locale, "screening"))
 
     @tool()
     def discourse_markers(documents: list[str], reference: list[str] | None = None, focus: list[str] | None = None) -> str:
@@ -363,6 +369,22 @@ def build_server(
     for name in texts["prompts"]:
         prompt(name)
     return server
+
+
+def _screened(result: Mapping[str, Any], say: Callable[..., str], texts: Mapping[str, Any]) -> str:
+    """The total with its margin, what the text denounces and the profile, each form with what to look at next."""
+    found, (low, high) = result["profile"], result["margin"]
+    lines = [say("screened", score=result["score"], maximum=result["maximum"], low=low, high=high, central=result["central"])]
+    if result["denounces"]:
+        lines.append(say("screened_denounces", n=result["denounces"]))
+    forms = {name: rows for name, rows in found["directions"].items() if rows}
+    lines.append(say("screened_profile" if forms else "screened_nothing"))
+    lines += [f"- {texts['directions'][name]}: " + "; ".join(f"{texts['forms'][r['form']]['name']} ({texts['bands'][r['band']]})" for r in rows)
+              for name, rows in forms.items()]
+    if found["loose"]:
+        lines.append(say("screened_loose", items=", ".join(texts["items"][item]["name"] for item in found["loose"])))
+    look = [f"- {texts['forms'][form]['name']}: {' '.join(texts['look'][form])}" for form in found["forms"] if form in texts["look"]]
+    return "\n".join([*lines, *([say("screened_look"), *look] if look else [])])
 
 
 def _parts(body: str) -> int:

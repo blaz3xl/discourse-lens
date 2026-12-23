@@ -631,6 +631,34 @@ def krippendorff_alpha(
     return None if expected == 0 else 1 - observed / expected
 
 
+def measurement_error(units: Sequence[Sequence[float | None]]) -> dict[str, Any] | None:
+    """How far apart raters put the same units (Bland & Altman 1986; de Vet et al. 2006).
+
+    ``units[u]`` holds the score of each rater for unit u, always in the same order (None = missing).
+    SEM = SD of the differences between two raters / √2, and two units differ when their scores
+    are further apart than 1.96 · √2 · SEM. With more than two raters the variances of every pair
+    are pooled, which with complete data equals the residual of a units × raters analysis of
+    variance; the limits of agreement need one direction, so they are given for two raters only.
+    """
+    known = [unit for unit in units if sum(v is not None for v in unit) >= 2]
+    raters = max((len(unit) for unit in known), default=0)
+    pairs = [
+        [second - first for unit in known if (first := unit[i]) is not None and (second := unit[j]) is not None]
+        for i, j in combinations(range(raters), 2)
+    ]
+    pairs = [differences for differences in pairs if len(differences) >= 2]
+    if not pairs:
+        return None
+    means = [sum(differences) / len(differences) for differences in pairs]
+    spread = sum((d - mean) ** 2 for differences, mean in zip(pairs, means, strict=True) for d in differences)
+    deviation = math.sqrt(spread / sum(len(differences) - 1 for differences in pairs))
+    result: dict[str, Any] = {"texts": len(known), "deviation": deviation, "sem": deviation / math.sqrt(2),
+                              "difference": 1.959964 * deviation, "bias": None, "limits": None}
+    if raters == 2:
+        result |= {"bias": means[0], "limits": [means[0] - 1.959964 * deviation, means[0] + 1.959964 * deviation]}
+    return result
+
+
 # --------------------------------------------------------------------------- #
 # Multivariate exploration
 # --------------------------------------------------------------------------- #
