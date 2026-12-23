@@ -95,6 +95,12 @@ def test_built_wheel_installs_commands_and_bundled_resources(tmp_path):
             f"discourselens/_resources/methodology/{path.name}"
             for path in (PROJECT_ROOT / "docs" / "methodology").glob("*.md")
         ),
+        *(
+            path.relative_to(PROJECT_ROOT / "src").as_posix()
+            for folder in ("studio/assets", "locales", "linguistics/lexicons")
+            for path in (PROJECT_ROOT / "src" / "discourselens" / folder).rglob("*.*")
+            if path.is_file() and path.suffix != ".pyc"
+        ),
     }
     with zipfile.ZipFile(wheel) as package:
         wheel_files = set(package.namelist())
@@ -107,7 +113,7 @@ def test_built_wheel_installs_commands_and_bundled_resources(tmp_path):
         entry_points.read_string(package.read(entry_points_path).decode("utf-8"))
         assert dict(entry_points.items("console_scripts")) == {
             "discourselens": "discourselens.cli:app",
-            "discourselens-mcp": "discourselens.mcp_server:main",
+            "discourselens-mcp": "discourselens.studio.mcp_stdio:main",
             "discourselens-web": "discourselens.web:main",
             "discourselens-web-user": "discourselens.web_accounts:main",
         }

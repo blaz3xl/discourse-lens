@@ -19,15 +19,16 @@ WORKDIR /opt/discourselens
 ARG DISCOURSELENS_INSTALL_OCR=0
 ARG DISCOURSELENS_INSTALL_NLP=0
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --locked --no-dev --extra corpus --extra vectors --extra mcp --extra web --no-install-project
+# Parser models for Spanish, English, Catalan, Portuguese, French and German come with the image.
+RUN uv sync --locked --no-dev --extra corpus --extra vectors --extra mcp --extra web --extra linguistics --group models --no-install-project
 COPY src ./src
 COPY docs/methodology ./docs/methodology
 COPY schemas ./schemas
 COPY scripts ./scripts
 RUN if [ "$DISCOURSELENS_INSTALL_NLP" = "1" ]; then \
-      uv sync --locked --no-dev --extra corpus --extra vectors --extra mcp --extra web --extra nlp --no-editable; \
+      uv sync --locked --no-dev --extra corpus --extra vectors --extra mcp --extra web --extra linguistics --extra nlp --group models --no-editable; \
     else \
-      uv sync --locked --no-dev --extra corpus --extra vectors --extra mcp --extra web --no-editable; \
+      uv sync --locked --no-dev --extra corpus --extra vectors --extra mcp --extra web --extra linguistics --group models --no-editable; \
     fi \
     && useradd --create-home --uid 10001 discourselens
 

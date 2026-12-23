@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import http.client
 import ipaddress
+import re
 import socket
 import ssl
+import threading
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Any, cast
@@ -20,6 +24,7 @@ if TYPE_CHECKING:
     from .project import Project
 
 MAX_WEB_BYTES = 2 * 1024 * 1024
+MAX_WEB_SECONDS = 45
 MAX_WEB_EXTRACTED_CHARS = 300_000
 
 
@@ -59,7 +64,9 @@ def _public_destination(url: str) -> tuple[str, int, list[tuple[Any, ...]]]:
     return hostname, port, addresses
 
 
-def _request_public_url(url: str) -> tuple[int, dict[str, str], bytes]:
+def _request_public_url(
+    url: str, accept: str = "text/html,application/pdf,text/plain"
+) -> tuple[int, dict[str, str], bytes]:
     hostname, port, addresses = _public_destination(url)
     parsed = urlsplit(url)
 
@@ -84,21 +91,38 @@ def _request_public_url(url: str) -> tuple[int, dict[str, str], bytes]:
     else:
         connection = http.client.HTTPConnection(hostname, port, timeout=15)
     cast(Any, connection)._create_connection = pinned_connection
+    expired = threading.Event()
+
+    def give_up(opened: socket.socket) -> None:
+        expired.set()
+        with contextlib.suppress(OSError):
+            opened.shutdown(socket.SHUT_RDWR)
+
+    timer: threading.Timer | None = None
     try:
         request_path = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
+        connection.connect()
+        # The socket timeout applies to each read; a server that sends a byte at a time needs a total one.
+        timer = threading.Timer(MAX_WEB_SECONDS, give_up, (connection.sock,))
+        timer.daemon = True
+        timer.start()
         connection.request("GET", request_path, headers={
             "User-Agent": "DiscourseLens/0.1 (context research)",
-            "Accept": "text/html,application/pdf,text/plain", "Accept-Encoding": "identity",
+            "Accept": accept, "Accept-Encoding": "identity",
         })
         response = connection.getresponse()
         headers = {key.casefold(): value for key, value in response.getheaders()}
         body = response.read(MAX_WEB_BYTES + 1)
+        if expired.is_set():
+            raise ProjectError("web source took too long to answer")
         if len(body) > MAX_WEB_BYTES:
             raise ProjectError("web source exceeds the 2 MiB retrieval limit")
         return response.status, headers, body
     except (OSError, http.client.HTTPException):
         raise ProjectError("web source could not be retrieved") from None
     finally:
+        if timer is not None:
+            timer.cancel()
         connection.close()
 
 
@@ -129,17 +153,19 @@ class _PageMetadata(HTMLParser):
             self.title_parts.append(data)
 
 
-def fetch_web_source(
-    project: Project, url: str, *, start_offset: int = 0, max_chars: int = 16_000
-) -> dict[str, object]:
-    """Read a public source and preserve its excerpt and acquisition provenance."""
-    if project.offline_mode:
-        raise ProjectError("project offline mode blocks web context research")
-    if type(start_offset) is not int or start_offset < 0:
-        raise ProjectError("web source start_offset must be a nonnegative integer")
-    if type(max_chars) is not int or not 1 <= max_chars <= MAX_CONTEXT_EVIDENCE_CHARS:
-        raise ProjectError("web source max_chars must be between 1 and 20000")
-    requested_url, current_url = url, url
+@dataclass(frozen=True)
+class _PublicText:
+    text: str
+    title: str
+    url: str
+    body: bytes
+    content_type: str
+    published_at: str | None
+    truncated: bool
+
+
+def _read_public_text(project: Project, url: str) -> _PublicText:
+    current_url = url
     for _ in range(5):
         if project.offline_mode:
             raise ProjectError("project offline mode blocks web context research")
@@ -194,6 +220,31 @@ def fetch_web_source(
         raise ProjectError("web context supports HTML, plain text and PDF sources")
     if not text.strip():
         raise ProjectError("web source has no readable text; no context evidence was created")
+    return _PublicText(
+        text, str(title)[:500], current_url, body, content_type, metadata.published_at, extraction_truncated
+    )
+
+
+def fetch_public_text(project: Project, url: str) -> str:
+    """Readable text of a public page or PDF, to be stored as a document."""
+    if project.offline_mode:
+        raise ProjectError("project offline mode blocks web context research")
+    return _read_public_text(project, url).text
+
+
+def fetch_web_source(
+    project: Project, url: str, *, start_offset: int = 0, max_chars: int = 16_000
+) -> dict[str, object]:
+    """Read a public source and preserve its excerpt and acquisition provenance."""
+    if project.offline_mode:
+        raise ProjectError("project offline mode blocks web context research")
+    if type(start_offset) is not int or start_offset < 0:
+        raise ProjectError("web source start_offset must be a nonnegative integer")
+    if type(max_chars) is not int or not 1 <= max_chars <= MAX_CONTEXT_EVIDENCE_CHARS:
+        raise ProjectError("web source max_chars must be between 1 and 20000")
+    source = _read_public_text(project, url)
+    requested_url, current_url, text, title = url, source.url, source.text, source.title
+    body, content_type, extraction_truncated = source.body, source.content_type, source.truncated
     if start_offset >= len(text):
         raise ProjectError("web source start_offset exceeds the extracted text")
     end_offset = min(len(text), start_offset + max_chars)
@@ -205,7 +256,7 @@ def fetch_web_source(
             "acquisition": "public_web_fetch", "requested_url": requested_url,
             "content_sha256": hashlib.sha256(body).hexdigest(), "content_type": content_type,
             "start_offset": start_offset, "end_offset": end_offset,
-            "published_at_as_reported": metadata.published_at,
+            "published_at_as_reported": source.published_at,
             "text_truncated": end_offset < len(text) or extraction_truncated,
         },
     )
@@ -213,7 +264,7 @@ def fetch_web_source(
         "kind": "EXTERNAL_SOURCE", "evidence_id": evidence_id,
         "citation": project.render_citation(evidence_id),
         "title": str(title)[:500], "url": current_url, "requested_url": requested_url,
-        "retrieved_at": retrieved_at, "published_at_as_reported": metadata.published_at,
+        "retrieved_at": retrieved_at, "published_at_as_reported": source.published_at,
         "content_sha256": hashlib.sha256(body).hexdigest(), "content_type": content_type,
         "start_offset": start_offset, "end_offset": end_offset,
         "text_truncated": end_offset < len(text) or extraction_truncated,
@@ -223,10 +274,42 @@ def fetch_web_source(
     }
 
 
-def research_web_context(
-    project: Project, query: str, preset_name: str, *, as_of_date: str | None = None
+def _open_web_context(
+    project: Project, query: str, as_of_date: str | None, language: str
 ) -> dict[str, object]:
-    """Discover and inspect contextual sources with the configured OpenAI preset."""
+    """Contextual sources from Wikipedia, for models without a web search of their own."""
+    from .cda.sources import encyclopedia
+    from .linguistics.annotate import detect_language
+
+    words = " ".join(query.split())
+    chosen = language or detect_language(words)[0] or "en"
+    names = re.findall(r"[^\W\d_a-zß-ÿ][\w'’-]+(?:\s+(?:de|del|la|van|von|da|dos|di)?\s*[^\W\d_a-zß-ÿ][\w'’-]+)+", words)
+    attempts = [words[:200], re.split(r"[:.,;(«“\"]", words)[0][:200], *names[:3]]
+    found: list[dict[str, str]] = []
+    for attempt in dict.fromkeys(value.strip() for value in attempts if len(value.strip()) >= 3):
+        found = encyclopedia(project, attempt, chosen)
+        if found:
+            break
+    inspected, failures = [], []
+    for item in found:
+        try:
+            inspected.append(fetch_web_source(project, item["url"]))
+        except ProjectError as error:
+            failures.append({"url": item["url"], "error": str(error)[:240]})
+        if len(inspected) >= 2:
+            break
+    return {
+        "query": query, "as_of_date": as_of_date, "discovery_only": not bool(inspected),
+        "summary": "", "sources": [{"url": item["url"], "title": item["title"]} for item in found],
+        "inspected_sources": inspected, "inspection_failures": failures, "searched": "Wikipedia",
+        "source_discipline": "Only Wikipedia was searched. Check that each article is about the right person or event, preserve dates, and use fetch_web_source for official or academic pages.",
+    }
+
+
+def research_web_context(
+    project: Project, query: str, preset_name: str, *, as_of_date: str | None = None, language: str = ""
+) -> dict[str, object]:
+    """Discover and inspect contextual sources with the saved model's search, or with Wikipedia."""
     from .execution import execute_model_preset
     from .providers import OpenAIWebSearchProvider, WebResearchResponse
     from .secrets import ReferenceSecretStore
@@ -240,11 +323,10 @@ def research_web_context(
             date.fromisoformat(as_of_date)
         except (TypeError, ValueError):
             raise ProjectError("web context as_of_date must use YYYY-MM-DD") from None
+    if language and not re.fullmatch(r"[a-z]{2,3}", language):
+        raise ProjectError("web context language must be a language code such as es or en")
     if project.model_preset(preset_name)["provider_id"] != "openai":
-        raise ModelProviderError(
-            "web discovery currently requires a saved OpenAI model with native web search; "
-            "direct fetch_web_source remains available with other providers"
-        )
+        return _open_web_context(project, query, as_of_date, language)
 
     def provider_factory(endpoint, reference, provider_id):
         if provider_id != "openai" or not reference:

@@ -5744,11 +5744,13 @@ def get_linguistic_method(framework_id: str) -> dict[str, object]:
 
 @server.tool()
 def research_web_context(
-    query: str, preset_name: str, as_of_date: str | None = None
+    query: str, preset_name: str, as_of_date: str | None = None, language: str = ""
 ) -> dict[str, object]:
-    """Research public context: search with the saved OpenAI model and read sources.
+    """Research public context: search with the saved OpenAI model, or Wikipedia otherwise, and read sources.
 
     Use public author/document/actor metadata, not private document excerpts.
+    Keep the query short: the name of the author, institution or event.
+    language is the code of the Wikipedia to search, usually the document's (es, en).
     as_of_date identifies the document's historical horizon (YYYY-MM-DD).
     Returns discovery leads plus up to two actual fetched, saved source excerpts.
     Use fetch_web_source for further reading. Offline mode blocks this.
@@ -5758,7 +5760,7 @@ def research_web_context(
     if _MCP_READ_ONLY:
         raise ProjectError("web context discovery is unavailable in MCP read-only mode")
     with _open_project() as project:
-        return research(project, query, preset_name, as_of_date=as_of_date)
+        return research(project, query, preset_name, as_of_date=as_of_date, language=language)
 
 
 @server.tool()

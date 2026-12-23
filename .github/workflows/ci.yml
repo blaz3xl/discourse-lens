@@ -47,7 +47,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           version: 0.12.19
-      - run: uv sync --locked --extra web --extra corpus --extra vectors --extra dev
+      - run: uv sync --locked --extra web --extra corpus --extra vectors --extra linguistics --extra dev --group models
       - name: Build wheel and verify bundled skill resources
         run: |
           uv build --wheel --out-dir "$RUNNER_TEMP/discourselens-wheel"
@@ -87,7 +87,7 @@ jobs:
           async def main():
               params = StdioServerParameters(
                   command=str(target / "bin" / "discourselens-mcp"),
-                  args=["--project", str(project)],
+                  args=["--project", str(project), "--toolset", "full"],
                   env={"PYTHONPATH": str(target), "DISCOURSELENS_PROJECT": str(project)},
               )
               async with stdio_client(params) as (read, write):

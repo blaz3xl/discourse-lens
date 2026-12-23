@@ -1,5 +1,6 @@
 """Regressions for usable tools, source grounding and sustained discussion."""
 
+import asyncio
 import json
 import secrets
 from pathlib import Path
@@ -18,6 +19,7 @@ from discourselens.web import (
     _agent_mcp_catalog,
     _chat_prompt_tool_catalog,
     _chat_reading_result,
+    _chat_source_references,
     _decode_chat_agent_plan,
     _run_chat_agent,
     _validate_agent_tool_scope,
@@ -170,7 +172,7 @@ def test_direct_paragraph_read_gets_a_canonical_citation(research_project):
         "SELECT * FROM paragraphs WHERE revision_id=?", (revision_id,)
     ).fetchone())
     result = json.loads(_chat_reading_result(project, "get_paragraph", json.dumps(paragraph)))
-    assert result["citation"] == "[programme.txt · ¶1]"
+    assert result["citation"] == "[programme.txt · § 1]"
     assert project.revision_text(revision_id)[result["start_offset"]:result["end_offset"]] == paragraph["text"]
     assert project.db.execute("SELECT COUNT(*) FROM source_spans").fetchone()[0] == 0
     assert result["excerpt"] == paragraph["text"]
@@ -220,7 +222,7 @@ def test_agent_supplies_source_map_and_preserves_tool_handles(research_project, 
     assert source["id"] == paragraph_id
     assert source["revision_id"] == revision_id
     assert source["revision_id"] == evidence[0]["revision_id"]
-    assert evidence[0]["citation"] == "[programme.txt · ¶1]"
+    assert evidence[0]["citation"] == "[programme.txt · § 1]"
 
 
 def test_web_followup_after_six_turns_receives_the_latest_argument(research_project, monkeypatch):
@@ -246,3 +248,78 @@ def test_web_followup_after_six_turns_receives_the_latest_argument(research_proj
     assert captured[-2] == {"role": "user", "content": "Argument 7"}
     assert captured[-1] == {"role": "assistant", "content": "Reply 7"}
     assert not any(item["content"] == "Argument 0" for item in captured)
+
+
+def test_the_conversation_offers_a_short_catalogue_with_the_laboratory():
+    from discourselens.studio.chat_tools import LABORATORY, READING, RECORDS
+
+    _, catalog = _agent_mcp_catalog()
+    assert set(catalog) == {*LABORATORY, *READING, *RECORDS}
+    assert len(_chat_prompt_tool_catalog(catalog)) < 25_000
+
+
+def test_the_laboratory_only_sees_the_attached_documents(research_project, tmp_path):
+    from discourselens.studio.chat_tools import call_laboratory
+
+    project, attached = research_project
+    other = tmp_path / "private.txt"
+    other.write_text("Las familias ajenas guardan un secreto.", encoding="utf-8")
+    hidden = project.import_document(other).revision_id
+
+    def search(*revisions):
+        result = asyncio.run(call_laboratory(project.root, revisions, "es", "search_text", {"query": "familias"}))
+        return result.content[0].text
+
+    assert "protegeremos" in search(attached)
+    assert "secreto" not in search(attached)
+    assert "secreto" in search(hidden)
+
+
+@pytest.mark.parametrize("response, expected", [
+    ('{"final_answer": "Hola"}', {"final_answer": "Hola"}),
+    ('```json\n{"tool_name": "frequencies", "arguments": {"limit": 5}}\n```', {"tool_name": "frequencies", "arguments": {"limit": 5}}),
+    ('Voy a contar.\n{"tool_name": "frequencies", "arguments": {}}', {"tool_name": "frequencies", "arguments": {}}),
+    ('{"final_answer": "Una línea\notra"}', {"final_answer": "Una línea\notra"}),
+    ("El texto llama {sic} «carga» a las personas.", {"final_answer": "El texto llama {sic} «carga» a las personas."}),
+])
+def test_models_without_enforced_json_are_understood(response, expected):
+    assert _decode_chat_agent_plan(response, structured=False) == expected
+
+
+@pytest.mark.parametrize("response", ["", '{"final_answer": "cortada', '{"tool_name": "frequencies", "arguments": {', "[1, 2"])
+def test_a_damaged_plan_is_never_shown_as_an_answer(response):
+    with pytest.raises(json.JSONDecodeError):
+        _decode_chat_agent_plan(response, structured=False)
+
+
+def test_a_reading_reaches_the_model_whole_and_with_the_locations_of_the_laboratory(research_project, tmp_path):
+    from discourselens.studio.chat_tools import (
+        call_laboratory,
+        compact_reading,
+        read_for_conversation,
+    )
+
+    project, _ = research_project
+    source = tmp_path / "long.txt"
+    source.write_text("\n\n".join(f"Párrafo {n} sobre el barrio y sus veci-\nnos." for n in range(1, 301)), encoding="utf-8")
+    revision_id = project.import_document(source).revision_id
+    reading = read_for_conversation(project, revision_id)
+    assert reading["coverage"] == "complete_document"
+    assert len(reading["units"]) == 300
+    shown = compact_reading(reading)
+    assert "[§ 300] Párrafo 300 sobre el barrio y sus vecinos." in shown["text"]
+    assert len(json.dumps(shown, ensure_ascii=False)) < 1.4 * len(project.revision_text(revision_id))
+    found = asyncio.run(call_laboratory(project.root, [revision_id], "es", "search_text", {"query": "300"}))
+    assert "§ 300" in found.content[0].text
+    first = read_for_conversation(project, revision_id, max_chars=2_000)
+    assert first["coverage"] == "partial_document"
+    rest = read_for_conversation(project, revision_id, start_offset=first["next_start_offset"])
+    assert len(first["units"]) + len(rest["units"]) == 300
+
+
+def test_evidence_cards_follow_short_paragraph_references():
+    units = [{"citation": f"[long.txt · § {n}]", "text": f"Párrafo {n}"} for n in range(1, 40)]
+    evidence, _ = _chat_source_references(
+        [{"tool_name": "read_document", "result": json.dumps({"units": units})}], "Lo dice pronto (§ 3) y lo repite (§§ 11–12, 20) 30 veces.",
+    )
+    assert [item["excerpt"] for item in evidence] == ["Párrafo 3", "Párrafo 11", "Párrafo 12", "Párrafo 20"]

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import secrets
 import socket
+import threading
+import time
 from collections.abc import Callable
 from email.message import Message
 from io import BytesIO
@@ -101,7 +104,9 @@ def test_context_retains_full_reading_before_large_supplementary_results():
     context = json.loads(serialized)
     assert len(serialized) <= 240_000
     assert context["context_retention"]["omitted_result_count"] > 0
-    assert json.loads(context["results"][0]["result"]) == original
+    reading = context["results"][0]["result"]
+    assert reading["coverage"] == "complete_document"
+    assert reading["text"].startswith("[p. 39] INTRO") and reading["text"].endswith("FINAL SECTION")
 
 
 def test_evidence_cards_follow_cited_later_sections_not_just_first_pages():
@@ -159,6 +164,27 @@ def test_discovery_inspects_sources_and_saves_the_actual_excerpts(project, monke
         assert source["excerpt"] == "Verified source body."
         assert get_external_context(project, source["evidence_id"])["content_sha256"] == hashlib.sha256(b"Verified source body.").hexdigest()
     assert "discovery lead" in str(result["source_discipline"])
+
+
+def test_models_without_their_own_search_use_wikipedia(project, monkeypatch):
+    project.save_credential_reference(CredentialReference("anthropic", "test", "DL_TEST_KEY"))
+    project.save_model_preset(ModelPreset("linguist", "anthropic", "test", "selected-model"))
+    searches = []
+
+    def request(url, **options):
+        if "/w/api.php" not in url:
+            return 200, {"content-type": "text/plain"}, b"Article body."
+        searches.append(url)
+        pages = [{"index": 1, "title": "Autora Ejemplo", "extract": "Escritora."}] if len(searches) == 2 else []
+        return 200, {"content-type": "application/json"}, json.dumps({"query": {"pages": pages}}).encode()
+
+    monkeypatch.setattr("discourselens.web_context._request_public_url", request)
+    monkeypatch.setattr("discourselens.cda.sources._request_public_url", request)
+    result = research_web_context(project, "Autora Ejemplo: programa y circulación en 2025", "linguist", language="es")
+    assert len(searches) == 2 and all(url.startswith("https://es.wikipedia.org/") for url in searches)
+    inspected = result["inspected_sources"]
+    assert isinstance(inspected, list) and inspected[0]["excerpt"] == "Article body."
+    assert get_external_context(project, inspected[0]["evidence_id"])["kind"] == "EXTERNAL_SOURCE"
 
 
 @pytest.mark.parametrize("streaming", [False, True])
@@ -281,7 +307,8 @@ def test_fetch_pins_tcp_to_the_public_dns_answer(monkeypatch):
     class Connection:
         _create_connection: Callable[..., Any]
         def __init__(self, *args, **kwargs): pass
-        def request(self, method, path, headers): self._create_connection(("example.com", 80))
+        def connect(self): self.sock = self._create_connection(("example.com", 80))
+        def request(self, method, path, headers): pass
         def getresponse(self): return self
         def getheaders(self): return [("Content-Type", "text/plain")]
         def read(self, size): return b"Public source"
@@ -408,3 +435,28 @@ def test_discovery_cannot_claim_browsing_without_a_search_call(monkeypatch):
     monkeypatch.setattr("discourselens.providers._open_provider_request", lambda *args, **kwargs: _Response(payload))
     with pytest.raises(ModelResponseError, match="provenance"):
         OpenAIWebSearchProvider("https://api.openai.com/v1", "fixture", _Secrets()).generate(GenerationRequest("Search", "selected-model"))
+
+
+def test_a_source_that_never_ends_is_given_up(monkeypatch):
+    server = socket.create_server(("127.0.0.1", 0))
+    port = server.getsockname()[1]
+
+    def drip():
+        connection, _ = server.accept()
+        with connection:
+            connection.recv(4096)
+            connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\n")
+            with contextlib.suppress(OSError):
+                while True:
+                    connection.sendall(b"x")
+                    time.sleep(0.05)
+
+    threading.Thread(target=drip, daemon=True).start()
+    destination = (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", port))
+    monkeypatch.setattr("discourselens.web_context._public_destination", lambda url: ("example.org", 80, [destination]))
+    monkeypatch.setattr("discourselens.web_context.MAX_WEB_SECONDS", 0.5)
+    started = time.monotonic()
+    with pytest.raises(ProjectError):
+        _request_public_url("http://example.org/")
+    assert time.monotonic() - started < 5
+    server.close()

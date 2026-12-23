@@ -235,6 +235,10 @@ class WebAccountStore:
             connection.commit()
         return blocked_until > now
 
+    def connection(self) -> sqlite3.Connection:
+        """Open the accounts database for data that must live and die with an account."""
+        return self._connect()
+
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path, timeout=15, isolation_level=None)
         connection.row_factory = sqlite3.Row

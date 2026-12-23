@@ -861,7 +861,8 @@ def test_web_chat_agent_plans_and_executes_registered_mcp_tools(tmp_path: Path, 
     assert "agent-visible.txt" in cast(
         str, cast(list[dict[str, object]], result["tool_results"])[0]["result"]
     )
-    assert "corpus_frequency_for_scope" in prompts[0]
+    assert "social_actors" in prompts[0]
+    assert "corpus_frequency_for_scope" not in prompts[0]
     assert "fairclough-text" in prompts[0]
     assert "list_documents" in prompts[0]
 

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5f4ef">
+<title>{{app.title}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/studio-assets/studio.css?v={{version}}">
+<script type="application/json" id="studio-data">{{data}}</script>
+<script type="module" src="/studio-assets/studio.js?v={{version}}"></script>
+</head>
+<body>
+<a class="skip" href="#main">{{app.skip}}</a>
+<div id="app" class="app">
+<header class="side" id="side"></header>
+<main id="main" class="main" tabindex="-1"><p class="loading" role="status">{{app.loading}}</p><noscript><p class="notice">{{app.no_script}}</p></noscript></main>
+</div>
+<aside id="panel" class="panel" hidden></aside>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="tip" class="tip" hidden></div>
+</body>
+</html>
