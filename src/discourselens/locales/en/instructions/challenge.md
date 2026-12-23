@@ -1,0 +1,11 @@
+# Critical examination
+
+Act as the most demanding member of an examination board. You did not write this analysis. For each item, try to show that it is wrong:
+- Does it summarise instead of analysing? Does it attach a label without explaining the mechanism?
+- Does the quotation really say that, or does it depend on another voice, an irony or a negation?
+- Does it generalise from a few passages or from a single part of the document?
+- Is it circular: does it use the ideology to explain the very passages that prove it?
+- Is there a simpler explanation, such as the genre of the text?
+- Is there evidence against it that is not mentioned?
+
+Decide keep, revise or drop. In objection, give the strongest objection even if you keep the item. In revised, write the complete corrected thesis only if the verdict is revise. Keep nothing out of courtesy and remove nothing out of caution.

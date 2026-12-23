@@ -1,0 +1,170 @@
+{
+ "log_ratio": {
+  "name": "Log Ratio",
+  "formula": "log2((a/c) / (b/d))",
+  "reads": "Tamaño de la diferencia: +1 significa el doble de frecuencia relativa, +2 el cuádruple.",
+  "caution": "No indica significación. Con frecuencias bajas el intervalo es muy ancho.",
+  "source": "Hardie (2014)"
+ },
+ "simple_maths": {
+  "name": "Simple maths (n = 100)",
+  "formula": "(frecuencia por millón + 100) / (frecuencia general por millón + 100)",
+  "reads": "Ordena palabras frecuentes y a la vez distintivas frente a la lengua general.",
+  "caution": "Comparación descriptiva: la lista general mezcla géneros y no permite pruebas de significación.",
+  "source": "Kilgarriff (2009)"
+ },
+ "g2": {
+  "name": "G² (log-likelihood)",
+  "formula": "2·(a·ln(a/E1) + b·ln(b/E2))",
+  "reads": "Indicio de que la diferencia no es azar: 6,63 equivale a p<0,01 y 15,13 a p<0,0001.",
+  "caution": "Crece con el tamaño del corpus y supone palabras independientes: sirve de filtro, no para ordenar.",
+  "source": "Dunning (1993); Rayson y Garside (2000)"
+ },
+ "bic": {
+  "name": "BIC",
+  "formula": "G² − ln(N)",
+  "reads": "De 2 a 6, evidencia positiva; de 6 a 10, fuerte; más de 10, muy fuerte.",
+  "caution": "Aproximación al factor de Bayes con los mismos supuestos que G².",
+  "source": "Wilson (2013)"
+ },
+ "log_odds": {
+  "name": "Log-odds con previa de Dirichlet",
+  "formula": "z = δ / √Var(δ)",
+  "reads": "Ordena palabras distintivas sin premiar las muy raras. |z| > 1,96 es notable.",
+  "caution": "Supone palabras independientes entre sí.",
+  "source": "Monroe, Colaresi y Quinn (2008)"
+ },
+ "text_test": {
+  "name": "Mann-Whitney por texto",
+  "formula": "U sobre la frecuencia relativa de cada texto, p ajustada (Benjamini-Hochberg)",
+  "reads": "La diferencia se mantiene de texto en texto, no solo en unos pocos.",
+  "caution": "Necesita al menos tres textos por grupo; con pocos textos la p mínima posible es alta.",
+  "source": "Lijffijt et al. (2016)"
+ },
+ "log_dice": {
+  "name": "logDice",
+  "formula": "14 + log2(2·O / (f1 + f2))",
+  "reads": "Asociación típica entre dos palabras; máximo 14. Un punto más es el doble de asociación.",
+  "caution": "No depende del tamaño del corpus, pero tampoco prueba significación.",
+  "source": "Rychlý (2008)"
+ },
+ "mi": {
+  "name": "Información mutua (MI)",
+  "formula": "log2(O / E)",
+  "reads": "Exclusividad de la pareja: cuánto más aparece de lo esperado.",
+  "caution": "Exagera las parejas raras; úsala con frecuencia mínima.",
+  "source": "Church y Hanks (1990)"
+ },
+ "delta_p": {
+  "name": "ΔP",
+  "formula": "P(colocado | nodo) − P(colocado | sin nodo)",
+  "reads": "Asociación con dirección: si una palabra predice a la otra más que al revés.",
+  "caution": "Entre −1 y 1; los valores absolutos suelen ser pequeños.",
+  "source": "Gries (2013)"
+ },
+ "dp": {
+  "name": "DPnorm",
+  "formula": "½·Σ|v/f − s| / (1 − mín s)",
+  "reads": "0 es un reparto uniforme; cerca de 1, concentrado en pocas partes.",
+  "caution": "Depende de las partes elegidas. Con un solo texto describe su reparto interno.",
+  "source": "Gries (2008); Lijffijt y Gries (2012)"
+ },
+ "mattr": {
+  "name": "MATTR (50)",
+  "formula": "media de tipos/tokens en ventanas móviles de 50 palabras",
+  "reads": "Diversidad léxica comparable entre textos de longitud distinta.",
+  "caution": "No compares lenguas distintas ni formas con lemas.",
+  "source": "Covington y McFall (2010)"
+ },
+ "mtld": {
+  "name": "MTLD",
+  "formula": "palabras / número de factores con TTR ≤ 0,72",
+  "reads": "Cuántas palabras seguidas se sostienen sin empezar a repetirse.",
+  "caution": "Inestable en textos de menos de 100 palabras.",
+  "source": "McCarthy y Jarvis (2010)"
+ },
+ "ifsz": {
+  "name": "Perspicuidad de Szigriszt-Pazos (escala INFLESZ)",
+  "formula": "206,835 − 62,3·sílabas/palabras − palabras/frases",
+  "reads": "0–40 muy difícil, 40–55 algo difícil, 55–65 normal, 65–80 bastante fácil, más de 80 muy fácil.",
+  "caution": "Solo mide longitud de palabras y frases. No dice nada de la ideología ni de la comprensión real. Válida para el español.",
+  "source": "Szigriszt Pazos (1993); Barrio-Cantalejo et al. (2008)"
+ },
+ "flesch": {
+  "name": "Flesch Reading Ease",
+  "formula": "206,835 − 1,015·palabras/frases − 84,6·sílabas/palabras",
+  "reads": "De 60 a 70, inglés corriente; menos de 30, muy difícil.",
+  "caution": "Sílabas estimadas por reglas; solo mide longitud. Válida para el inglés.",
+  "source": "Flesch (1948)"
+ },
+ "delta": {
+  "name": "Delta de Burrows (variante coseno)",
+  "formula": "distancia entre perfiles z de las palabras más frecuentes",
+  "reads": "Menor distancia, estilo más parecido.",
+  "caution": "Género, tema y longitud también acercan o alejan textos: no demuestra autoría por sí sola.",
+  "source": "Burrows (2002); Smith y Aldridge (2011)"
+ },
+ "ca": {
+  "name": "Análisis de correspondencias",
+  "formula": "descomposición de los residuos χ² de la tabla",
+  "reads": "Textos y rasgos en la misma dirección desde el centro van asociados.",
+  "caution": "Mira siempre la inercia explicada; lo cercano al centro no distingue.",
+  "source": "Greenacre (2017)"
+ },
+ "chi2": {
+  "name": "χ² con residuos ajustados",
+  "formula": "Σ(O − E)² / E; V de Cramér como tamaño",
+  "reads": "Residuo mayor que 2 o menor que −2: esa casilla se aparta de lo esperado.",
+  "caution": "Exige frecuencias esperadas suficientes (regla de Cochran) y unidades independientes.",
+  "source": "Agresti (2013)"
+ },
+ "odds_ratio": {
+  "name": "Odds ratio",
+  "formula": "(a·d) / (b·c); regresión logística si hay varios rasgos",
+  "reads": "Por cuánto se multiplican las odds del resultado cuando el rasgo está presente. 1 es sin asociación; un intervalo que incluye el 1 no es concluyente.",
+  "caution": "Es asociación, no causa, y no es una probabilidad. Necesita un resultado juzgado con independencia del rasgo.",
+  "source": "Agresti (2013)"
+ },
+ "roc": {
+  "name": "Curva ROC y AUC",
+  "formula": "sensibilidad frente a 1 − especificidad en cada punto de corte",
+  "reads": "El AUC es la probabilidad de que un texto positivo puntúe más que uno negativo: 0,5 es azar y 1, perfecto.",
+  "caution": "El punto de corte sale optimista en los textos con los que se eligió: confírmalo con otros nuevos.",
+  "source": "Hanley y McNeil (1982); Youden (1950)"
+ },
+ "kaplan_meier": {
+  "name": "Kaplan-Meier",
+  "formula": "S(t) = Π (1 − sucesos / en riesgo)",
+  "reads": "Proporción de textos en los que el suceso aún no ha ocurrido en cada punto, contado en palabras o en días.",
+  "caution": "Los textos donde nunca ocurre quedan censurados en su final. El texto se acaba, así que compara textos de longitud parecida.",
+  "source": "Kaplan y Meier (1958)"
+ },
+ "log_rank": {
+  "name": "Prueba log-rank",
+  "formula": "Σ(O − E)² / Var sobre todos los sucesos",
+  "reads": "Si dos grupos de textos difieren en lo pronto que ocurre el suceso.",
+  "caution": "Pierde potencia cuando las curvas se cruzan.",
+  "source": "Mantel (1966)"
+ },
+ "hazard_ratio": {
+  "name": "Hazard ratio (Cox)",
+  "formula": "exp(β) en h(t) = h0(t)·exp(βx)",
+  "reads": "Cuántas veces más rápido ocurre el suceso en un grupo en cada momento. Por encima de 1, antes.",
+  "caution": "Necesita un eje de tiempo y riesgos proporcionales. No mide cuánto de algo tiene un texto.",
+  "source": "Cox (1972)"
+ },
+ "wilson": {
+  "name": "Intervalo de Wilson (95 %)",
+  "formula": "(p + z²/2n ± z·√(p(1−p)/n + z²/4n²)) / (1 + z²/n)",
+  "reads": "Entre qué valores estaría la proporción si el texto fuera más largo y siguiera igual.",
+  "caution": "Supone casos independientes. En un texto suelen agruparse, así que el intervalo real es algo más ancho.",
+  "source": "Wilson (1927)"
+ },
+ "reference_range": {
+  "name": "Valores habituales",
+  "formula": "percentiles 5 y 95 de los textos de referencia",
+  "reads": "Nueve de cada diez textos de referencia están entre esos dos valores.",
+  "caution": "Habitual no significa correcto, y uno de cada diez textos corrientes queda fuera de los límites. Usa textos del mismo género y de la misma lengua. La idea viene de los laboratorios clínicos, que usan los percentiles 2,5 y 97,5 y al menos 120 personas.",
+  "source": "Adaptado de CLSI EP28-A3c (2010)"
+ }
+}

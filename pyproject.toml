@@ -22,18 +22,47 @@ dependencies = [
 
 [project.scripts]
 discourselens = "discourselens.cli:app"
-discourselens-mcp = "discourselens.mcp_server:main"
+discourselens-mcp = "discourselens.studio.mcp_stdio:main"
 discourselens-web = "discourselens.web:main"
 discourselens-web-user = "discourselens.web_accounts:main"
 
 [project.optional-dependencies]
 corpus = ["duckdb>=1.1", "pyarrow>=18"]
 web = ["fastapi>=0.115", "itsdangerous>=2.2", "uvicorn[standard]>=0.34", "PyJWT[crypto]>=2.9", "mcp>=2"]
+linguistics = ["spacy>=3.8", "wordfreq>=3.1"]
 nlp = ["spacy>=3.8", "stanza>=1.11"]
 mcp = ["mcp>=2", "PyJWT[crypto]>=2.9"]
 secrets = ["keyring>=25"]
 vectors = ["sqlite-vec>=0.1"]
 dev = ["pytest>=8.3", "pyright>=1.1", "ruff>=0.9", "mcp>=2", "PyJWT[crypto]>=2.9", "jsonschema>=4.23"]
+
+# Pinned local parser models. They are a dependency group, not package metadata, so
+# the published wheel stays installable from an index; `uv sync --group models` and
+# the Docker image install them with the hashes recorded in uv.lock.
+# The Italian model is CC BY-NC-SA: it is kept apart because it cannot be redistributed
+# with this program or used commercially. Install it yourself with --group models-noncommercial.
+[dependency-groups]
+models = [
+    "es-core-news-md",
+    "en-core-web-md",
+    "ca-core-news-md",
+    "pt-core-news-sm",
+    "fr-core-news-sm",
+    "de-core-news-sm",
+]
+models-noncommercial = ["it-core-news-sm"]
+
+[tool.uv]
+default-groups = []
+
+[tool.uv.sources]
+es-core-news-md = { url = "https://github.com/explosion/spacy-models/releases/download/es_core_news_md-3.8.0/es_core_news_md-3.8.0-py3-none-any.whl" }
+en-core-web-md = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl" }
+ca-core-news-md = { url = "https://github.com/explosion/spacy-models/releases/download/ca_core_news_md-3.8.0/ca_core_news_md-3.8.0-py3-none-any.whl" }
+pt-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/pt_core_news_sm-3.8.0/pt_core_news_sm-3.8.0-py3-none-any.whl" }
+fr-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl" }
+it-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/it_core_news_sm-3.8.0/it_core_news_sm-3.8.0-py3-none-any.whl" }
+de-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl" }
 
 [tool.hatch.build.targets.wheel.force-include]
 "docs/methodology" = "discourselens/_resources/methodology"

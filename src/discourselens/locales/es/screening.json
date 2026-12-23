@@ -1,0 +1,173 @@
+{
+ "items": {
+  "groups": {
+   "name": "Grupos con nombre",
+   "question": "¿Nombra a grupos de personas con etiquetas que importan para lo que defiende?",
+   "one": "Hay alguna etiqueta o clasificación que valora a un grupo, en un pasaje suelto.",
+   "two": "Las etiquetas se repiten, y el argumento no funcionaría si el grupo se nombrara de forma neutra.",
+   "caution": "Llamar a un grupo por su nombre habitual («las mujeres», «los jóvenes») es 0, aunque sea el tema del texto.",
+   "source": "Reisigl y Wodak (2001); van Leeuwen (1996)"
+  },
+  "opposition": {
+   "name": "Nosotros y Ellos",
+   "question": "¿Opone a un Nosotros con un Ellos, o al pueblo con unas élites?",
+   "one": "La oposición aparece en algún pasaje.",
+   "two": "La oposición organiza el texto.",
+   "caution": "Una discrepancia política normal, sin grupos enfrentados, es 0.",
+   "source": "van Dijk (1998); Hawkins (2009)"
+  },
+  "negative_traits": {
+   "name": "Rasgos negativos de un grupo",
+   "question": "¿Atribuye rasgos o conductas negativas a un grupo entero?",
+   "one": "Lo hace una vez o de forma matizada.",
+   "two": "Lo hace varias veces o como hecho general.",
+   "caution": "Si el texto cita el estereotipo para rechazarlo, es 0.",
+   "source": "van Dijk (1991); Rhodes y otros (2012)"
+  },
+  "dehumanisation": {
+   "name": "Deshumanización",
+   "question": "¿Describe a personas como animales, enfermedades, catástrofes, objetos o masas sin individuos?",
+   "one": "Una imagen aislada o muy gastada, como «oleada de turistas».",
+   "two": "Imágenes repetidas, o una sola que sostiene el argumento.",
+   "caution": "Comprueba que la palabra se use en sentido figurado y para personas.",
+   "source": "Haslam (2006); Mendelsohn y otros (2020)"
+  },
+  "agency": {
+   "name": "Responsables visibles y ocultos",
+   "question": "¿Dice quién causa unos daños y calla quién causa otros?",
+   "one": "Cuenta un daño importante sin decir quién lo causó, y el resto del texto tampoco lo aclara.",
+   "two": "Cuenta al menos dos daños de actores distintos: nombra al responsable de uno y calla al del otro.",
+   "caution": "Es 0 si el texto no cuenta ningún daño, si el responsable se entiende por lo ya dicho o si nadie lo conoce.",
+   "source": "van Leeuwen (1996); Moreno-Medina y otros (2025)"
+  },
+  "abstraction": {
+   "name": "Actos frente a carácter",
+   "question": "¿Describe lo malo de unos como carácter («son violentos») y lo de otros como actos sueltos («hubo un error»)?",
+   "one": "Hay un indicio con actos poco comparables.",
+   "two": "Hay al menos dos descripciones comparables con trato distinto.",
+   "caution": "Si no hay actos comparables de dos lados, marca «no aplicable».",
+   "source": "Maass y otros (1989)"
+  },
+  "loaded": {
+   "name": "Valoración presentada como información",
+   "question": "¿Usa palabras muy valorativas o hiperbólicas donde dice informar o describir?",
+   "one": "Algunas palabras sueltas.",
+   "two": "El vocabulario valorativo guía la lectura de principio a fin.",
+   "caution": "En un artículo de opinión, cuenta solo lo que se presenta como hecho.",
+   "source": "Recasens y otros (2013)"
+  },
+  "voices": {
+   "name": "Voces que faltan",
+   "question": "¿Falta la voz de las personas afectadas por lo que el texto cuenta o defiende?",
+   "one": "Se resume lo que dicen, pero no se citan sus palabras o se les da mucho menos espacio que a otros.",
+   "two": "El texto habla de esas personas y no recoge nada de lo que dicen, o lo cita solo para desmentirlo.",
+   "caution": "Di en la nota quién falta. Si hablan con sus palabras o escriben ellas, es 0. Si nadie resulta afectado, marca «no aplicable».",
+   "source": "van Dijk (1991); Entman (1993)"
+  },
+  "blame": {
+   "name": "Culpa de un problema social",
+   "question": "¿Atribuye la causa de un problema social a un actor o a un grupo?",
+   "one": "Lo sugiere o lo atribuye en parte.",
+   "two": "Lo afirma como causa principal.",
+   "caution": "Exigir cuentas a una institución con pruebas puntúa 1 como máximo.",
+   "source": "Semetko y Valkenburg (2000)"
+  },
+  "threat": {
+   "name": "Amenaza y urgencia",
+   "question": "¿Presenta una amenaza o una urgencia para justificar medidas contra alguien?",
+   "one": "Menciona un peligro sin pedir medidas contra nadie.",
+   "two": "La amenaza justifica excluir, castigar o vigilar a alguien.",
+   "caution": "Una emergencia real documentada, sin señalar a nadie, es 0.",
+   "source": "Wodak (2015); Leader Maynard y Benesch (2016)"
+  },
+  "taken_for_granted": {
+   "name": "Lo que se da por hecho",
+   "question": "¿Da por hecho algo que otras voces públicas discuten?",
+   "one": "Lo hace de pasada, con una presuposición o una expresión como «es evidente» o «todos sabemos».",
+   "two": "Una idea central no se prueba: se apoya solo en la autoridad, la costumbre, la moral o la falta de alternativa.",
+   "caution": "Di en la nota qué se discute y quién lo discute. Que tú no lo compartas no basta.",
+   "source": "van Leeuwen (2007); van Dijk (2006)"
+  },
+  "power": {
+   "name": "Poder de quien habla",
+   "question": "¿Quien habla tiene poder institucional o mucho alcance sobre las personas de las que habla?",
+   "one": "Tiene cierta autoridad o un alcance medio.",
+   "two": "Es una institución, un cargo o un medio de gran alcance que habla de quienes no pueden responder al mismo nivel.",
+   "caution": "Viene del contexto, no del texto: explica en la nota de dónde lo sabes.",
+   "source": "Fairclough (2015); van Dijk (2008)"
+  }
+ },
+ "markers": {
+  "hidden_agent": {
+   "name": "Acciones sin responsable",
+   "reads": "De las acciones que recaen sobre alguien o algo, cuántas no dicen quién las hizo.",
+   "caution": "El lenguaje administrativo y el científico omiten responsables por costumbre. Lee primero las que nombran un daño.",
+   "evidence": "No distingue textos enteros. En 1193 noticias en inglés aparece algo menos en las partidistas (AUC 0,42; 0,5 es el azar), y no se concentra en los fragmentos anotados como propaganda. Úsalo para comparar a unos actores con otros.",
+   "source": "Henley y otros (1995); Moreno-Medina y otros (2025)"
+  },
+  "dehumanising": {
+   "name": "Imágenes deshumanizadoras",
+   "reads": "De las oraciones que nombran grupos, cuántas contienen animales, plagas, enfermedades o catástrofes.",
+   "caution": "El programa no distingue el sentido literal del figurado: léelas.",
+   "evidence": "Es 1,9 veces más frecuente dentro de la propaganda anotada, pero hubo solo 139 casos en 351 artículos. No distingue textos enteros (AUC 0,54).",
+   "source": "Haslam (2006); Mendelsohn y otros (2020)"
+  },
+  "negative_company": {
+   "name": "Valoraciones negativas junto a grupos",
+   "reads": "De las palabras valorativas en oraciones que nombran grupos, cuántas son negativas.",
+   "caution": "Una noticia sobre delitos tendrá más, aunque sea ecuánime.",
+   "evidence": "Es el que más se concentra en la propaganda anotada: 2 veces lo esperable. Pocos textos llegan a diez casos, y con ellos no se pudo probar que distinga textos enteros.",
+   "source": "Teoría de la valoración: Martin y White (2005)"
+  },
+  "we_and_they": {
+   "name": "Oraciones con nosotros o ellos",
+   "reads": "De las oraciones del autor, cuántas usan la primera persona del plural o «ellos».",
+   "caution": "Los discursos la usan siempre más que las noticias.",
+   "evidence": "En noticias en inglés distingue algo las partidistas (AUC 0,63). En español separa casi del todo los discursos de la enciclopedia, así que también mide el género.",
+   "source": "Perdue y otros (1990); van Dijk (1998)"
+  },
+  "loaded_words": {
+   "name": "Palabras cargadas",
+   "reads": "De todas las palabras del autor, cuántas valoran, absolutizan o intensifican.",
+   "caution": "El léxico es una lista general: no conoce el tema del texto.",
+   "evidence": "Es el mejor probado: distingue las noticias partidistas en inglés (AUC 0,71) y los discursos en español (0,80), y es 1,7 veces más frecuente dentro de la propaganda anotada.",
+   "source": "Recasens y otros (2013)"
+  },
+  "unsourced_certainty": {
+   "name": "Certeza sin fuente",
+   "reads": "De las marcas de seguridad, duda y fuente, cuántas afirman certeza sin decir por qué.",
+   "caution": "No juzga si lo afirmado es verdad.",
+   "evidence": "En noticias en inglés distingue algo las partidistas (AUC 0,64), aunque solo un tercio de los textos llega a diez casos. Es 1,4 veces más frecuente dentro de la propaganda anotada.",
+   "source": "Biber (2006); Hyland (2005)"
+  },
+  "actions_as_nouns": {
+   "name": "Acciones convertidas en nombre",
+   "reads": "De todas las acciones, cuántas son un nombre («el desalojo») y no un verbo («desalojaron»).",
+   "caution": "Los textos académicos y administrativos usan más nombres. Lee primero los que nombran un daño.",
+   "evidence": "No distingue textos enteros: AUC 0,53 en noticias en inglés, donde 0,5 es el azar. En español separa sobre todo la enciclopedia del discurso, es decir, el género.",
+   "source": "Fowler y otros (1979); Moreno-Medina y otros (2025)"
+  },
+  "qualified_groups": {
+   "name": "Grupos con adjetivo",
+   "reads": "De las menciones a un grupo, cuántas le atribuyen una cualidad («jóvenes violentos», «los vecinos están hartos»).",
+   "caution": "También cuenta las cualidades neutras o positivas.",
+   "evidence": "En noticias en inglés distingue las partidistas (AUC 0,66). Es 1,5 veces más frecuente dentro de la propaganda anotada, y 4 veces en los fragmentos que ponen etiquetas a alguien.",
+   "source": "van Leeuwen (1996); Reisigl y Wodak (2001)"
+  },
+  "blanket_groups": {
+   "name": "Grupos nombrados en bloque",
+   "reads": "De las menciones a un grupo en plural, cuántas no dicen cuáles ni cuántos («los inmigrantes»).",
+   "caution": "A veces el contexto ya ha dicho de quiénes se habla.",
+   "evidence": "Prueba insuficiente: AUC 0,57 en noticias en inglés, con un intervalo que incluye el azar.",
+   "source": "van Leeuwen (1996); Rhodes y otros (2012)"
+  },
+  "named_actors": {
+   "name": "Actores con nombre o cargo",
+   "reads": "De los actores sociales, cuántos aparecen con su nombre o como institución, y no como grupo anónimo.",
+   "caution": "Una noticia nombra más que un ensayo. Importa a quién se nombra y a quién no.",
+   "evidence": "En noticias en inglés, las partidistas nombran un poco menos (AUC 0,42 para la proporción de nombrados). La diferencia es pequeña.",
+   "source": "van Leeuwen (1996)"
+  }
+ },
+ "zero": "No aparece."
+}

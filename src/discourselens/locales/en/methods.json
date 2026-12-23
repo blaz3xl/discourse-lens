@@ -1,0 +1,170 @@
+{
+ "log_ratio": {
+  "name": "Log Ratio",
+  "formula": "log2((a/c) / (b/d))",
+  "reads": "Size of the difference: +1 means twice the relative frequency, +2 four times.",
+  "caution": "It says nothing about significance. With low frequencies the interval is very wide.",
+  "source": "Hardie (2014)"
+ },
+ "simple_maths": {
+  "name": "Simple maths (n = 100)",
+  "formula": "(frequency per million + 100) / (general frequency per million + 100)",
+  "reads": "Ranks words that are both frequent and distinctive against general language.",
+  "caution": "A descriptive comparison: the general list mixes genres and does not allow significance tests.",
+  "source": "Kilgarriff (2009)"
+ },
+ "g2": {
+  "name": "G² (log-likelihood)",
+  "formula": "2·(a·ln(a/E1) + b·ln(b/E2))",
+  "reads": "Evidence that the difference is not chance: 6.63 corresponds to p<0.01 and 15.13 to p<0.0001.",
+  "caution": "It grows with corpus size and assumes independent words: use it as a filter, not to rank.",
+  "source": "Dunning (1993); Rayson and Garside (2000)"
+ },
+ "bic": {
+  "name": "BIC",
+  "formula": "G² − ln(N)",
+  "reads": "From 2 to 6, positive evidence; from 6 to 10, strong; above 10, very strong.",
+  "caution": "An approximation to the Bayes factor with the same assumptions as G².",
+  "source": "Wilson (2013)"
+ },
+ "log_odds": {
+  "name": "Log-odds with a Dirichlet prior",
+  "formula": "z = δ / √Var(δ)",
+  "reads": "Ranks distinctive words without rewarding very rare ones. |z| > 1.96 is notable.",
+  "caution": "It assumes that words are independent of one another.",
+  "source": "Monroe, Colaresi and Quinn (2008)"
+ },
+ "text_test": {
+  "name": "Mann-Whitney by text",
+  "formula": "U on the relative frequency in each text, adjusted p (Benjamini-Hochberg)",
+  "reads": "The difference holds from text to text, not only in a few.",
+  "caution": "It needs at least three texts per group; with few texts the smallest possible p is high.",
+  "source": "Lijffijt et al. (2016)"
+ },
+ "log_dice": {
+  "name": "logDice",
+  "formula": "14 + log2(2·O / (f1 + f2))",
+  "reads": "Typicality of the association between two words; maximum 14. One more point means twice the association.",
+  "caution": "It does not depend on corpus size, but it does not test significance either.",
+  "source": "Rychlý (2008)"
+ },
+ "mi": {
+  "name": "Mutual information (MI)",
+  "formula": "log2(O / E)",
+  "reads": "Exclusivity of the pair: how much more often it occurs than expected.",
+  "caution": "It inflates rare pairs; use it with a minimum frequency.",
+  "source": "Church and Hanks (1990)"
+ },
+ "delta_p": {
+  "name": "ΔP",
+  "formula": "P(collocate | node) − P(collocate | no node)",
+  "reads": "Directional association: whether one word predicts the other more than the reverse.",
+  "caution": "Between −1 and 1; absolute values are usually small.",
+  "source": "Gries (2013)"
+ },
+ "dp": {
+  "name": "DPnorm",
+  "formula": "½·Σ|v/f − s| / (1 − min s)",
+  "reads": "0 is an even spread; close to 1, concentrated in few parts.",
+  "caution": "It depends on the parts chosen. With a single text it describes its internal spread.",
+  "source": "Gries (2008); Lijffijt and Gries (2012)"
+ },
+ "mattr": {
+  "name": "MATTR (50)",
+  "formula": "mean type/token ratio in moving windows of 50 words",
+  "reads": "Lexical diversity that can be compared between texts of different length.",
+  "caution": "Do not compare different languages, or forms with lemmas.",
+  "source": "Covington and McFall (2010)"
+ },
+ "mtld": {
+  "name": "MTLD",
+  "formula": "words / number of factors with TTR ≤ 0.72",
+  "reads": "How many words in a row are sustained before repetition sets in.",
+  "caution": "Unstable in texts under 100 words.",
+  "source": "McCarthy and Jarvis (2010)"
+ },
+ "ifsz": {
+  "name": "Szigriszt-Pazos perspicuity (INFLESZ scale)",
+  "formula": "206.835 − 62.3·syllables/words − words/sentences",
+  "reads": "0–40 very difficult, 40–55 fairly difficult, 55–65 standard, 65–80 fairly easy, above 80 very easy.",
+  "caution": "It only measures word and sentence length. It says nothing about ideology or actual comprehension. Valid for Spanish.",
+  "source": "Szigriszt Pazos (1993); Barrio-Cantalejo et al. (2008)"
+ },
+ "flesch": {
+  "name": "Flesch Reading Ease",
+  "formula": "206.835 − 1.015·words/sentences − 84.6·syllables/words",
+  "reads": "60 to 70, plain English; under 30, very difficult.",
+  "caution": "Syllables estimated by rules; it only measures length. Valid for English.",
+  "source": "Flesch (1948)"
+ },
+ "delta": {
+  "name": "Burrows's Delta (cosine variant)",
+  "formula": "distance between z-score profiles of the most frequent words",
+  "reads": "The smaller the distance, the more similar the style.",
+  "caution": "Genre, topic and length also bring texts closer or further apart: it does not prove authorship on its own.",
+  "source": "Burrows (2002); Smith and Aldridge (2011)"
+ },
+ "ca": {
+  "name": "Correspondence analysis",
+  "formula": "decomposition of the χ² residuals of the table",
+  "reads": "Texts and features in the same direction from the centre go together.",
+  "caution": "Always look at the explained inertia; points near the centre do not discriminate.",
+  "source": "Greenacre (2017)"
+ },
+ "chi2": {
+  "name": "χ² with adjusted residuals",
+  "formula": "Σ(O − E)² / E; Cramér's V as size",
+  "reads": "A residual above 2 or below −2: that cell departs from what was expected.",
+  "caution": "It requires sufficient expected frequencies (Cochran's rule) and independent units.",
+  "source": "Agresti (2013)"
+ },
+ "odds_ratio": {
+  "name": "Odds ratio",
+  "formula": "(a·d) / (b·c); logistic regression when there are several features",
+  "reads": "How many times the odds of the outcome are multiplied when the feature is present. 1 is no association; an interval that includes 1 is inconclusive.",
+  "caution": "It is association, not cause, and it is not a probability. It needs an outcome judged independently of the feature.",
+  "source": "Agresti (2013)"
+ },
+ "roc": {
+  "name": "ROC curve and AUC",
+  "formula": "sensitivity against 1 − specificity at every cut-off",
+  "reads": "AUC is the probability that a positive text scores higher than a negative one: 0.5 is chance, 1 is perfect.",
+  "caution": "The cut-off is optimistic in the texts used to choose it: confirm it with new ones.",
+  "source": "Hanley and McNeil (1982); Youden (1950)"
+ },
+ "kaplan_meier": {
+  "name": "Kaplan-Meier",
+  "formula": "S(t) = Π (1 − events / at risk)",
+  "reads": "Share of texts in which the event has not happened yet at each point, counted in words or days.",
+  "caution": "Texts where it never happens are censored at their end. Reading ends because the text ends, so compare texts of similar length.",
+  "source": "Kaplan and Meier (1958)"
+ },
+ "log_rank": {
+  "name": "Log-rank test",
+  "formula": "Σ(O − E)² / Var over all the events",
+  "reads": "Whether two groups of texts differ in how soon the event occurs.",
+  "caution": "It loses power when the curves cross.",
+  "source": "Mantel (1966)"
+ },
+ "hazard_ratio": {
+  "name": "Hazard ratio (Cox)",
+  "formula": "exp(β) in h(t) = h0(t)·exp(βx)",
+  "reads": "How many times faster the event occurs in one group at any given moment. Above 1, sooner.",
+  "caution": "It needs a time axis and proportional hazards. It does not measure how much of something a text has.",
+  "source": "Cox (1972)"
+ },
+ "wilson": {
+  "name": "Wilson interval (95%)",
+  "formula": "(p + z²/2n ± z·√(p(1−p)/n + z²/4n²)) / (1 + z²/n)",
+  "reads": "The values between which the proportion would lie if the text were longer and stayed the same.",
+  "caution": "It assumes independent cases. In a text they tend to cluster, so the real interval is somewhat wider.",
+  "source": "Wilson (1927)"
+ },
+ "reference_range": {
+  "name": "Usual values",
+  "formula": "5th and 95th percentiles of the reference texts",
+  "reads": "Nine out of ten reference texts lie between these two values.",
+  "caution": "Usual does not mean right, and one in ten ordinary texts falls outside the limits. Use texts of the same genre and language. The idea comes from clinical laboratories, which use the 2.5th and 97.5th percentiles and at least 120 people.",
+  "source": "Adapted from CLSI EP28-A3c (2010)"
+ }
+}

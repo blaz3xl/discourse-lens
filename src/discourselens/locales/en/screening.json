@@ -1,0 +1,173 @@
+{
+ "items": {
+  "groups": {
+   "name": "Named groups",
+   "question": "Does it name groups of people with labels that matter to what it argues?",
+   "one": "There is a label or a classification that evaluates a group, in an isolated passage.",
+   "two": "The labels are repeated, and the argument would not work if the group were named neutrally.",
+   "caution": "Calling a group by its usual name (“women”, “young people”) is 0, even if it is the topic of the text.",
+   "source": "Reisigl and Wodak (2001); van Leeuwen (1996)"
+  },
+  "opposition": {
+   "name": "Us and Them",
+   "question": "Does it set an Us against a Them, or the people against an elite?",
+   "one": "The opposition appears in some passage.",
+   "two": "The opposition organises the text.",
+   "caution": "Ordinary political disagreement without opposed groups is 0.",
+   "source": "van Dijk (1998); Hawkins (2009)"
+  },
+  "negative_traits": {
+   "name": "Negative traits of a group",
+   "question": "Does it attribute negative traits or conduct to a whole group?",
+   "one": "Once, or with qualifications.",
+   "two": "Several times, or as a general fact.",
+   "caution": "If the text quotes the stereotype in order to reject it, it is 0.",
+   "source": "van Dijk (1991); Rhodes et al. (2012)"
+  },
+  "dehumanisation": {
+   "name": "Dehumanisation",
+   "question": "Does it describe people as animals, diseases, disasters, objects or masses without individuals?",
+   "one": "One isolated or worn-out image, such as “a wave of tourists”.",
+   "two": "Repeated images, or a single one that carries the argument.",
+   "caution": "Check that the word is figurative and refers to people.",
+   "source": "Haslam (2006); Mendelsohn et al. (2020)"
+  },
+  "agency": {
+   "name": "Visible and hidden agents",
+   "question": "Does it say who causes some harms and keep quiet about who causes others?",
+   "one": "It reports a serious harm without saying who caused it, and the rest of the text does not make it clear either.",
+   "two": "It reports at least two harms by different actors: it names whoever caused one and is silent about the other.",
+   "caution": "It is 0 if the text reports no harm, if the agent is clear from what has been said, or if nobody knows who it was.",
+   "source": "van Leeuwen (1996); Moreno-Medina et al. (2025)"
+  },
+  "abstraction": {
+   "name": "Acts versus character",
+   "question": "Does it describe the wrongs of some as character (“they are violent”) and those of others as single acts (“a mistake was made”)?",
+   "one": "There is a hint, with acts that are hard to compare.",
+   "two": "At least two comparable descriptions are treated differently.",
+   "caution": "If there are no comparable acts on two sides, mark “not applicable”.",
+   "source": "Maass et al. (1989)"
+  },
+  "loaded": {
+   "name": "Evaluation presented as information",
+   "question": "Does it use highly evaluative or hyperbolic words where it claims to inform or describe?",
+   "one": "A few scattered words.",
+   "two": "Evaluative vocabulary guides the reading from beginning to end.",
+   "caution": "In an opinion piece, count only what is presented as fact.",
+   "source": "Recasens et al. (2013)"
+  },
+  "voices": {
+   "name": "Missing voices",
+   "question": "Is the voice of the people affected by what the text reports or argues missing?",
+   "one": "What they say is summarised, but their words are not quoted or they get far less space than others.",
+   "two": "The text talks about these people and reports nothing they say, or quotes them only to refute them.",
+   "caution": "Say in the note who is missing. If they speak in their own words or wrote the text, it is 0. If nobody is affected, mark “not applicable”.",
+   "source": "van Dijk (1991); Entman (1993)"
+  },
+  "blame": {
+   "name": "Blame for a social problem",
+   "question": "Does it attribute the cause of a social problem to an actor or a group?",
+   "one": "It suggests it, or attributes it in part.",
+   "two": "It states it as the main cause.",
+   "caution": "Holding an institution to account with evidence scores 1 at most.",
+   "source": "Semetko and Valkenburg (2000)"
+  },
+  "threat": {
+   "name": "Threat and urgency",
+   "question": "Does it present a threat or an emergency to justify measures against someone?",
+   "one": "It mentions a danger without asking for measures against anyone.",
+   "two": "The threat justifies excluding, punishing or monitoring someone.",
+   "caution": "A documented real emergency that singles nobody out is 0.",
+   "source": "Wodak (2015); Leader Maynard and Benesch (2016)"
+  },
+  "taken_for_granted": {
+   "name": "What is taken for granted",
+   "question": "Does it take for granted something that other public voices dispute?",
+   "one": "It does so in passing, with a presupposition or a phrase such as “obviously” or “we all know”.",
+   "two": "A central idea is not argued: it rests only on authority, custom, morality or the lack of an alternative.",
+   "caution": "Say in the note what is disputed and by whom. That you do not share it is not enough.",
+   "source": "van Leeuwen (2007); van Dijk (2006)"
+  },
+  "power": {
+   "name": "Power of the speaker",
+   "question": "Does the speaker hold institutional power or wide reach over the people spoken about?",
+   "one": "Some authority or medium reach.",
+   "two": "It is an institution, an office holder or a far-reaching outlet speaking about people who cannot answer on equal terms.",
+   "caution": "This comes from the context, not the text: say in the note how you know.",
+   "source": "Fairclough (2015); van Dijk (2008)"
+  }
+ },
+ "markers": {
+  "hidden_agent": {
+   "name": "Actions without an agent",
+   "reads": "Of the actions that affect someone or something, how many do not say who did them.",
+   "caution": "Administrative and scientific language omits agents by habit. Read first those that name a harm.",
+   "evidence": "It does not tell whole texts apart. In 1,193 news articles in English it is slightly less frequent in the partisan ones (AUC 0.42; 0.5 is chance), and it does not cluster in passages labelled as propaganda. Use it to compare some actors with others.",
+   "source": "Henley et al. (1995); Moreno-Medina et al. (2025)"
+  },
+  "dehumanising": {
+   "name": "Dehumanising images",
+   "reads": "Of the sentences that name groups, how many contain animals, plagues, diseases or disasters.",
+   "caution": "The program cannot tell literal from figurative use: read them.",
+   "evidence": "It is 1.9 times more frequent inside labelled propaganda, but there were only 139 cases in 351 articles. It does not tell whole texts apart (AUC 0.54).",
+   "source": "Haslam (2006); Mendelsohn et al. (2020)"
+  },
+  "negative_company": {
+   "name": "Negative evaluation near groups",
+   "reads": "Of the evaluative words in sentences that name groups, how many are negative.",
+   "caution": "A crime report will have more, however fair it is.",
+   "evidence": "It clusters in labelled propaganda more than any other: twice what is expected. Few texts reach ten cases, and with those it could not be shown to tell whole texts apart.",
+   "source": "Appraisal theory: Martin and White (2005)"
+  },
+  "we_and_they": {
+   "name": "Sentences with we or they",
+   "reads": "Of the author's sentences, how many use the first person plural or “they”.",
+   "caution": "Speeches always use it more than news.",
+   "evidence": "In news in English it picks out the partisan ones to some extent (AUC 0.63). In Spanish it separates speeches from encyclopaedia almost completely, so it also measures genre.",
+   "source": "Perdue et al. (1990); van Dijk (1998)"
+  },
+  "loaded_words": {
+   "name": "Loaded words",
+   "reads": "Of all the author's words, how many evaluate, make absolute or intensify.",
+   "caution": "The lexicon is a general list: it does not know the topic of the text.",
+   "evidence": "The best tested: it picks out partisan news in English (AUC 0.71) and speeches in Spanish (0.80), and is 1.7 times more frequent inside labelled propaganda.",
+   "source": "Recasens et al. (2013)"
+  },
+  "unsourced_certainty": {
+   "name": "Certainty without a source",
+   "reads": "Of the marks of certainty, doubt and source, how many state certainty without saying why.",
+   "caution": "It does not judge whether the statement is true.",
+   "evidence": "In news in English it picks out the partisan ones to some extent (AUC 0.64), although only a third of the texts reach ten cases. It is 1.4 times more frequent inside labelled propaganda.",
+   "source": "Biber (2006); Hyland (2005)"
+  },
+  "actions_as_nouns": {
+   "name": "Actions turned into nouns",
+   "reads": "Of all the actions, how many are a noun (“the eviction”) and not a verb (“they evicted”).",
+   "caution": "Academic and administrative texts use more nouns. Read first those that name a harm.",
+   "evidence": "It does not tell whole texts apart: AUC 0.53 in news in English, where 0.5 is chance. In Spanish it mostly separates encyclopaedia from speech, that is, genre.",
+   "source": "Fowler et al. (1979); Moreno-Medina et al. (2025)"
+  },
+  "qualified_groups": {
+   "name": "Groups with an adjective",
+   "reads": "Of the mentions of a group, how many give it a quality (“violent youths”, “residents are fed up”).",
+   "caution": "Neutral and positive qualities count too.",
+   "evidence": "In news in English it picks out the partisan ones (AUC 0.66). It is 1.5 times more frequent inside labelled propaganda, and 4 times in passages that name-call.",
+   "source": "van Leeuwen (1996); Reisigl and Wodak (2001)"
+  },
+  "blanket_groups": {
+   "name": "Groups named as a block",
+   "reads": "Of the plural mentions of a group, how many do not say which ones or how many (“immigrants”).",
+   "caution": "Sometimes the context has already said who they are.",
+   "evidence": "Not enough evidence: AUC 0.57 in news in English, with an interval that includes chance.",
+   "source": "van Leeuwen (1996); Rhodes et al. (2012)"
+  },
+  "named_actors": {
+   "name": "Actors with a name or an office",
+   "reads": "Of the social actors, how many appear by name or as an institution and not as an anonymous group.",
+   "caution": "News names more than essays do. What matters is who is named and who is not.",
+   "evidence": "In news in English, partisan articles name slightly less (AUC 0.42 for the share of named actors). The difference is small.",
+   "source": "van Leeuwen (1996)"
+  }
+ },
+ "zero": "It is absent."
+}
