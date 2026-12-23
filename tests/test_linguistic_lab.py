@@ -2,6 +2,7 @@
 
 import random
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -60,10 +61,10 @@ def test_features_that_come_in_runs_do_not_set_groups_apart(monkeypatch):
 
     monkeypatch.setattr(corpus_lab, "discourse_marks", lambda text: [
         SimpleNamespace(layer=layer, type=kind) for layer, kind in FEATURES.values() for _ in range(cases())])
-    text = SimpleNamespace(name="t", revision_id="", words=range(1000), parsed=True)
+    groups: dict[str, list[Any]] = {name: [SimpleNamespace(name="t", revision_id="", words=range(1000), parsed=True)] * 6 for name in "ab"}
     by_text, by_word = [], []
     for _ in range(40):
-        found = feature_table({"a": [text] * 6, "b": [text] * 6})
+        found = feature_table(groups)
         by_text += [f["p"] < 0.05 for f in found["text_test"]["features"].values()]
         first, second = (r["counts"] for r in found["rows"][:2])
         by_word += [stats.chi_square([[c[name], 1000 - c[name]] for c in (first, second)])["p"] < 0.05 for name in FEATURES]

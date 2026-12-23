@@ -623,7 +623,8 @@ def feature_table(groups: Mapping[str, Sequence[AnnotatedText]]) -> dict[str, An
         left, right = rates.values()
         tests = {name: stats.mann_whitney(left[name], right[name]) for name in FEATURES}
         adjusted = stats.holm([t["p"] for t in tests.values()])
-        result["text_test"] = {"least": _least(*(len(texts) for texts in groups.values()), len(FEATURES)),
+        first, second = map(len, groups.values())
+        result["text_test"] = {"least": _least(first, second, len(FEATURES)),
                                "features": {name: {"p": round(t["p"], 4), "p_adjusted": round(p, 4), "cliffs_delta": round(t["cliffs_delta"], 2)}
                                             for (name, t), p in zip(tests.items(), adjusted, strict=True)}}
         result["methods"].append("text_test")
