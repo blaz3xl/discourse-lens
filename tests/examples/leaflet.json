@@ -1,0 +1,615 @@
+{
+ "title": "Who cleans this place?",
+ "name": "leaflet.txt",
+ "note": "An invented leaflet. Neither the university nor its cleaners exist.",
+ "text": [
+  "Who cleans this place?",
+  "Every night, while the university sleeps, we clean its lecture halls. The website calls this place a community of equals. We read that sentence when we dust the screens. Some of us have worked here for nineteen years, and our names are on no door.",
+  "In March our contracts were moved to an outside company. It was called a modernisation. Since then there has been no sick pay, and Rosa came to work with a fever because she could not afford to stay at home. The rector says that he cannot interfere in the affairs of another company. He chose that company.",
+  "We are told to be patient. We were patient when our pay was frozen and when our break room became a café. We are not asking for a favour. We ask for what everyone who teaches here already has: to be ill without being poor.",
+  "Some managers have told us in private that we are right. We thank them. Now let them say it in public. On Thursday the council votes on our contracts. Come and stand with us at the door, and bring the sentence from the website."
+ ],
+ "config": {
+  "language": "en",
+  "question": "How does the leaflet present those who clean and those who decide?",
+  "context_notes": "Leaflet handed out by the night cleaners of Wexcombe University at the main entrance in May 2023, two days before the council voted on their contracts. The cleaners have no seat on the council, and the university magazine did not print the letter they sent in April. The rector chooses the company that employs them and can end its contract.",
+  "sources": [
+   {
+    "title": "Staff handbook, Wexcombe University (2022)",
+    "url": "https://example.org/handbook-2022",
+    "retrieved": "2023-06-01",
+    "text": "All teaching staff receive full pay during illness."
+   }
+  ]
+ },
+ "answers": {
+  "context": {
+   "genre": {"value": "Leaflet of a workers' protest", "basis": "researcher", "evidence": "notes"},
+   "date": {"value": "May 2023", "basis": "researcher", "evidence": "notes"},
+   "place": {"value": "Main entrance of Wexcombe University", "basis": "researcher", "evidence": "notes"},
+   "occasion": {"value": "The council votes on the cleaners' contracts two days later", "basis": "researcher", "evidence": "notes"},
+   "action": {"value": "To ask readers to be at the door on the day of the vote", "basis": "text", "evidence": "Come and stand with us at the door"},
+   "speaker": {
+    "who": "The night cleaners",
+    "roles": "Employees of an outside company who work at the university",
+    "relation": "They speak to people whose rooms they clean and who do not know them",
+    "basis": "researcher"
+   },
+   "recipients": [
+    {"who": "Students and teachers", "roles": "People who use the building by day", "relation": "Asked to stand with the cleaners", "basis": "text"},
+    {"who": "Some managers", "roles": "Part of those who decide", "relation": "Thanked, and asked to speak up", "basis": "text"}
+   ],
+   "goals": [{"value": "To recover sick pay through the vote of the council", "basis": "text", "evidence": "to be ill without being poor"}],
+   "shared_knowledge": [{"value": "What the university says of itself on its website", "basis": "text", "evidence": "The website calls this place a community of equals"}],
+   "sociopolitical": [{"value": "Since March the cleaners are employed by a company that the rector chose", "basis": "researcher", "evidence": "notes"}],
+   "trajectory": {"value": "", "basis": "text", "evidence": ""},
+   "intertexts": [{"value": "The website of the university", "basis": "text", "evidence": "the sentence from the website"}],
+   "unknown": ["What the contract with the company says about sick pay."],
+   "power": {
+    "speaker": {"value": "They can be replaced by the company and have no seat on the council", "basis": "researcher", "evidence": "notes"},
+    "groups": [
+     {
+      "who": "the rector and the managers",
+      "power": "more",
+      "answers": "yes",
+      "basis": "researcher",
+      "evidence": "They choose the company and have the university magazine"
+     },
+     {"who": "the outside company", "power": "more", "answers": "yes", "basis": "researcher", "evidence": "It employs the cleaners"}
+    ],
+    "stake": {"value": "Being paid when ill, and having somebody who answers for it", "basis": "researcher", "evidence": "notes"},
+    "norm": {"value": "Equal treatment of those who work in the same place", "basis": "background", "evidence": "Principle of equal treatment at work"},
+    "orientation": "resists",
+    "why": "Those who speak depend on those they accuse, who decide on the contracts and can reply with more means"
+   }
+  },
+  "segment:0": {
+   "macro": "The university calls itself a community of equals and has left its cleaners without sick pay; the vote can put it right.",
+   "function": "It is the whole leaflet: it shows the work, says who decided and calls readers to the vote.",
+   "propositions": [
+    {
+     "quote": "Who cleans this place?",
+     "proposition": "Readers should ask who does the work that they do not see.",
+     "voice": "author",
+     "act": "question",
+     "actors": [{"name": "the cleaners", "side": "us", "role": "hidden", "evaluation": 0}],
+     "category": "identity",
+     "square": "none",
+     "issue": "cleaning work",
+     "stance": "it has people behind it",
+     "implicit": [{"content": "Those who use the place do not know", "trigger": "Who cleans", "kind": "implicature"}],
+     "devices": [{"code": "rhetorical_question", "form": "Who cleans this place?", "function": "asks for the names that the building does not show"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 3
+    },
+    {
+     "quote": "Every night, while the university sleeps, we clean its lecture halls",
+     "proposition": "The work that teaching needs is done when nobody sees it.",
+     "voice": "author",
+     "act": "narration",
+     "actors": [{"name": "we", "side": "us", "role": "agent", "evaluation": 1}, {"name": "the university", "side": "third", "role": "topic", "evaluation": 0}],
+     "category": "activities",
+     "square": "us_good",
+     "issue": "cleaning work",
+     "stance": "it has people behind it",
+     "implicit": [],
+     "devices": [{"code": "contrast", "form": "while the university sleeps", "function": "puts the work in the hours when nobody is there to see it"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "The website calls this place a community of equals",
+     "proposition": "The university says that everyone in it is equal.",
+     "voice": "quoted",
+     "act": "narration",
+     "actors": [{"name": "the website", "side": "them", "role": "speaker", "evaluation": 0}],
+     "category": "norms_values",
+     "square": "none",
+     "issue": "equality at the university",
+     "stance": "a promise that is not kept",
+     "implicit": [],
+     "devices": [{"code": "interdiscursivity", "form": "a community of equals", "function": "brings in the university's own words, so that it is judged by what it says of itself"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 3
+    },
+    {
+     "quote": "We read that sentence when we dust the screens",
+     "proposition": "Those who keep the sentence clean are not among its equals.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [{"name": "we", "side": "us", "role": "agent", "evaluation": 1}, {"name": "the website", "side": "them", "role": "topic", "evaluation": -1}],
+     "category": "group_relations",
+     "square": "them_bad",
+     "issue": "equality at the university",
+     "stance": "a promise that is not kept",
+     "implicit": [],
+     "devices": [{"code": "irony", "form": "when we dust the screens", "function": "lets the scene deny the sentence without calling anybody a liar"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 3
+    },
+    {
+     "quote": "Some of us have worked here for nineteen years, and our names are on no door",
+     "proposition": "Long service has brought no recognition.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [{"name": "some of us", "side": "us", "role": "affected", "evaluation": 1}],
+     "category": "group_relations",
+     "square": "us_good",
+     "issue": "cleaning work",
+     "stance": "it has people behind it",
+     "implicit": [{"content": "Other people do have their names on the doors", "trigger": "our names are on no door", "kind": "implicature"}],
+     "devices": [{"code": "detail", "form": "nineteen years", "function": "gives a figure that can be checked where a complaint could have been"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "In March our contracts were moved to an outside company",
+     "proposition": "The university handed its cleaners over to another company.",
+     "voice": "author",
+     "act": "narration",
+     "actors": [{"name": "the university management", "side": "them", "role": "hidden", "evaluation": -1}, {"name": "we", "side": "us", "role": "affected", "evaluation": 0}],
+     "category": "activities",
+     "square": "them_bad",
+     "issue": "outsourcing",
+     "stance": "somebody decided it",
+     "implicit": [],
+     "devices": [{"code": "agent_omission", "form": "our contracts were moved", "function": "tells the decision as it was announced, with nobody deciding"}],
+     "topos": null,
+     "alternative": "“The rector moved our contracts” would have accused before telling what happened.",
+     "salience": 3
+    },
+    {
+     "quote": "It was called a modernisation",
+     "proposition": "The name given to the change hid what it was.",
+     "voice": "denied",
+     "act": "narration",
+     "actors": [{"name": "the university management", "side": "them", "role": "hidden", "evaluation": -1}],
+     "category": "activities",
+     "square": "none",
+     "issue": "outsourcing",
+     "stance": "somebody decided it",
+     "implicit": [],
+     "devices": [{"code": "euphemism", "form": "a modernisation", "function": "is the word of those who decided, kept at a distance by “was called”"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "Since then there has been no sick pay",
+     "proposition": "With the change the cleaners stopped being paid when they are ill.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [{"name": "we", "side": "us", "role": "affected", "evaluation": 0}, {"name": "the outside company", "side": "them", "role": "hidden", "evaluation": -1}],
+     "category": "resources",
+     "square": "them_bad",
+     "issue": "sick pay",
+     "stance": "a right that was taken away",
+     "implicit": [{"content": "There was sick pay before March", "trigger": "Since then", "kind": "presupposition"}],
+     "devices": [],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "Rosa came to work with a fever because she could not afford to stay at home",
+     "proposition": "Without sick pay people have to work while they are ill.",
+     "voice": "author",
+     "act": "narration",
+     "actors": [{"name": "Rosa", "side": "us", "role": "affected", "evaluation": 1}],
+     "category": "resources",
+     "square": "none",
+     "issue": "sick pay",
+     "stance": "a right that was taken away",
+     "implicit": [],
+     "devices": [{"code": "example", "form": "Rosa came to work with a fever", "function": "gives a clause of a contract a name and a temperature"}],
+     "topos": null,
+     "alternative": "“Some staff have attended work while unwell” is how a report would have put it.",
+     "salience": 3
+    },
+    {
+     "quote": "The rector says that he cannot interfere in the affairs of another company",
+     "proposition": "The rector claims that the matter is out of his hands.",
+     "voice": "quoted",
+     "act": "justification",
+     "actors": [{"name": "the rector", "side": "them", "role": "speaker", "evaluation": 0}],
+     "category": "activities",
+     "square": "none",
+     "issue": "outsourcing",
+     "stance": "somebody decided it",
+     "implicit": [],
+     "devices": [{"code": "evidentiality", "form": "The rector says that", "function": "leaves the claim with the one who makes it"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "He chose that company",
+     "proposition": "The rector answers for what he says he cannot touch.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [{"name": "the rector", "side": "them", "role": "agent", "evaluation": -2}],
+     "category": "activities",
+     "square": "them_bad",
+     "issue": "outsourcing",
+     "stance": "somebody decided it",
+     "implicit": [{"content": "He could have chosen otherwise", "trigger": "chose", "kind": "implication"}],
+     "devices": [{"code": "contrast", "form": "He chose that company", "function": "answers a long excuse with four words, and the first is the subject that was missing"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 3
+    },
+    {
+     "quote": "We are told to be patient",
+     "proposition": "Somebody asks the cleaners to go on waiting.",
+     "voice": "denied",
+     "act": "demand",
+     "actors": [{"name": "the university management", "side": "them", "role": "hidden", "evaluation": -1}, {"name": "we", "side": "us", "role": "affected", "evaluation": 0}],
+     "category": "group_relations",
+     "square": "none",
+     "issue": "patience",
+     "stance": "it has run out",
+     "implicit": [],
+     "devices": [{"code": "agent_omission", "form": "We are told", "function": "does not say who asks, as if everybody did"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 1
+    },
+    {
+     "quote": "We were patient when our pay was frozen and when our break room became a café",
+     "proposition": "The cleaners have already waited, and lost each time.",
+     "voice": "author",
+     "act": "justification",
+     "actors": [{"name": "we", "side": "us", "role": "affected", "evaluation": 1}],
+     "category": "activities",
+     "square": "us_good",
+     "issue": "patience",
+     "stance": "it has run out",
+     "implicit": [],
+     "devices": [{"code": "repetition", "form": "when our pay was frozen and when our break room became a café", "function": "turns patience into a bill that has been paid twice"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "We are not asking for a favour",
+     "proposition": "Sick pay is owed and not granted.",
+     "voice": "author",
+     "act": "justification",
+     "actors": [{"name": "we", "side": "us", "role": "speaker", "evaluation": 1}],
+     "category": "norms_values",
+     "square": "us_good",
+     "issue": "sick pay",
+     "stance": "a right that was taken away",
+     "implicit": [{"content": "Somebody takes the demand for a favour", "trigger": "not asking for a favour", "kind": "implicature"}],
+     "devices": [],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "We ask for what everyone who teaches here already has: to be ill without being poor",
+     "proposition": "The cleaners must be paid when ill, like those who teach there.",
+     "voice": "author",
+     "act": "demand",
+     "actors": [{"name": "we", "side": "us", "role": "agent", "evaluation": 1}, {"name": "everyone who teaches here", "side": "third", "role": "beneficiary", "evaluation": 0}],
+     "category": "norms_values",
+     "square": "us_good",
+     "issue": "sick pay",
+     "stance": "a right that was taken away",
+     "implicit": [],
+     "devices": [
+      {
+       "code": "comparison",
+       "form": "what everyone who teaches here already has",
+       "function": "turns an expense into an inequality: it asks for the same and for nothing new"
+      }
+     ],
+     "topos": {
+      "name": "justice",
+      "data": "everyone who teaches there is paid when ill",
+      "warrant": "if some people in a place have a right, those who do its other work should have it too",
+      "conclusion": "the cleaners must be paid when ill"
+     },
+     "alternative": "“We demand sick pay” would have sounded like a cost to negotiate.",
+     "salience": 3
+    },
+    {
+     "quote": "Some managers have told us in private that we are right",
+     "proposition": "There are people among those who decide who agree and keep quiet.",
+     "voice": "author",
+     "act": "narration",
+     "actors": [{"name": "some managers", "side": "them", "role": "speaker", "evaluation": 1}],
+     "category": "group_relations",
+     "square": "them_good",
+     "issue": "support for the cleaners",
+     "stance": "it has to be public",
+     "implicit": [{"content": "They do not say it in public", "trigger": "in private", "kind": "implicature"}],
+     "devices": [{"code": "vagueness", "form": "Some managers", "function": "protects whoever spoke: the leaflet knows the names and keeps them back"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "Now let them say it in public",
+     "proposition": "Agreeing in private is not enough.",
+     "voice": "author",
+     "act": "demand",
+     "actors": [{"name": "some managers", "side": "them", "role": "agent", "evaluation": 0}],
+     "category": "norms_values",
+     "square": "none",
+     "issue": "support for the cleaners",
+     "stance": "it has to be public",
+     "implicit": [],
+     "devices": [],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "On Thursday the council votes on our contracts",
+     "proposition": "The decision is open and has a date.",
+     "voice": "author",
+     "act": "assertion",
+     "actors": [{"name": "the council", "side": "third", "role": "agent", "evaluation": 0}],
+     "category": "goals",
+     "square": "none",
+     "issue": "outsourcing",
+     "stance": "somebody decided it",
+     "implicit": [],
+     "devices": [],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "Come and stand with us at the door, and bring the sentence from the website",
+     "proposition": "Readers should hold the university to its own words.",
+     "voice": "author",
+     "act": "demand",
+     "actors": [{"name": "we", "side": "us", "role": "agent", "evaluation": 1}, {"name": "readers", "side": "third", "role": "agent", "evaluation": 1}],
+     "category": "goals",
+     "square": "none",
+     "issue": "equality at the university",
+     "stance": "a promise that is not kept",
+     "implicit": [],
+     "devices": [{"code": "interdiscursivity", "form": "the sentence from the website", "function": "closes with the promise of the opening, now as something to claim"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 3
+    }
+   ]
+  },
+  "consolidation": {
+   "actors": [
+    {"label": "the cleaners", "members": ["we", "some of us", "Rosa"], "side": "us", "why": "Those who speak", "queries": ["we", "Rosa"]},
+    {"label": "the university management", "members": ["the website"], "side": "them", "why": "Decides and speaks through the website", "queries": ["@website"]},
+    {"label": "the rector", "members": [], "side": "them", "why": "Chose the company", "queries": ["rector"]},
+    {"label": "the outside company", "members": [], "side": "them", "why": "Stopped sick pay", "queries": ["@company"]},
+    {"label": "the managers", "members": ["some managers"], "side": "them", "why": "Part of those who decide", "queries": ["@manager"]},
+    {"label": "the council", "members": [], "side": "third", "why": "Has to vote", "queries": ["@council"]},
+    {"label": "the teachers", "members": ["everyone who teaches here"], "side": "third", "why": "Have the right that is asked for", "queries": ["@teach"]},
+    {"label": "the readers", "members": ["readers"], "side": "third", "why": "Are asked to come", "queries": []}
+   ],
+   "issues": [
+    {"label": "cleaning work", "members": ["cleaning work"]},
+    {"label": "equality at the university", "members": ["equality at the university"]},
+    {"label": "outsourcing", "members": ["outsourcing"]},
+    {"label": "sick pay", "members": ["sick pay"]},
+    {"label": "patience", "members": ["patience"]},
+    {"label": "support for the cleaners", "members": ["support for the cleaners"]}
+   ]
+  },
+  "findings": {
+   "macroproposition": "The university that calls itself a community of equals must treat as equals the people who clean it.",
+   "derivation": [
+    {
+     "evidence": ["P1.2", "P1.5", "P1.8"],
+     "rule": "generalize",
+     "result": "The cleaners give the place their nights and their years, and get neither a name nor sick pay."
+    },
+    {"evidence": ["P1.6", "P1.10", "P1.11"], "rule": "construct", "result": "The rector took the decision and denies having any part in it."},
+    {"evidence": ["P1.15", "P1.18", "P1.19"], "rule": "construct", "result": "The vote is the moment to give them what others already have."}
+   ],
+   "positions": [
+    {"part": "headline", "content": "A question about who does the work. The answer is the “we” of the first line.", "evidence": ["P1.1"]},
+    {"part": "lead", "content": "The work that nobody sees, set beside what the website says.", "evidence": ["P1.2", "P1.3"]},
+    {
+     "part": "conclusion",
+     "content": "The date of the vote and the call to come, with the sentence from the website turned into a claim.",
+     "evidence": ["P1.18", "P1.19"]
+    }
+   ],
+   "topics": ["The work that is not seen", "The outsourcing and who decided it", "Sick pay as equal treatment", "The vote"],
+   "findings": [
+    {
+     "title": "The subject comes back",
+     "level": "syntax",
+     "claim": "The leaflet tells the outsourcing twice: first as it was announced, with nobody deciding, and then with a subject. The accusation lies in the distance between the two sentences.",
+     "evidence": ["P1.6", "P1.11"],
+     "form": "“Our contracts were moved” has no agent. “He chose that company” has four words, and the first is the one that was missing",
+     "relation": "Between the two stands the rector's own defence, that he cannot interfere [P1.10]. It is reported without comment, because the next sentence is the comment",
+     "model": "readers first take the change as one of those things that happen to companies, and then find that somebody did it. Nobody has to tell them that they were misled: they correct their own first reading",
+     "society": "the cleaners gain somebody to hold to account before the council votes. The rector loses the distance that the contract had given him, and with it his answer. The leaflet resists a relation of power in which the one who decides can say that he does not",
+     "knowledge": [],
+     "alternative": "“The rector outsourced us” says the same at once, but it accuses before readers know what was lost",
+     "comparison": "The rector is judged more harshly than any other actor, and by a single sentence",
+     "rival": "The passive is the usual way of telling a change of contract and need not hide anything. But the paragraph keeps the word “modernisation” at a distance and ends by naming who chose: the leaflet knows what it leaves out, and puts it back",
+     "counterevidence": ["P1.8"]
+    },
+    {
+     "title": "Their own sentence, held up to them",
+     "level": "rhetoric",
+     "claim": "The leaflet never says that the university is unfair. It repeats what the university says of itself and tells where the cleaners read it.",
+     "evidence": ["P1.3", "P1.4", "P1.19"],
+     "form": "The sentence comes without quotation marks and without an adjective. “When we dust the screens” puts those who read it on the other side of the glass",
+     "relation": "The proof is in the next line, the names that are on no door [P1.5], and nothing is argued between the two",
+     "model": "readers who know the website hear the sentence again and see who wipes it. What was a slogan becomes a promise, and a promise can be claimed",
+     "society": "the cleaners gain a measure that the university management cannot reject, because it wrote it. The leaflet resists without asking for any value that the place does not already profess",
+     "knowledge": [],
+     "alternative": "“The university is hypocritical” would have given the rector something to deny",
+     "comparison": "The website is the only voice from the other side that is repeated instead of answered",
+     "rival": "It can be read as a joke among workmates. It is more than that because it returns in the last line as an instruction: bring the sentence",
+     "counterevidence": []
+    },
+    {
+     "title": "Not a favour, and nothing new",
+     "level": "argumentation",
+     "claim": "The demand is put as equal treatment and not as an expense. The leaflet asks for what the same building already pays to others.",
+     "evidence": ["P1.14", "P1.15"],
+     "form": "The comparison turns on “already”. “To be ill without being poor” changes a clause of a contract into something that nobody would refuse aloud",
+     "relation": "Rosa's fever comes first [P1.9], so that when the demand arrives readers have seen what its absence looks like",
+     "model": "those who teach there recognise their own sick pay and have to think why the person who cleans their room does not have it",
+     "society": "the cleaners gain allies among people who lose nothing by helping them. The outside company loses the argument that this is a new cost. It prepares the vote and resists the idea that two kinds of staff deserve two kinds of illness",
+     "knowledge": [{"content": "Everyone who teaches there is paid when ill", "status": "known", "who": "", "basis": "source", "evidence": "Staff handbook of the university"}],
+     "alternative": "“We demand sick pay” sounds like a new expense and invites haggling",
+     "comparison": "Sick pay is the issue with most propositions",
+     "rival": "The leaflet compares because comparing is what persuades teachers. That explains why it was chosen and does not make it less true: the handbook confirms it",
+     "counterevidence": []
+    },
+    {
+     "title": "Thanks, with a condition",
+     "level": "actors",
+     "claim": "Some managers are thanked for agreeing and told, in the next breath, that agreeing in private is not enough.",
+     "evidence": ["P1.16", "P1.17"],
+     "form": "The leaflet says that it knows who they are and does not name them. “Now” gives the thanks an expiry date",
+     "relation": "The council votes on Thursday [P1.18], so “in public” has a place and a day",
+     "model": "readers picture a management that is not of one mind, and a silence that somebody can be asked about",
+     "society": "the cleaners gain voices inside without exposing anybody. The managers keep the choice, but can no longer feel that they have done their part. It resists by dividing those who decide instead of painting them all alike",
+     "knowledge": [],
+     "alternative": "“The managers know and keep quiet” would have closed the door that this leaves open",
+     "comparison": "The managers are the only actors on the other side with a positive mean",
+     "rival": "It can be a tactic, with a vote two days away. Even so, it breaks the pattern in which all the others are bad, and that speaks against reading the leaflet as mere hostility",
+     "counterevidence": []
+    }
+   ]
+  },
+  "ideology": {
+   "schema": [
+    {"category": "activities", "content": "We clean and wait. They decide, and say that they do not.", "evidence": ["P1.2", "P1.11", "P1.13"]},
+    {"category": "norms_values", "content": "Those who work in the same place have the same rights.", "evidence": ["P1.14", "P1.15"]},
+    {"category": "group_relations", "content": "They need us and do not see us. Some of them know it.", "evidence": ["P1.4", "P1.5", "P1.16"]}
+   ],
+   "square": [
+    {"cell": "us_good", "content": "The cleaners have given years and patience", "means": "Figures and scenes, without adjectives", "evidence": ["P1.2", "P1.5", "P1.13"]},
+    {"cell": "them_bad", "content": "The rector decided and denies it", "means": "His own words, followed by what he did", "evidence": ["P1.6", "P1.11"]},
+    {"cell": "them_good", "content": "Some managers admit that the cleaners are right", "means": "Thanks, followed by a request", "evidence": ["P1.16"]}
+   ],
+   "attitudes": [
+    {
+     "issue": "outsourcing",
+     "content": "Whoever hands work to another company still answers for how its people are treated.",
+     "orientation": "resists",
+     "evidence": ["P1.6", "P1.11"]
+    },
+    {
+     "issue": "sick pay",
+     "content": "Being paid when ill is a right of everyone who works in a place, and not a favour to some.",
+     "orientation": "resists",
+     "evidence": ["P1.9", "P1.14", "P1.15"]
+    }
+   ],
+   "ideologies": [],
+   "configuration": [],
+   "not_ideologies": [],
+   "arguments": [
+    {
+     "claim": "The council must give the cleaners sick pay again",
+     "circumstances": "They lost it with the change of company, and one of them came to work with a fever",
+     "goal": "That nobody has to choose between health and pay",
+     "value": "Equal treatment",
+     "means": "The vote on Thursday, with readers at the door",
+     "warrant": "If some people in a place have a right, those who do its other work should have it too",
+     "topos": "justice",
+     "weak_point": "It takes for granted that people employed by another company still belong to the university, which is what the rector denies",
+     "orientation": "resists",
+     "evidence": ["P1.9", "P1.15", "P1.18"]
+    }
+   ],
+   "no_ideology": "Two attitudes, one on responsibility and one on equal treatment, fit both a socialist and a liberal view of work, and the leaflet does not say how work should be organised. Other texts by the same group would be needed."
+  },
+  "silences": {
+   "silences": [
+    {
+     "expected": "What it would cost",
+     "basis": "The leaflet asks a council to decide, and councils ask for figures",
+     "queries": ["@cost", "@budget", "@money"],
+     "consequence": "Whoever opposes the demand has an argument ready, and readers will hear it first from them"
+    },
+    {
+     "expected": "The name of the company",
+     "basis": "It is accused of ending sick pay, and its contract is about to be voted on",
+     "queries": ["Ltd", "@contractor"],
+     "consequence": "The fault stays with the rector, who is the one that readers can reach"
+    },
+    {
+     "expected": "What the cleaners had done before",
+     "basis": "Whoever says that patience has run out usually tells what was tried",
+     "queries": ["@letter", "@magazine", "@meeting"],
+     "consequence": "Readers do not learn that the usual way was tried and failed"
+    }
+   ],
+   "unexpected": [
+    {
+     "observation": "The leaflet thanks people on the other side.",
+     "why": "A text of protest usually closes ranks. This one says that the others are divided and leaves them a way out.",
+     "evidence": ["P1.16"]
+    }
+   ]
+  },
+  "challenge": {
+   "verdicts": [
+    {
+     "id": "F1",
+     "verdict": "keep",
+     "objection": "One sentence with a subject is little evidence. It counts because it answers the only sentence in which the rector speaks.",
+     "revised": "",
+     "counterevidence": []
+    },
+    {"id": "F2", "verdict": "keep", "objection": "Not every reader knows the website.", "revised": "", "counterevidence": []},
+    {
+     "id": "F3",
+     "verdict": "revise",
+     "objection": "The leaflet compares cleaners with teachers only. It says nothing of other staff.",
+     "revised": "The demand is put as equal treatment with those who teach there, and not as an expense.",
+     "counterevidence": []
+    },
+    {"id": "F4", "verdict": "keep", "objection": "The text does not show whether the thanks are sincere.", "revised": "", "counterevidence": []},
+    {"id": "A1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "A2", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "Q1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "Q2", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "Q3", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "R1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "S1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "S2", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {
+     "id": "S3",
+     "verdict": "drop",
+     "objection": "The two times that they were patient already tell it, and nothing in the text announces a longer story.",
+     "revised": "",
+     "counterevidence": []
+    }
+   ]
+  },
+  "essay:planteamiento": {
+   "text": "Two days before the council of Wexcombe University votes on their contracts, its night cleaners hand out this leaflet at the main entrance. They have no seat on the council, and the university magazine did not print their letter. The people they accuse choose the company that employs them, can end its contract and have a magazine in which to reply. What is at stake is whether the cleaners are paid when they are ill, and who has to answer for it.\n\nThe leaflet begins with a question, “Who cleans this place?” [P1.1], and takes its time to accuse. First come the work and the years; then the change of company and Rosa's fever [P1.9]; only then, the rector. Had it opened with him, readers would have met one side of a labour dispute. This order makes them see the work before they learn that there is a dispute. The vote, which is the reason for the leaflet, is kept for the end [P1.18], when they know what is being voted on.\n\nThe thesis of this report is that the leaflet turns the university's own words into the measure by which it has to be judged. It does not ask readers to take the cleaners' side on trust. It puts a sentence from the website beside a scene, and a decision without a subject beside the name of the one who took it, and leaves the comparison to them."
+  },
+  "essay:actores": {
+   "text": "The “we” of the leaflet works. It cleans, dusts, waits and asks, and what it does can be checked: lecture halls, screens, nineteen years [P1.5]. That is all the praise the cleaners give themselves. They do not call their work hard or essential, and it shows, because adjectives can be disputed and years cannot.\n\nOpposite them, the one who decides takes time to appear. “Our contracts were moved” [P1.6] tells the outsourcing as it was announced, as something that happened, and “it was called a modernisation” keeps the word at a distance without saying whose it is. The rector enters with his defence, that he cannot interfere in the affairs of another company [P1.10]. The answer takes four words, “He chose that company” [P1.11], and the first is the subject that was missing from the beginning of the paragraph. A leaflet that opened with “the rector outsourced us” would have said the same and shown less, because readers would not have noticed the gap.\n\nTwo more actors keep this from being a story of good and bad people. Some managers have said in private that the cleaners are right [P1.16]. They are thanked, and then asked to say it where it counts. The leaflet knows their names and keeps them back, which protects them and leaves the decision in their hands. And everyone who teaches there already has what the cleaners ask for [P1.15]. They are not accused of anything. They learn that being ill costs them nothing, that it costs the person who cleans their room a day's pay, and that the difference is a contract which the rector can end."
+  },
+  "essay:estrategias": {
+   "text": "The leaflet argues with the university's own sentence. The website calls the place “a community of equals” [P1.3], and the cleaners read it “when we dust the screens” [P1.4]. The irony needs no adjective: the people who keep the sentence clean are the ones it leaves out. To call the university hypocritical would have given the rector something to deny. To repeat its words gives him something to live up to. That is why the sentence comes back in the last line, as an object that readers are asked to bring [P1.19]. What was advertising has become a promise.\n\nThe practical argument is short. The cleaners lost their sick pay in March, everyone who teaches there has it, and the council can give it back on Thursday [P1.15]. The rule that joins the three is one of equal treatment: if some people in a place have a right, those who do its other work should have it too. The staff handbook confirms the comparison. The weak point is the word “here”. The cleaners count themselves as people of the university, and the rector has just said that they belong to another company. The leaflet does not argue it. It has answered beforehand, with the years they have worked and with the name of who chose the company.\n\nBefore the demand comes Rosa, who “came to work with a fever because she could not afford to stay at home” [P1.9]. A number of absences would say how often it happens, which the leaflet leaves out. A name and a fever say what it is like, and they make “to be ill without being poor” sound like a description and not like a slogan. Patience does a similar job. “We are told to be patient” [P1.12] does not say by whom, and what follows is the list of the times they were: when the pay was frozen, when the break room became a café [P1.13]. By the end of the sentence patience is no longer a virtue that others ask of them. It is a debt that others have with them."
+  },
+  "essay:ideologia": {
+   "text": "Two attitudes hold the leaflet together. Whoever hands work to another company still answers for how its people are treated [P1.11]. And being paid when ill is a right of everyone who works in a place, not a favour to some [P1.14]. The first is about responsibility and the second about equality, and they need each other: without the first, the rector is right and the cleaners have nobody to ask.\n\nThey are not enough to name an ideology, because two different ones would sign both. A socialist reading would say that those who do the work should have a say in it, and would find support in a “we” that counts its years and its losses. A liberal reading would say that equals must be treated equally, and would find support in the demand itself, which asks for what others already have and leaves everything else as it is [P1.15]. The leaflet does not say how work should be organised, or whether outsourcing would be acceptable with sick pay. It was written to win a vote, and has good reasons not to say it. What the same group writes when nothing is about to be decided would settle the question.\n\nIt does separate Us from Them, as texts that defend a privilege also do. What tells it apart is who draws the line and over whom. Those who speak here can lose their jobs for it, and those they speak of choose the company that employs them. The line also has a gap in it, since the managers who agree are thanked [P1.16] and readers are invited to cross."
+  },
+  "essay:cierre": {
+   "text": "One absence weakens the leaflet. It asks a council for money and does not say how much. Whoever opposes the demand has that argument ready, and readers will hear the figure for the first time from them. Not naming the company has another effect: the fault stays with the rector, who is the one that students and teachers can reach [P1.11].\n\nIt also does something that is not expected of a protest: it thanks people on the other side [P1.16]. With a vote two days away this can be a tactic, but it changes what is being said. The accusation is no longer that those who manage are bad. It is that some of them know what is right and keep it to themselves, which is harder to answer.\n\nThe leaflet resists a relation of power in which those who decide can say that they have not decided. It does so with very little: a sentence that the university wrote, a subject put back in its place and a comparison that readers can check against their own pay. The norm at stake is equal treatment at work, and it is claimed in the name of the very institution that denies it [P1.19]. This analysis knows the text and the notes of the researcher. It does not know what the council voted, or what the leaflet changed in those who read it."
+  }
+ }
+}

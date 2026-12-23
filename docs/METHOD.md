@@ -49,6 +49,8 @@ Each finding also notes what it takes as known, and whether it is known to all, 
 
 The program checks that all three are there, that the passage exists and that the group has a name. It cannot check that the explanation is good. The critical examination, the essay and the report receive the three steps.
 
+`tests/examples/` has two invented texts read by hand from beginning to end: an editorial that supports domination and a protest leaflet that resists it. Both separate Us from Them in the same way. What tells them apart is who has power over whom.
+
 ### Manipulation is a judgement
 
 Manipulation is not a device of language: the same forms serve honest persuasion. Van Dijk defines it by the situation. So the essay may use the word only if it answers four questions with passages: which power or access the speaker uses, why those who receive it cannot resist, whom it benefits and whom it harms, and in which specific event it happens. It must also say what a reader would need to know to resist. The answers are printed in the report. If they are missing, the text comes back.

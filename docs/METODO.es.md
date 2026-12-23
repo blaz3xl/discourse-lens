@@ -49,6 +49,8 @@ Además, cada hallazgo anota lo que da por sabido y si es sabido de todos, solo 
 
 El programa comprueba que las tres estén, que el pasaje exista y que el grupo tenga nombre. No puede comprobar que la explicación sea buena. El examen crítico, el ensayo y el informe reciben los tres pasos.
 
+En `tests/examples/` hay dos textos inventados y leídos a mano de principio a fin: un editorial que sostiene una dominación y una hoja de protesta que la resiste. Los dos separan a Nosotros de Ellos de la misma manera. Lo que los distingue es quién tiene poder sobre quién.
+
 ### Manipular es un juicio
 
 La manipulación no es un recurso del lenguaje: las mismas formas sirven para persuadir con honradez. Van Dijk la define por la situación. Por eso el ensayo solo puede usar la palabra si responde a cuatro preguntas con pasajes: qué poder o acceso usa quien habla, por qué quienes lo reciben no pueden resistirse, a quién beneficia y a quién perjudica, y en qué hecho concreto ocurre. Ha de decir también qué necesitaría saber un lector para resistirse. Las respuestas se imprimen en el informe. Si faltan, el texto se devuelve.

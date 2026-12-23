@@ -1,0 +1,713 @@
+{
+ "title": "El paseo marítimo es de todos",
+ "name": "editorial.txt",
+ "note": "Editorial inventado. Ni la ciudad, ni el diario, ni el informe existen.",
+ "text": [
+  "El paseo marítimo es de todos",
+  "Un verano más, el paseo marítimo de Puertoclaro ha sido tomado por la venta ilegal. Cada tarde, una marea de mantas inunda la acera y deja a los vecinos de toda la vida sin sitio para pasear. Nadie tiene nada contra quien busca ganarse la vida, pero la convivencia tiene unas normas y aquí han dejado de cumplirse.",
+  "Los comerciantes, que levantan la persiana a las nueve y pagan sus impuestos, calculan unas pérdidas del treinta por ciento. El pasado viernes se retiraron doscientas mantas y una persona resultó herida durante la actuación. El Ayuntamiento lamenta el incidente. Lo que no se puede lamentar es que por fin se actúe.",
+  "Algunas asociaciones piden permisos de venta. Conocemos el resultado de esas buenas intenciones: si hoy se regulariza a cien, mañana llegarán mil. El efecto llamada no es una opinión, es una ley que conoce cualquier ciudad de la costa.",
+  "Puertoclaro siempre ha sido una ciudad abierta y acogedora. Precisamente por eso merece un paseo limpio, seguro y tranquilo. Pedimos al Ayuntamiento que mantenga la presencia policial todo el año y que no ceda ante quienes confunden la solidaridad con el desorden. El paseo es de todos, y todos debemos respetarlo."
+ ],
+ "config": {
+  "language": "es",
+  "question": "¿Cómo presenta el editorial a quien vende en la calle y a quien lo desaloja?",
+  "context_notes": "Editorial sin firma de La Gaceta de Puertoclaro, el único diario de la ciudad. Se publicó en agosto de 2024, tres días después de una redada contra la venta ambulante. La mayoría de quienes venden son migrantes sin permiso de residencia: no pueden votar en las municipales, y el diario no publicó ninguna declaración suya en todo el verano. En septiembre el pleno vota dos ordenanzas: una multiplica las multas y otra crearía cien licencias de venta.",
+  "sources": [
+   {
+    "title": "Informe sobre la venta ambulante, Defensoría municipal de Puertoclaro (2022)",
+    "url": "https://example.org/informe-2022",
+    "retrieved": "2024-09-02",
+    "text": "En las tres ciudades de la comarca que concedieron licencias de venta, el número de vendedores no aumentó en los dos años siguientes."
+   }
+  ]
+ },
+ "answers": {
+  "context": {
+   "genre": {"value": "Editorial de prensa local", "basis": "researcher", "evidence": "notas"},
+   "date": {"value": "Agosto de 2024", "basis": "researcher", "evidence": "notas"},
+   "place": {"value": "Puertoclaro, ciudad de costa", "basis": "text", "evidence": "el paseo marítimo de Puertoclaro"},
+   "occasion": {"value": "Una redada contra la venta ambulante, tres días antes, en la que una persona resultó herida", "basis": "researcher", "evidence": "notas"},
+   "action": {
+    "value": "Pedir vigilancia policial durante todo el año y descartar los permisos de venta",
+    "basis": "text",
+    "evidence": "Pedimos al Ayuntamiento que mantenga la presencia policial todo el año"
+   },
+   "speaker": {
+    "who": "La Gaceta de Puertoclaro",
+    "roles": "Único diario de la ciudad, que habla en nombre de los vecinos",
+    "relation": "Se dirige al Ayuntamiento como portavoz de la ciudad",
+    "basis": "researcher"
+   },
+   "recipients": [
+    {"who": "Lectores del diario", "roles": "Vecinos y comerciantes con derecho a voto", "relation": "El texto los incluye en «todos»", "basis": "text"},
+    {"who": "El Ayuntamiento", "roles": "Responsable de la policía local y de las licencias", "relation": "Recibe la petición", "basis": "text"}
+   ],
+   "goals": [
+    {
+     "value": "Que la vigilancia se mantenga y que no se concedan permisos",
+     "basis": "text",
+     "evidence": "que no ceda ante quienes confunden la solidaridad con el desorden"
+    }
+   ],
+   "shared_knowledge": [{"value": "Que la venta sin licencia en la calle está prohibida", "basis": "text", "evidence": "la venta ilegal"}],
+   "sociopolitical": [{"value": "En septiembre el pleno vota dos ordenanzas: una multiplica las multas y otra crearía cien licencias", "basis": "researcher", "evidence": "notas"}],
+   "trajectory": {"value": "", "basis": "text", "evidence": ""},
+   "intertexts": [],
+   "unknown": ["Quién causó la herida y cómo se encuentra la persona herida."],
+   "power": {
+    "speaker": {"value": "Decide qué voces salen en el único diario de la ciudad", "basis": "researcher", "evidence": "notas"},
+    "groups": [
+     {
+      "who": "quienes venden en la calle",
+      "power": "less",
+      "answers": "no",
+      "basis": "researcher",
+      "evidence": "No votan en las municipales y el diario no publicó ninguna declaración suya"
+     },
+     {"who": "las asociaciones que piden permisos", "power": "less", "answers": "unclear", "basis": "researcher", "evidence": "notas"}
+    ],
+    "stake": {"value": "Poder trabajar en la calle con licencia, y que alguien responda de una persona herida", "basis": "researcher", "evidence": "notas"},
+    "norm": {"value": "La autoridad que usa la fuerza tiene que dar cuentas de ella", "basis": "background", "evidence": "Principio común de los Estados de derecho"},
+    "orientation": "supports",
+    "why": "El único diario pide más vigilancia sobre personas que no pueden contestarle ni votar lo que se decide sobre ellas"
+   }
+  },
+  "segment:0": {
+   "macro": "La venta ambulante ha roto las normas del paseo, y la ciudad debe mantener la vigilancia y no conceder permisos.",
+   "function": "Es el editorial entero: denuncia, descarta la alternativa y pide una medida.",
+   "propositions": [
+    {
+     "quote": "El paseo marítimo es de todos",
+     "proposition": "El paseo pertenece por igual a toda la ciudad.",
+     "voice": "author",
+     "act": "assertion",
+     "actors": [{"name": "todos", "side": "us", "role": "beneficiary", "evaluation": 1}],
+     "category": "resources",
+     "square": "none",
+     "issue": "espacio público",
+     "stance": "la calle tiene dueños legítimos",
+     "implicit": [{"content": "Alguien se ha apropiado de lo que es común", "trigger": "de todos", "kind": "implicature"}],
+     "devices": [{"code": "generalization", "form": "de todos", "function": "da por incluida a toda la ciudad antes de decir quién sobra"}],
+     "topos": null,
+     "alternative": "«¿Quién puede usar el paseo?» habría abierto la pregunta que el titular cierra.",
+     "salience": 3
+    },
+    {
+     "quote": "Un verano más, el paseo marítimo de Puertoclaro ha sido tomado por la venta ilegal",
+     "proposition": "Quienes venden sin licencia han ocupado el paseo por la fuerza.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [{"name": "la venta ilegal", "side": "them", "role": "agent", "evaluation": -2}],
+     "category": "activities",
+     "square": "them_bad",
+     "issue": "venta ambulante",
+     "stance": "es una invasión",
+     "implicit": [{"content": "Ya había pasado otros veranos y no se impidió", "trigger": "Un verano más", "kind": "presupposition"}],
+     "devices": [
+      {"code": "metaphor", "form": "tomado por", "function": "cuenta la venta como la ocupación militar de una plaza"},
+      {"code": "metonymy", "form": "la venta ilegal", "function": "pone la infracción en el lugar de las personas: el sujeto es un delito"}
+     ],
+     "topos": null,
+     "alternative": "«Unas personas venden sin licencia en el paseo».",
+     "salience": 3
+    },
+    {
+     "quote": "una marea de mantas inunda la acera y deja a los vecinos de toda la vida sin sitio para pasear",
+     "proposition": "Quienes venden son tantos que echan a los vecinos de la acera.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [
+      {"name": "una marea de mantas", "side": "them", "role": "agent", "evaluation": -2},
+      {"name": "los vecinos de toda la vida", "side": "us", "role": "affected", "evaluation": 1}
+     ],
+     "category": "resources",
+     "square": "them_bad",
+     "issue": "espacio público",
+     "stance": "es antes de quien lleva más tiempo",
+     "implicit": [],
+     "devices": [
+      {"code": "metaphor", "form": "una marea de mantas inunda", "function": "convierte a personas en agua, a la que se contiene y no se escucha"},
+      {"code": "actor_description", "form": "de toda la vida", "function": "hace de la antigüedad un título sobre la acera"}
+     ],
+     "topos": null,
+     "alternative": "«Unas doscientas personas venden en la acera».",
+     "salience": 3
+    },
+    {
+     "quote": "Nadie tiene nada contra quien busca ganarse la vida, pero la convivencia tiene unas normas",
+     "proposition": "La ciudad no rechaza a quien vende: solo pide que se respeten las normas.",
+     "voice": "author",
+     "act": "justification",
+     "actors": [{"name": "nadie", "side": "us", "role": "experiencer", "evaluation": 1}, {"name": "quien busca ganarse la vida", "side": "them", "role": "topic", "evaluation": 0}],
+     "category": "norms_values",
+     "square": "us_bad_mitigated",
+     "issue": "venta ambulante",
+     "stance": "es un problema de normas y no de trabajo",
+     "implicit": [{"content": "Se podría pensar que hay rechazo", "trigger": "Nadie tiene nada contra", "kind": "implicature"}],
+     "devices": [
+      {
+       "code": "disclaimer",
+       "form": "Nadie tiene nada contra quien busca ganarse la vida, pero",
+       "function": "pone la comprensión delante para que la censura no parezca rechazo"
+      }
+     ],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "aquí han dejado de cumplirse",
+     "proposition": "Quienes venden han roto unas normas que antes se cumplían.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [{"name": "los vendedores", "side": "them", "role": "hidden", "evaluation": -1}],
+     "category": "norms_values",
+     "square": "them_bad",
+     "issue": "venta ambulante",
+     "stance": "es un problema de normas y no de trabajo",
+     "implicit": [{"content": "Antes de que llegaran, las normas se cumplían", "trigger": "dejado de", "kind": "presupposition"}],
+     "devices": [{"code": "agent_omission", "form": "han dejado de cumplirse", "function": "evita decir quién incumple y qué norma"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 1
+    },
+    {
+     "quote": "Los comerciantes, que levantan la persiana a las nueve y pagan sus impuestos, calculan unas pérdidas del treinta por ciento",
+     "proposition": "Comerciantes trabajadores y cumplidores pierden dinero por culpa de la venta.",
+     "voice": "author",
+     "act": "assertion",
+     "actors": [{"name": "los comerciantes", "side": "us", "role": "affected", "evaluation": 2}],
+     "category": "identity",
+     "square": "us_good",
+     "issue": "espacio público",
+     "stance": "es antes de quien contribuye",
+     "implicit": [{"content": "Quienes venden ni madrugan ni pagan", "trigger": "pagan sus impuestos", "kind": "implicature"}],
+     "devices": [
+      {
+       "code": "actor_description",
+       "form": "que levantan la persiana a las nueve y pagan sus impuestos",
+       "function": "presenta el horario y el impuesto como méritos que dan derecho a la calle"
+      },
+      {"code": "number_game", "form": "treinta por ciento", "function": "da por medida una pérdida que calculan los propios interesados"}
+     ],
+     "topos": {
+      "name": "finance",
+      "data": "el comercio pierde un tercio de sus ventas",
+      "warrant": "si una actividad perjudica a quien contribuye, hay que impedirla",
+      "conclusion": "hay que acabar con la venta en la calle"
+     },
+     "alternative": "«Los comerciantes dicen que venden menos».",
+     "salience": 2
+    },
+    {
+     "quote": "se retiraron doscientas mantas y una persona resultó herida durante la actuación",
+     "proposition": "La policía requisó la mercancía, y en la redada hubo un herido.",
+     "voice": "author",
+     "act": "narration",
+     "actors": [{"name": "la policía", "side": "us", "role": "hidden", "evaluation": 0}, {"name": "una persona", "side": "them", "role": "affected", "evaluation": 0}],
+     "category": "activities",
+     "square": "us_bad_mitigated",
+     "issue": "actuación policial",
+     "stance": "un percance sin responsable",
+     "implicit": [],
+     "devices": [
+      {"code": "agent_omission", "form": "una persona resultó herida", "function": "deja la herida sin causa y sin responsable"},
+      {"code": "nominalization", "form": "la actuación", "function": "da nombre al hecho sin decir quién actuó ni cómo"},
+      {"code": "detail", "form": "doscientas mantas", "function": "cuenta los objetos con cifra y despacha a la persona en dos palabras"}
+     ],
+     "topos": null,
+     "alternative": "«La policía retiró doscientas mantas y no ha explicado cómo resultó herida una persona».",
+     "salience": 3
+    },
+    {
+     "quote": "El Ayuntamiento lamenta el incidente",
+     "proposition": "El Ayuntamiento siente lo ocurrido.",
+     "voice": "quoted",
+     "act": "narration",
+     "actors": [{"name": "El Ayuntamiento", "side": "third", "role": "speaker", "evaluation": 0}],
+     "category": "none",
+     "square": "none",
+     "issue": "actuación policial",
+     "stance": "un percance sin responsable",
+     "implicit": [],
+     "devices": [{"code": "euphemism", "form": "el incidente", "function": "borra la herida además del responsable"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 1
+    },
+    {
+     "quote": "Lo que no se puede lamentar es que por fin se actúe",
+     "proposition": "La redada es motivo de satisfacción.",
+     "voice": "author",
+     "act": "justification",
+     "actors": [{"name": "la policía", "side": "us", "role": "hidden", "evaluation": 1}],
+     "category": "norms_values",
+     "square": "us_good",
+     "issue": "actuación policial",
+     "stance": "llegaba tarde",
+     "implicit": [{"content": "Hacía tiempo que había que intervenir", "trigger": "por fin", "kind": "presupposition"}],
+     "devices": [{"code": "contrast", "form": "no se puede lamentar", "function": "responde al pesar por el herido con la satisfacción por la redada, como si hubiera que elegir"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "Algunas asociaciones piden permisos de venta",
+     "proposition": "Hay asociaciones que proponen licencias.",
+     "voice": "quoted",
+     "act": "narration",
+     "actors": [{"name": "algunas asociaciones", "side": "them", "role": "speaker", "evaluation": 0}],
+     "category": "none",
+     "square": "none",
+     "issue": "permisos de venta",
+     "stance": "una petición sin razones",
+     "implicit": [],
+     "devices": [{"code": "vagueness", "form": "Algunas asociaciones", "function": "no dice cuáles son ni qué razones dan"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "Conocemos el resultado de esas buenas intenciones",
+     "proposition": "La propuesta es ingenua, y está comprobado que fracasa.",
+     "voice": "author",
+     "act": "assertion",
+     "actors": [{"name": "algunas asociaciones", "side": "them", "role": "agent", "evaluation": -1}],
+     "category": "group_relations",
+     "square": "them_good_mitigated",
+     "issue": "permisos de venta",
+     "stance": "ya se sabe que fracasan",
+     "implicit": [{"content": "Los permisos ya se probaron y salieron mal", "trigger": "Conocemos el resultado", "kind": "presupposition"}],
+     "devices": [{"code": "irony", "form": "buenas intenciones", "function": "elogia para llamar ingenuo"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "si hoy se regulariza a cien, mañana llegarán mil",
+     "proposition": "Dar permisos multiplica a quienes venden.",
+     "voice": "author",
+     "act": "warning",
+     "actors": [{"name": "mil", "side": "them", "role": "agent", "evaluation": -1}],
+     "category": "group_relations",
+     "square": "them_bad",
+     "issue": "permisos de venta",
+     "stance": "atraen a más gente",
+     "implicit": [],
+     "devices": [
+      {"code": "number_game", "form": "a cien, mañana llegarán mil", "function": "da forma de cuenta a un temor"},
+      {"code": "modality", "form": "llegarán", "function": "pone en futuro cierto lo que solo se teme"}
+     ],
+     "topos": {
+      "name": "numbers",
+      "data": "si hoy se regulariza a cien, mañana llegarán mil",
+      "warrant": "si un derecho atrae a más gente, no debe concederse",
+      "conclusion": "no hay que dar permisos"
+     },
+     "alternative": "«Tememos que vengan más».",
+     "salience": 3
+    },
+    {
+     "quote": "El efecto llamada no es una opinión, es una ley que conoce cualquier ciudad de la costa",
+     "proposition": "Que los permisos atraen a más gente es un hecho que nadie discute.",
+     "voice": "author",
+     "act": "assertion",
+     "actors": [{"name": "cualquier ciudad de la costa", "side": "third", "role": "experiencer", "evaluation": 0}],
+     "category": "none",
+     "square": "none",
+     "issue": "permisos de venta",
+     "stance": "atraen a más gente",
+     "implicit": [{"content": "Quien lo discute ignora los hechos", "trigger": "no es una opinión", "kind": "implicature"}],
+     "devices": [
+      {"code": "consensus", "form": "que conoce cualquier ciudad de la costa", "function": "invoca un acuerdo general en lugar de un caso"},
+      {"code": "legitimation", "form": "es una ley", "function": "da a la premisa la fuerza de lo que no se discute"}
+     ],
+     "topos": null,
+     "alternative": "«Creemos que los permisos atraerían a más vendedores».",
+     "salience": 3
+    },
+    {
+     "quote": "Puertoclaro siempre ha sido una ciudad abierta y acogedora",
+     "proposition": "La hospitalidad es un rasgo permanente de la ciudad.",
+     "voice": "author",
+     "act": "praise",
+     "actors": [{"name": "Puertoclaro", "side": "us", "role": "topic", "evaluation": 2}],
+     "category": "identity",
+     "square": "us_good",
+     "issue": "espacio público",
+     "stance": "la ciudad es hospitalaria",
+     "implicit": [],
+     "devices": [{"code": "generalization", "form": "siempre ha sido", "function": "convierte la hospitalidad en carácter, de modo que ningún hecho la desmiente"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "Precisamente por eso merece un paseo limpio, seguro y tranquilo",
+     "proposition": "La hospitalidad da derecho a un paseo sin quienes venden.",
+     "voice": "author",
+     "act": "justification",
+     "actors": [{"name": "Puertoclaro", "side": "us", "role": "beneficiary", "evaluation": 1}],
+     "category": "goals",
+     "square": "us_good",
+     "issue": "espacio público",
+     "stance": "la calle tiene dueños legítimos",
+     "implicit": [{"content": "Ahora está sucio, es inseguro y hay ruido", "trigger": "limpio, seguro y tranquilo", "kind": "implicature"}],
+     "devices": [{"code": "legitimation", "form": "Precisamente por eso", "function": "hace de la hospitalidad la razón para despejar el paseo"}],
+     "topos": {
+      "name": "definition",
+      "data": "Puertoclaro es una ciudad acogedora",
+      "warrant": "si una ciudad es acogedora, merece orden",
+      "conclusion": "hay que despejar el paseo"
+     },
+     "alternative": "",
+     "salience": 3
+    },
+    {
+     "quote": "Pedimos al Ayuntamiento que mantenga la presencia policial todo el año",
+     "proposition": "El Ayuntamiento debe vigilar el paseo de forma permanente.",
+     "voice": "author",
+     "act": "demand",
+     "actors": [{"name": "El Ayuntamiento", "side": "third", "role": "agent", "evaluation": 0}, {"name": "la policía", "side": "us", "role": "agent", "evaluation": 1}],
+     "category": "goals",
+     "square": "none",
+     "issue": "actuación policial",
+     "stance": "debe ser permanente",
+     "implicit": [],
+     "devices": [{"code": "nominalization", "form": "la presencia policial", "function": "nombra a quien está y calla lo que hace"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 3
+    },
+    {
+     "quote": "que no ceda ante quienes confunden la solidaridad con el desorden",
+     "proposition": "Quienes defienden los permisos promueven el desorden.",
+     "voice": "author",
+     "act": "accusation",
+     "actors": [{"name": "quienes confunden la solidaridad con el desorden", "side": "them", "role": "agent", "evaluation": -2}],
+     "category": "norms_values",
+     "square": "them_bad",
+     "issue": "permisos de venta",
+     "stance": "los piden personas confundidas",
+     "implicit": [{"content": "Las asociaciones presionan al Ayuntamiento", "trigger": "ceda", "kind": "presupposition"}],
+     "devices": [{"code": "delegitimation", "form": "confunden la solidaridad con el desorden", "function": "trata una propuesta como un error de concepto"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    },
+    {
+     "quote": "El paseo es de todos, y todos debemos respetarlo",
+     "proposition": "Quien usa el paseo sin respetar las normas queda fuera de ese todos.",
+     "voice": "author",
+     "act": "demand",
+     "actors": [{"name": "todos", "side": "us", "role": "agent", "evaluation": 1}],
+     "category": "norms_values",
+     "square": "us_good",
+     "issue": "espacio público",
+     "stance": "la calle tiene dueños legítimos",
+     "implicit": [{"content": "Quienes venden no lo respetan", "trigger": "todos debemos respetarlo", "kind": "implicature"}],
+     "devices": [{"code": "repetition", "form": "El paseo es de todos", "function": "cierra con el titular, ya cargado de condiciones"}],
+     "topos": null,
+     "alternative": "",
+     "salience": 2
+    }
+   ]
+  },
+  "consolidation": {
+   "actors": [
+    {"label": "vecinos", "members": ["los vecinos de toda la vida", "todos", "nadie"], "side": "us", "why": "El texto habla en su nombre", "queries": ["@vecino"]},
+    {"label": "comerciantes", "members": ["los comerciantes"], "side": "us", "why": "Comparten el agravio", "queries": ["@comerciante"]},
+    {"label": "Puertoclaro", "members": ["Puertoclaro"], "side": "us", "why": "La ciudad entera como persona", "queries": ["Puertoclaro"]},
+    {"label": "policía", "members": ["la policía"], "side": "us", "why": "Hace lo que el texto pide", "queries": ["policía", "policial"]},
+    {"label": "Ayuntamiento", "members": ["El Ayuntamiento"], "side": "third", "why": "Es a quien se pide y a quien se vigila", "queries": ["ayuntamiento"]},
+    {
+     "label": "vendedores",
+     "members": ["la venta ilegal", "una marea de mantas", "quien busca ganarse la vida", "los vendedores", "una persona", "mil"],
+     "side": "them",
+     "why": "Todo lo que molesta se les atribuye",
+     "queries": ["@vendedor", "@manta"]
+    },
+    {
+     "label": "asociaciones",
+     "members": ["algunas asociaciones", "quienes confunden la solidaridad con el desorden"],
+     "side": "them",
+     "why": "Defienden los permisos",
+     "queries": ["@asociación"]
+    }
+   ],
+   "issues": [
+    {"label": "venta ambulante", "members": ["venta ambulante"]},
+    {"label": "espacio público", "members": ["espacio público"]},
+    {"label": "actuación policial", "members": ["actuación policial"]},
+    {"label": "permisos de venta", "members": ["permisos de venta"]}
+   ]
+  },
+  "findings": {
+   "macroproposition": "El paseo solo volverá a ser de todos si la policía sigue apartando de él a quienes venden.",
+   "derivation": [
+    {"evidence": ["P1.2", "P1.3", "P1.6"], "rule": "generalize", "result": "Vecinos y comerciantes sufren por culpa de quienes venden."},
+    {"evidence": ["P1.10", "P1.11", "P1.12", "P1.13"], "rule": "construct", "result": "Los permisos quedan descartados porque atraerían a más gente."},
+    {"evidence": ["P1.7", "P1.8", "P1.9", "P1.16"], "rule": "construct", "result": "La redada, con un herido, pasa a ser el modelo de lo que hay que hacer todo el año."}
+   ],
+   "positions": [
+    {"part": "headline", "content": "Una regla que nadie discutiría. No anuncia de qué trata el texto: ni la venta, ni la redada, ni la petición.", "evidence": ["P1.1"]},
+    {
+     "part": "lead",
+     "content": "La denuncia, antes que la noticia: quien lee conoce al culpable cuando todavía no sabe que hubo un herido.",
+     "evidence": ["P1.2", "P1.3"]
+    },
+    {"part": "conclusion", "content": "La petición de vigilancia y el titular repetido, ahora con la condición de respetar el paseo.", "evidence": ["P1.16", "P1.18"]}
+   ],
+   "topics": ["La venta en la calle como invasión", "La redada", "Los permisos como error", "El carácter de la ciudad"],
+   "findings": [
+    {
+     "title": "Un herido sin nadie que lo hiriera",
+     "level": "syntax",
+     "claim": "El editorial cuenta la redada sin decir quién la hizo. Las mantas requisadas tienen cifra; la persona herida no tiene nombre, ni causa, ni responsable.",
+     "evidence": ["P1.7", "P1.9"],
+     "form": "«Se retiraron» y «resultó herida» son construcciones sin agente, y «la actuación» convierte el hecho en un nombre que tampoco lo pide",
+     "relation": "La frase siguiente completa el borrado: lo que lamenta el Ayuntamiento ya no es una herida, es «el incidente» [P1.8]. Cuando el texto pide más vigilancia la policía aparece por fin, pero como «presencia», una palabra para quien está y no para quien hace [P1.16]",
+     "model": "quien lee se imagina un percance ocurrido durante una limpieza y no encuentra a quién preguntar por él",
+     "society": "la policía recibe apoyo sin tener que explicarse. Los vendedores pierden la única queja que el suceso les daba, y no pueden presentarla en otro sitio, porque el diario no los cita y no votan. El texto sostiene así la relación de poder en la que ya estaban",
+     "knowledge": [],
+     "alternative": "«La policía retiró doscientas mantas y no ha explicado cómo resultó herida una persona» cuenta lo mismo y obliga a preguntar",
+     "comparison": "La policía no es sujeto de ningún verbo en todo el editorial",
+     "rival": "Puede que el diario no supiera quién causó la herida. Lo esperable entonces era decirlo, y no dar paso a la satisfacción de que «por fin se actúe»",
+     "counterevidence": []
+    },
+    {
+     "title": "A una marea no se le dan permisos",
+     "level": "lexicon",
+     "claim": "Quien vende deja de ser una persona en cuanto molesta. Es «la venta ilegal» que toma el paseo y «una marea de mantas» que inunda la acera, y las dos imágenes deciden de antemano qué se puede hacer con ella.",
+     "evidence": ["P1.2", "P1.3"],
+     "form": "Un delito y un montón de objetos ocupan el lugar del sujeto humano; los verbos, «ha sido tomado» e «inunda», son de guerra y de catástrofe",
+     "relation": "Solo hay un motivo humano, «quien busca ganarse la vida», y está en la frase que lo aparta con un «pero» [P1.4]. El reconocimiento no corrige la imagen: la hace presentable",
+     "model": "a una marea se la contiene y a un ocupante se lo expulsa. Con ninguno de los dos se habla, así que la negociación desaparece antes de que alguien la proponga",
+     "society": "los vendedores pierden la condición de interlocutores justo cuando el pleno va a elegir entre multarlos y darles licencias. Quien puede votar esa ordenanza se queda sin saber que trata de personas, y eso sostiene la desventaja de la que parten",
+     "knowledge": [],
+     "alternative": "«Unas personas venden sin licencia en la acera» deja abierta la pregunta de quiénes son y qué cambiaría si la tuvieran",
+     "comparison": "De todos los actores, los vendedores son los únicos a los que se nombra con cosas",
+     "rival": "«Marea» es una imagen gastada en la prensa de verano y pudo escribirse sin pensar. Pero «tomado», «inunda» y «mantas» dicen lo mismo tres veces seguidas y no hay ninguna imagen que diga lo contrario",
+     "counterevidence": ["P1.4"]
+    },
+    {
+     "title": "Un «todos» con condiciones",
+     "level": "actors",
+     "claim": "El titular y el cierre dicen que el paseo es de todos, y entre uno y otro el texto va diciendo quién cuenta: quien lleva allí «toda la vida» y quien paga impuestos.",
+     "evidence": ["P1.1", "P1.6", "P1.18"],
+     "form": "«Todos» no tiene límites. Se los ponen las descripciones de vecinos y comerciantes, que no hacen falta para la noticia y funcionan como títulos sobre la acera",
+     "relation": "La misma vuelta se da con la hospitalidad: la ciudad es acogedora, y «precisamente por eso» merece un paseo sin quienes venden [P1.15]. Lo que incluía a cualquiera pasa a ser la razón para dejar fuera a algunos",
+     "model": "quien lee acepta una regla que nadie rechazaría y, con ella, que son otros quienes la rompen",
+     "society": "ganan los vecinos y los comerciantes, porque su manera de usar la calle se llama convivencia. Pierden los vendedores, porque la suya se llama desorden. El reparto sostiene que un espacio público corresponde primero a quien llegó antes",
+     "knowledge": [],
+     "alternative": "«El paseo también es suyo» o «¿quién puede trabajar en el paseo?» habrían obligado a discutir el reparto que aquí se da por hecho",
+     "comparison": "La evaluación media más alta es para Puertoclaro y para los comerciantes; la más baja, para vendedores y asociaciones",
+     "rival": "«Todos» puede ser una fórmula cívica sin doble fondo. Lo desmiente el propio texto, que en la última frase le añade una condición, «debemos respetarlo», pensada para quien no la cumple",
+     "counterevidence": ["P1.4"]
+    },
+    {
+     "title": "Una opinión con rango de ley",
+     "level": "argumentation",
+     "claim": "El rechazo de los permisos depende de una sola premisa, el efecto llamada, y el texto la retira de la discusión al llamarla ley.",
+     "evidence": ["P1.12", "P1.13"],
+     "form": "La condicional junta dos cifras redondas, «cien» y «mil», y las une con un futuro sin duda, «llegarán». Después niega que sea una opinión, que es lo que alguien podría objetar",
+     "relation": "Quien defiende los permisos ya había quedado sin nombre y sin razones, reducido a «algunas asociaciones» con «buenas intenciones» [P1.11], de modo que la premisa no tiene enfrente a nadie que la discuta",
+     "model": "quien lee cree que los permisos ya se probaron y fracasaron, y que dudarlo es no conocer la costa",
+     "society": "los vendedores pierden la única medida que les daría un derecho, descartada antes de que el pleno la discuta. Con ello el problema sigue en manos de la policía, que es donde el diario pide que esté, y se sostiene su falta de derechos",
+     "knowledge": [
+      {
+       "content": "Dar permisos hace que lleguen más vendedores",
+       "status": "disputed",
+       "who": "la Defensoría municipal",
+       "basis": "source",
+       "evidence": "su informe de 2022 no encontró aumento en las tres ciudades de la comarca que dieron licencias"
+      }
+     ],
+     "alternative": "«Tememos que los permisos atraigan a más gente» sería una razón entre otras, y se le podría contestar",
+     "comparison": "La media de las asociaciones es negativa, y en ninguna de las proposiciones donde aparecen se recoge una razón suya",
+     "rival": "El diario puede tener en la cabeza casos reales de otras ciudades. Si los hay, los calla, y son justo lo que haría falta para sostener la cifra",
+     "counterevidence": []
+    }
+   ]
+  },
+  "ideology": {
+   "schema": [
+    {
+     "category": "norms_values",
+     "content": "La convivencia es orden. Solo se menciona como norma lo que incumplen quienes venden, y nunca la que obliga a explicar un herido.",
+     "evidence": ["P1.4", "P1.5", "P1.18"]
+    },
+    {"category": "identity", "content": "Somos gente trabajadora, cumplidora y hospitalaria, y lo somos desde siempre.", "evidence": ["P1.6", "P1.14"]},
+    {"category": "resources", "content": "La acera es un bien escaso que otros nos han quitado.", "evidence": ["P1.1", "P1.3"]}
+   ],
+   "square": [
+    {
+     "cell": "them_bad",
+     "content": "Quienes venden invaden, incumplen y se multiplican",
+     "means": "Metáforas de guerra y de agua, y una cuenta que pasa de cien a mil",
+     "evidence": ["P1.2", "P1.3", "P1.12"]
+    },
+    {"cell": "us_good", "content": "La ciudad madruga, paga y acoge", "means": "Descripciones que la noticia no necesita", "evidence": ["P1.6", "P1.14"]},
+    {
+     "cell": "us_bad_mitigated",
+     "content": "El herido de la redada y el posible rechazo a los migrantes quedan en segundo plano",
+     "means": "Verbos sin agente y una negación por delante",
+     "evidence": ["P1.4", "P1.7"]
+    }
+   ],
+   "attitudes": [
+    {"issue": "venta ambulante", "content": "Vender en la calle es un problema de orden y no de trabajo.", "orientation": "supports", "evidence": ["P1.4", "P1.5"]},
+    {
+     "issue": "espacio público",
+     "content": "La calle corresponde antes a quien lleva más tiempo en ella y contribuye con sus impuestos.",
+     "orientation": "supports",
+     "evidence": ["P1.3", "P1.6", "P1.18"]
+    },
+    {
+     "issue": "permisos de venta",
+     "content": "Dar derechos a quien llega atrae a más gente, así que conviene no darlos.",
+     "orientation": "supports",
+     "evidence": ["P1.11", "P1.12", "P1.13"]
+    }
+   ],
+   "ideologies": [
+    {
+     "name": "nativismo",
+     "definition": "Creencia en que los recursos de un lugar corresponden primero a quienes ya vivían en él, y en que los demás los usan con su permiso.",
+     "group": "quienes se tienen por la población de siempre de un lugar",
+     "attitudes": ["espacio público", "permisos de venta"],
+     "outside": {"value": "", "basis": "background", "evidence": ""},
+     "beliefs": ["la antigüedad da derechos sobre la calle", "acoger es un favor que la ciudad puede retirar"],
+     "evidence": ["P1.3", "P1.12", "P1.14", "P1.15"],
+     "strength": "secondary",
+     "rival": "Un conservadurismo del orden público protestaría igual contra vendedores nacidos en la ciudad. Explica la insistencia en las normas, pero no por qué cuenta llevar allí «toda la vida» ni el temor a que vengan más",
+     "counterevidence": ["P1.5"]
+    }
+   ],
+   "configuration": [],
+   "not_ideologies": [],
+   "arguments": [
+    {
+     "claim": "Hay que mantener la vigilancia policial todo el año",
+     "circumstances": "La venta sin licencia ocupa la acera y el comercio pierde ventas",
+     "goal": "Un paseo limpio, seguro y tranquilo",
+     "value": "El orden como forma de convivencia",
+     "means": "Policía permanente",
+     "warrant": "Si una ciudad es acogedora, merece orden",
+     "topos": "definition",
+     "weak_point": "La redada que toma por modelo acabó con un herido, y ese coste no entra en el razonamiento",
+     "orientation": "supports",
+     "evidence": ["P1.7", "P1.15", "P1.16"]
+    },
+    {
+     "claim": "No hay que dar permisos de venta",
+     "circumstances": "Algunas asociaciones los piden",
+     "goal": "Que no vengan más vendedores",
+     "value": "La ciudad para quienes ya viven en ella",
+     "means": "No ceder ante quien los pide",
+     "warrant": "Si un derecho atrae a más gente, no debe concederse",
+     "topos": "numbers",
+     "weak_point": "Da por probado que vendrían más. El único dato disponible, el de la Defensoría, dice lo contrario",
+     "orientation": "supports",
+     "evidence": ["P1.11", "P1.12", "P1.13"]
+    }
+   ],
+   "no_ideology": ""
+  },
+  "silences": {
+   "silences": [
+    {
+     "expected": "Quién causó la herida y cómo está la persona",
+     "basis": "El texto cuenta una redada con un herido y pide que la vigilancia siga todo el año",
+     "queries": ["policía", "@agente", "@hospital"],
+     "consequence": "Se puede pedir más de lo mismo sin que nadie pregunte cuánto cuesta"
+    },
+    {
+     "expected": "Lo que dicen quienes venden",
+     "basis": "Son el tema del editorial y nadie cuenta su versión",
+     "queries": ["@vendedor", "@mantero", "@migrante"],
+     "consequence": "Quien lee no sabe que falta una voz, porque el texto habla de mantas"
+    },
+    {
+     "expected": "Las dos ordenanzas que el pleno vota en septiembre",
+     "basis": "El editorial pide al Ayuntamiento que no ceda, y eso solo se entiende si hay algo que decidir",
+     "queries": ["@ordenanza", "@pleno", "@licencia"],
+     "consequence": "Una decisión política abierta parece un asunto de limpieza que ya está resuelto"
+    }
+   ],
+   "unexpected": [
+    {
+     "observation": "El editorial admite que vender es la forma de ganarse la vida de esas personas.",
+     "why": "Si es un trabajo, la petición de permisos deja de ser una ocurrencia, y el texto ha dado una razón a quienes quiere rebatir.",
+     "evidence": ["P1.4"]
+    }
+   ]
+  },
+  "challenge": {
+   "verdicts": [
+    {
+     "id": "F1",
+     "verdict": "keep",
+     "objection": "El texto sí habla de «presencia policial», así que la policía no desaparece del todo; desaparece de los hechos.",
+     "revised": "",
+     "counterevidence": []
+    },
+    {
+     "id": "F2",
+     "verdict": "keep",
+     "objection": "La imagen de la marea es corriente en la prensa. Su fuerza está en que no va sola.",
+     "revised": "",
+     "counterevidence": []
+    },
+    {
+     "id": "F3",
+     "verdict": "keep",
+     "objection": "El titular, por sí solo, no excluye a nadie: la exclusión depende de cómo se lea junto a la última frase.",
+     "revised": "",
+     "counterevidence": []
+    },
+    {
+     "id": "F4",
+     "verdict": "keep",
+     "objection": "Un editorial no está obligado a citar informes. Sí a no llamar ley a lo que se discute.",
+     "revised": "",
+     "counterevidence": []
+    },
+    {"id": "A1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "A2", "verdict": "keep", "objection": "Pagar impuestos no se presenta como condición expresa.", "revised": "", "counterevidence": []},
+    {
+     "id": "A3",
+     "verdict": "revise",
+     "objection": "El texto habla de permisos de venta y no de los derechos de los migrantes en general.",
+     "revised": "permisos de venta: Dar permisos a quien vende en la calle atrae a más vendedores, así que conviene no darlos.",
+     "counterevidence": []
+    },
+    {"id": "Q1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "Q2", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "Q3", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "R1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "R2", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "I1", "verdict": "keep", "objection": "El editorial no menciona el origen de quienes venden.", "revised": "", "counterevidence": []},
+    {"id": "S1", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "S2", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []},
+    {"id": "S3", "verdict": "keep", "objection": "", "revised": "", "counterevidence": []}
+   ]
+  },
+  "essay:planteamiento": {
+   "text": "La Gaceta de Puertoclaro publica este editorial tres días después de una redada contra la venta ambulante, y unas semanas antes de que el pleno vote dos ordenanzas: una multiplica las multas y otra crearía cien licencias. No menciona ninguna de las dos. Habla sin firma, desde el único diario de la ciudad, sobre personas que no pueden contestarle ahí ni votar en las municipales. Está en juego quién puede trabajar en la calle y quién responde cuando alguien sale herido.\n\nEl orden de los temas convence antes que los argumentos. El titular da una regla que nadie discutiría y el primer párrafo señala a quien la ha roto [P1.2]. Cuando llega la noticia, que en la redada hubo un herido [P1.7], quien lee ya sabe quiénes son las víctimas: los vecinos sin sitio y los comerciantes con pérdidas. La petición de más policía queda para el final, después de despachar los permisos en tres frases, y así parece lo único que falta por hacer [P1.16].\n\nLa tesis de este informe es que el editorial convierte un conflicto sobre trabajo y derechos en un problema de limpieza. Lo hace borrando a las mismas personas en tres sitios distintos: como trabajadores, como heridos y como parte de la ciudad. De ese modo sostiene la posición de quien puede hablar en el diario y decidir en el pleno frente a quien no puede hacer ninguna de las dos cosas."
+  },
+  "essay:actores": {
+   "text": "Quien vende en el paseo casi nunca es una persona. Es «la venta ilegal» que lo ha «tomado» [P1.2] y es «una marea de mantas» que «inunda» la acera [P1.3]. La primera imagen es de guerra y la segunda, de catástrofe, y las dos llevan al mismo sitio: a un ocupante se lo expulsa y a una marea se la contiene. Con ninguno de los dos se negocia. Habría bastado con escribir que unas personas venden en la acera para que quien lee se preguntara quiénes son, desde cuándo venden y qué cambiaría si tuvieran licencia.\n\nEsas personas recuperan un motivo humano una sola vez, «quien busca ganarse la vida», y es en la frase que las despide [P1.4]. El «pero» reparte los papeles: la comprensión queda del lado del diario, y la norma incumplida, del lado de quien vende. El reconocimiento protege a quien escribe de que lo acusen de rechazar a los migrantes, y a los reconocidos no les cambia nada.\n\nEnfrente hay actores con biografía. Los vecinos lo son «de toda la vida» y los comerciantes «levantan la persiana a las nueve y pagan sus impuestos» [P1.6]. Nada de eso hace falta para contar que venden menos. Está ahí como un título sobre la calle, y de paso da a entender que los otros ni madrugan ni pagan, sin que el diario tenga que afirmarlo ni probarlo.\n\nEl actor que más hace es el que menos se ve. Las mantas «se retiraron», una persona «resultó herida» durante «la actuación» [P1.7], y hay que alegrarse de que «por fin se actúe» [P1.9]. La policía no es sujeto de ninguna de esas frases. Cuando se la nombra es como «presencia» [P1.16], una palabra para quien está y no para quien hace. Así la herida se queda sin causa, y el diario puede pedir más de lo mismo sin explicar qué pasó."
+  },
+  "essay:estrategias": {
+   "text": "El razonamiento del editorial tiene dos partes, y la segunda depende de la primera. Antes de pedir nada descarta los permisos: «si hoy se regulariza a cien, mañana llegarán mil» [P1.12]. La frase tiene forma de cuenta, pero detrás no hay ninguna. El paso de cien a mil es un redondeo, y el futuro «llegarán» presenta como previsión lo que es un temor. La regla que la sostiene no se dice: si un derecho atrae a más gente, no debe concederse. Dicha así, se ve que serviría para negar casi cualquier derecho.\n\nPara que nadie pida la prueba, el texto le cambia el rango a la premisa. El efecto llamada «no es una opinión, es una ley», y además la «conoce cualquier ciudad de la costa» [P1.13]. Quien dude ya no discrepa: ignora. La Defensoría municipal había dudado con datos dos años antes, porque en las tres ciudades de la comarca que dieron licencias no aumentó el número de vendedores. El diario no cita ese informe. Tampoco dice qué asociaciones piden los permisos ni con qué razones. Les concede «buenas intenciones» [P1.11], un elogio que en ese lugar las llama ingenuas.\n\nLa segunda parte pide policía todo el año, porque una ciudad acogedora merece un paseo «limpio, seguro y tranquilo» [P1.15]. La palabra decisiva es «precisamente». La hospitalidad podía ser una razón para dar permisos, y pasa a ser la razón para apartar a quien los pide. Los tres adjetivos acusan sin acusar: si el paseo tiene que volver a ser limpio, seguro y tranquilo, es que quien vende ensucia, amenaza y hace ruido, y de nada de eso ha hablado el editorial.\n\nEl punto débil está a la vista. Se pide para todo el año lo mismo que acaba de terminar con un herido, y ese coste no entra en el razonamiento. El texto lo aparta con un juego de palabras: el Ayuntamiento «lamenta» el incidente, y lo que no se puede «lamentar» es que se actúe [P1.9]. La herida se queda en la primera frase, y la razón, en la segunda."
+  },
+  "essay:ideologia": {
+   "text": "Tres opiniones sobre asuntos concretos recorren el editorial. Vender en la calle es un problema de orden y no de trabajo [P1.4]. La calle corresponde antes a quien lleva más tiempo en ella y contribuye con sus impuestos [P1.3]. Y dar permisos atrae a más gente, de modo que conviene no darlos [P1.12]. Ninguna se presenta como opinión: la primera se llama convivencia, la segunda se cuela en la descripción de los vecinos y la tercera recibe el nombre de ley.\n\nLas dos últimas comparten una idea de pertenencia. Los recursos de un lugar, aquí una acera, son primero de quienes ya estaban, y los demás los usan con permiso y mientras no molesten. Esa creencia, la del nativismo, explica que la ciudad pueda llamarse «abierta y acogedora» [P1.14] en el mismo párrafo en que pide vigilancia. Acoger es un favor de quien recibe, y quien recibe decide cuándo se acaba.\n\nCon un solo editorial no se puede ir más lejos. El texto nunca habla del origen de quienes venden, y su silencio admite dos lecturas. La rival es un conservadurismo del orden público, que protestaría igual contra unos vendedores nacidos en Puertoclaro. A su favor está la insistencia en unas normas que se han dejado de cumplir [P1.5]. No explica, en cambio, por qué cuenta llevar allí «toda la vida», ni un temor que solo tiene sentido si quien vende viene de fuera. Haría falta leer qué escribe el diario de otros usos de la acera, como las terrazas, para dar el nativismo por probado.\n\nEl texto separa a Nosotros de Ellos, como cualquier protesta. Lo que decide su sentido es quién traza la línea: quien tiene el diario y el voto, frente a quien no tiene ni lo uno ni lo otro."
+  },
+  "essay:cierre": {
+   "text": "Dos ausencias sostienen la lectura anterior. La palabra «policía» no está en el editorial, aunque cuenta una redada con un herido y pide que la vigilancia dure todo el año. Tampoco están las ordenanzas de septiembre. Quien lee cree que opina sobre un paseo sucio, y no sabe que está a punto de decidirse si esas personas podrán trabajar con licencia o pagarán multas mayores.\n\nHay también algo que la lectura más fácil no espera. El editorial concede que quien vende «busca ganarse la vida» [P1.4]. A quien escribe le conviene concederlo, pero lo concede: el propio texto admite que lo que llama desorden es un trabajo, y eso basta para discutirle la conclusión sin salir de sus palabras.\n\nEl editorial sostiene, por tanto, una relación de poder que ya existía. No necesita insultar a nadie. Le basta con contar una redada sin policías y con dar por cerrada una discusión que el pleno todavía no ha tenido [P1.13]. La norma en juego es que la autoridad que usa la fuerza dé cuentas de ella, y a quien lee le faltan los datos para reclamarlo. Este análisis se limita a lo escrito: no sabe quién causó la herida, ni cómo entendieron el editorial sus lectores."
+  }
+ }
+}
