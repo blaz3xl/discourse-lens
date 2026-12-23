@@ -85,6 +85,7 @@ Los controles de calidad son reglas fijas. Cuando una respuesta no los cumple, s
 Conviene saber además:
 
 - Los **segmentos** tienen unos 5000 caracteres y se cortan entre párrafos u oraciones. Por defecto se leen como máximo 80. De un corpus mayor se toma una muestra a intervalos regulares, y el informe dice cuánto se ha leído.
+- **Codificar sin nombres** (opcional, desactivado al principio). Al codificar y al agrupar actores no se da el nombre del documento, ni el de quien habla, ni los datos del contexto que lo repiten. La pregunta de investigación también se retira si lo nombra. Desde los hallazgos se vuelve a dar todo. El texto no se toca: si él mismo dice quién habla, el analista lo lee. No existe en los estudios por MCP, porque el asistente ya ha leído el contexto.
 - El **examen crítico** lo hace el mismo modelo, o el mismo asistente, que escribió el análisis. Es una segunda mirada, no un juez independiente. En un estudio por MCP ocurre en la misma conversación.
 - **Silencios**: el programa cuenta las apariciones de cada búsqueda propuesta y se las muestra al examinador. No elimina por sí solo ningún silencio. Mire esas cifras antes de repetir que algo falta.
 - **Comparación**: sin documentos de comparación, las palabras clave se miden frente a listas de frecuencia generales. Lo que se afirme como distintivo o ausente queda entonces peor fundado.

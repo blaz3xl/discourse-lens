@@ -85,6 +85,7 @@ The quality checks are fixed rules. When an answer fails them, it comes back onc
 Points worth knowing:
 
 - **Segments** are about 5,000 characters, cut between paragraphs or sentences. By default at most 80 are read. A longer corpus is sampled at regular intervals, and the report states how much was read.
+- **Coding without names** (optional, off at first). While coding and grouping actors, the name of the document, the name of whoever speaks and the context fields that repeat it are not given. The research question is left out too if it names them. From the findings on, everything is given again. The text is not touched: if it says who speaks, the analyst reads it. It does not exist in MCP studies, because the assistant has already read the context.
 - **The examination** is done by the same model, or the same assistant, that wrote the analysis. It is a second look, not an independent judge. In an MCP study it happens in the same conversation.
 - **Silences**: the program counts the matches of each proposed search and shows the counts to the examiner. It does not delete a silence by itself. Read the counts before repeating that something is absent.
 - **Comparison**: without comparison documents, keywords are measured against general frequency lists. Claims about what is distinctive or missing are then weaker.

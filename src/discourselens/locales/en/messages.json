@@ -186,6 +186,7 @@
  "report.from_attitudes": "It rests on the attitudes about",
  "report.grammar": "Grammatical role in the whole text",
  "report.group": "Shared by",
+ "report.hidden_source": "The coding was done without giving the name of the document or of whoever speaks. The interpretation was done with them. If the text itself says who speaks, the model could read it.",
  "report.hypothesis": "Testing the hypothesis",
  "report.hypothesis_blind": "The researcher's hypothesis was not shown until the analysis was finished.",
  "report.identity": "Model: {model}, from {provider}. Settings: {settings}.",

@@ -186,6 +186,7 @@
  "report.from_attitudes": "Se apoya en las actitudes sobre",
  "report.grammar": "Papel gramatical en todo el texto",
  "report.group": "La comparte",
+ "report.hidden_source": "La codificación se hizo sin dar el nombre del documento ni el de quien habla. La interpretación se hizo con ellos. Si el propio texto dice quién habla, el modelo pudo leerlo.",
  "report.hypothesis": "Contraste de la hipótesis",
  "report.hypothesis_blind": "La hipótesis del investigador no se mostró hasta terminar el análisis.",
  "report.identity": "Modelo: {model}, de {provider}. Ajustes: {settings}.",

@@ -143,7 +143,7 @@ def build(engine: StudyEngine, study_id: str) -> Report:
     modified = {name: followed for name, followed in (engine.stage(study_id, "instructions") or {}).items() if any(followed)}
     titles = {name: engine.instruction(name, language)[0] + (f" ({say('partly')})" if None in followed else "") for name, followed in modified.items()}
     blocks += [Block("heading", say("who"), 3), *(Block("paragraph", p) for p in [
-        *readers(engine, study_id, language), say("program"), *_reviews(every, say),
+        *readers(engine, study_id, language), say("program"), *([say("hidden_source")] if config.get("hide_source") else ()), *_reviews(every, say),
         say("instructions", items=", ".join(titles.values())) if modified else say("instructions_own")])]
     if checks := list(_checks(engine, study_id, language, say)):
         blocks += [Block("heading", say("checks"), 3), *checks]

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import uuid
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -73,6 +74,7 @@ class StudyConfig(BaseModel):
     segment_chars: int = Field(default=5_000, ge=1_500, le=12_000)
     max_segments: int = Field(default=80, ge=1, le=400)
     double_coding: bool = True
+    hide_source: bool = False
     preset: str = ""
 
 
@@ -187,8 +189,8 @@ class StudyEngine:
             raise LocalizedError("cda.no_texts")
         study_id = uuid.uuid4().hex[:12]
         if mode == "host":
-            # The assistant would see its own first coding: agreement would mean nothing.
-            config.double_coding = False
+            # The assistant would see its own first coding, and has already read who speaks: neither would mean anything.
+            config.double_coding = config.hide_source = False
         stored = config.model_dump() | {"segments_total": total}
         with self.db:
             self.db.execute(
@@ -429,16 +431,25 @@ class StudyEngine:
                 parts.append(say.block("closing", annotated.render(tail, len(annotated.tokens))))
         return "\n\n".join(parts)
 
-    def _context_line(self, study_id: str, language: str) -> str:
+    def _context_line(self, study_id: str, config: StudyConfig) -> str:
         """What the coding needs: who speaks and over whom they have power. The orientation stays out, so as not to lead it."""
         context = self.stage(study_id, "context")
         if not context:
             return ""
         fields = [context["speaker"]["who"], context["speaker"]["roles"], context["genre"]["value"], context["date"]["value"],
                   context["place"]["value"], context["occasion"]["value"]]
-        power, answers = labels(language, "power"), labels(language, "answers")
+        power, answers = labels(config.language, "power"), labels(config.language, "answers")
         relations = [f"{g['who']}: {power[g['power']]}; {answers[g['answers']]}" for g in context.get("power", {}).get("groups", ())]
+        if config.hide_source:
+            fields, relations = ([x for x in part if not self._names_speaker(study_id, x)] for part in (fields[1:], relations))
         return "\n- ".join(["; ".join(f for f in fields if f), *relations])
+
+    def _names_speaker(self, study_id: str, value: str) -> bool:
+        """Whether a piece of the context repeats a proper name given for whoever speaks, a party or an institution included."""
+        speaker = self.stage(study_id, "context")["speaker"]
+        words = re.findall(r"\w+", speaker["who"]) + re.findall(r"\w+", speaker["roles"])[1:]
+        names = {w for w in words if w[0].isupper() and (len(w) > 2 or w.isupper())}
+        return not names.isdisjoint(re.findall(r"\w+", value))
 
     def _situation(self, study_id: str, say: _Say) -> str:
         return say.block("context", json.dumps(self.stage(study_id, "context"), ensure_ascii=False))
@@ -452,9 +463,10 @@ class StudyEngine:
         say = _Say(config.language)
         annotated, first, last, _ = self._segment(study["id"], int(detail))
         total = len(self.segments(study["id"]))
-        parts = [say.block("document", annotated.name), say.block("context", self._context_line(study["id"], config.language))]
-        if config.question.strip():
-            parts.append(say.block("question", config.question.strip()))
+        parts = [] if config.hide_source else [say.block("document", annotated.name)]
+        parts.append(say.block("context", self._context_line(study["id"], config)))
+        if (question := config.question.strip()) and not (config.hide_source and self._names_speaker(study["id"], question)):
+            parts.append(say.block("question", question))
         if first > 0:
             sentence = annotated.tokens[first - 1].sentence
             start = annotated.sentences[max(0, sentence - 1)][0]
@@ -479,7 +491,7 @@ class StudyEngine:
             if p["issue"]:
                 issues[p["issue"]] += 1
         listing = "\n".join(f"- {n} ({c}): " + ", ".join(f"{s} {k}" for s, k in sides[n].most_common()) for n, c in names.most_common(220))
-        return "\n\n".join([say.block("context", self._context_line(study["id"], config.language)), say.block("names", listing),
+        return "\n\n".join([say.block("context", self._context_line(study["id"], config)), say.block("names", listing),
                             say.block("issue_names", "\n".join(f"- {n} ({c})" for n, c in issues.most_common(160)))])
 
     def tables(self, study_id: str) -> dict[str, Any]:

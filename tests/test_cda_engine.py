@@ -312,6 +312,28 @@ def test_coding_knows_who_has_power_and_only_the_interpretation_knows_the_orient
         assert '"orientation": "supports"' in _until(engine, study, analyst, kind).material
 
 
+def test_the_coding_can_be_done_without_knowing_who_speaks(project, revision):
+    engine = StudyEngine(project)
+    config = StudyConfig(segment_chars=12_000, double_coding=False, hide_source=True, question="¿Qué defiende Quintana?")
+    study = engine.create("Barrio", [revision], config, mode="api")
+    analyst = Analyst()
+    context = analyst.answer(engine.tasks(study)[0])
+    context["speaker"] |= {"who": "Elvira Quintana", "roles": "Portavoz de Barrio Unido"}
+    context["place"] = context["place"] | {"value": "plaza mayor"}
+    context["occasion"] = context["occasion"] | {"value": "mitin de Barrio Unido"}
+    engine.submit(study, "context", context)
+    for kind in ("segment", "consolidation"):
+        material = _until(engine, study, analyst, kind).material
+        assert "manifiesto vecinal; plaza mayor" in material
+        assert "los recién llegados: menos poder que quien habla" in material
+        assert not re.search(r"Quintana|Unido|barrio\.txt", material)
+    assert "Elvira Quintana" in _until(engine, study, analyst, "findings").material
+    assert "sin dar el nombre del documento ni el de quien habla" in render(engine, study, "md").decode()
+    # It is off unless asked for, and an assistant that has read the context cannot forget it.
+    assert not StudyConfig().hide_source
+    assert not engine.study(engine.create("Barrio", [revision], config, mode="host"))["config"]["hide_source"]
+
+
 def test_a_context_from_before_the_power_block_still_works(project, revision):
     engine = StudyEngine(project)
     study = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")

@@ -32,7 +32,7 @@ export function studies(host) {
 
 /** What has been written so far survives a visit to another page. */
 let draft = null;
-const fresh = () => ({ title: "", question: "", context_notes: "", hypothesis: "", sources: [], reference: [], language: LANG, max_segments: 80, double_coding: true, preset: workspace.default_preset ?? workspace.presets[0]?.name ?? "" });
+const fresh = () => ({ title: "", question: "", context_notes: "", hypothesis: "", sources: [], reference: [], language: LANG, max_segments: 80, double_coding: true, hide_source: false, preset: workspace.default_preset ?? workspace.presets[0]?.name ?? "" });
 
 export function compose(host) {
   draft ??= fresh();
@@ -56,10 +56,11 @@ export function compose(host) {
   };
   const segments = h("input", { type: "number", min: 1, max: 400, value: draft.max_segments, onchange: () => { draft.max_segments = Math.max(1, Math.min(400, Number(segments.value) || 80)); segments.value = draft.max_segments; estimateSoon(); } });
   const twice = h("input", { type: "checkbox", checked: draft.double_coding, onchange: () => { draft.double_coding = twice.checked; estimateSoon(); } });
+  const unnamed = h("input", { type: "checkbox", checked: draft.hide_source, onchange: () => { draft.hide_source = unnamed.checked; } });
   const hypothesis = bind("hypothesis", h("textarea", { rows: 3, maxlength: 4000 }));
   hypothesis.addEventListener("change", () => estimateSoon());
 
-  const body = () => ({ title: draft.title.trim(), documents: selection.ids(), reference: draft.reference.filter((id) => !selection.has(id)), question: draft.question.trim(), context_notes: draft.context_notes.trim(), hypothesis: draft.hypothesis.trim(), sources: draft.sources, language: draft.language, max_segments: draft.max_segments, double_coding: draft.double_coding, preset: draft.preset });
+  const body = () => ({ title: draft.title.trim(), documents: selection.ids(), reference: draft.reference.filter((id) => !selection.has(id)), question: draft.question.trim(), context_notes: draft.context_notes.trim(), hypothesis: draft.hypothesis.trim(), sources: draft.sources, language: draft.language, max_segments: draft.max_segments, double_coding: draft.double_coding, hide_source: draft.hide_source, preset: draft.preset });
 
   let timer = null, turn = 0;
   function estimateSoon() { clearTimeout(timer); timer = setTimeout(estimate, 350); }
@@ -100,7 +101,7 @@ export function compose(host) {
     block(t("compose.context"), t("compose.context_help"), field(t("compose.notes"), bind("context_notes", h("textarea", { rows: 5, maxlength: 12000 }))), encyclopedia()),
     block(t("compose.reference"), t("compose.reference_help"), reference),
     block(t("compose.hypothesis"), t("compose.hypothesis_help"), field(t("compose.hypothesis_label"), hypothesis)),
-    block(t("compose.reading"), null, h("div", { class: "form" }, field(t("compose.max_segments"), segments, { help: t("compose.max_segments_help") })), h("label", { class: "check" }, twice, h("span", {}, t("compose.double"), h("small", {}, t("compose.double_help")))), cost),
+    block(t("compose.reading"), null, h("div", { class: "form" }, field(t("compose.max_segments"), segments, { help: t("compose.max_segments_help") })), h("label", { class: "check" }, twice, h("span", {}, t("compose.double"), h("small", {}, t("compose.double_help")))), h("label", { class: "check" }, unnamed, h("span", {}, t("compose.unnamed"), h("small", {}, t("compose.unnamed_help")))), cost),
     preset ? block(t("compose.model"), null, field(t("compose.model_label"), preset), consent, h("p", { class: "actions" }, submit), h("p", { class: "help" }, t("compose.or_claude"), " ", prepare))
       : block(t("compose.no_model"), t("compose.no_model_help"), h("div", { class: "ways" }, h("div", {}, h("h3", {}, t("compose.with_claude")), h("p", {}, t("compose.with_claude_help")), h("p", { class: "actions" }, prepare, link(t("compose.how_connect"), "#/connections"))), h("div", {}, h("h3", {}, t("compose.with_key")), h("p", {}, t("compose.with_key_help")), h("p", {}, link(t("compose.open_settings"), "/")))))));
   drawChosen();
