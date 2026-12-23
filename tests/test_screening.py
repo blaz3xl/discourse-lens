@@ -135,7 +135,8 @@ def test_a_revised_model_screen_is_nobodys_judgement(project):
     screenings.save(mine, _answers(1, abstraction={"score": 0, "quote": ""}))
     model = screenings.create(revision, rater="modelo", mode="api", language="es")
     screenings.save(model, _answers())
-    assert screenings.agreement()["raters"] == ["Ana", "modelo"]
+    agreement = screenings.agreement()
+    assert agreement is not None and agreement["raters"] == ["Ana", "modelo"]
     assert screenings.save(model, _answers(), by_person=True)["mode"] == "api"
     assert screenings.save(model, _answers(groups={"score": 1, "quote": "Los extranjeros viven de las ayudas"}), by_person=True)["mode"] == "revised"
     assert screenings.agreement() is None
@@ -148,7 +149,8 @@ def test_the_last_screen_of_a_rater_counts(project):
     screenings.save(first, _answers(2))
     for rater in ("Ana", "Luis"):
         screenings.save(screenings.create(revision, rater=rater, mode="person", language="es"), _answers())
-    assert screenings.agreement()["mean_gap"] == 0
+    agreement = screenings.agreement()
+    assert agreement is not None and agreement["mean_gap"] == 0
 
 
 def test_long_texts_show_a_regular_sample(project):
