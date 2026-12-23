@@ -36,9 +36,9 @@
  },
  "text_test": {
   "name": "Mann-Whitney by text",
-  "formula": "U on the relative frequency in each text, adjusted p (Benjamini-Hochberg)",
+  "formula": "U on the relative frequency in each text; p exact with few texts and adjusted for the number of comparisons (Benjamini-Hochberg for keywords, Holm for features)",
   "reads": "The difference holds from text to text, not only in a few.",
-  "caution": "It needs at least three texts per group; with few texts the smallest possible p is high.",
+  "caution": "It needs at least three texts per group. With three against three, p cannot go below 0.10, and with four against four, below 0.029. The more words are compared, the more texts are needed.",
   "source": "Lijffijt et al. (2016)"
  },
  "log_dice": {
@@ -117,6 +117,13 @@
   "reads": "A residual above 2 or below −2: that cell departs from what was expected.",
   "caution": "It requires sufficient expected frequencies (Cochran's rule) and independent units.",
   "source": "Agresti (2013)"
+ },
+ "cramers_v": {
+  "name": "Cramér's V",
+  "formula": "√(χ² / N) on a table of texts by “is the feature” and “is not”",
+  "reads": "How much the texts differ in a feature: 0, not at all; 1, completely. It serves to rank the features.",
+  "caution": "It describes and proves nothing. The words of one text depend on each other, so a p value would give too many false alarms.",
+  "source": "Agresti (2013); Winter and Grice (2021)"
  },
  "odds_ratio": {
   "name": "Odds ratio",

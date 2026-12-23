@@ -206,9 +206,9 @@ def build_server(
         return _table(shown, ["actor", "mentions", "active", "affected", "activation", "verbs", "modifiers"]) if shown else say("no_results")
 
     @tool()
-    def compare_groups(groups: dict[str, list[str]], query: str) -> str:
+    def compare_groups(groups: dict[str, list[str]], query: str = "") -> str:
         with opened() as w:
-            found = w.lab("compare", None, groups=groups, query=query)
+            found = w.lab("compare", None, groups=groups, query=query) if query.strip() else w.lab("features", None, groups=groups)
         return json.dumps(found, ensure_ascii=False, indent=1)[:PART_CHARS] + "\n" + reading(found.get("methods", ()))
 
     @tool()

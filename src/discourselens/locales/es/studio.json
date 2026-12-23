@@ -992,7 +992,8 @@
    "usual": "Dan los valores habituales. Con 20 o más se calcula el intervalo; con 120, es sólido.",
    "focus": "Nombres separados por comas, por ejemplo: migrantes, jóvenes. Si lo dejas vacío, se buscan los grupos que nombra el texto.",
    "quotations": "Lo que va entre comillas suele ser de otra persona.",
-   "axis": "En palabras se ve cuánto hay que leer. La posición permite comparar textos de distinta longitud."
+   "axis": "En palabras se ve cuánto hay que leer. La posición permite comparar textos de distinta longitud.",
+   "features_groups": "Opcional. Con dos grupos se comprueba, texto a texto, qué rasgos los distinguen."
   },
   "axis": {
    "words": "Palabras desde el comienzo",
@@ -1169,7 +1170,13 @@
    "name": "Rasgos del discurso",
    "does": "En qué rasgos se diferencian los textos: pasivas, modales, negación, evaluación.",
    "table": "Rasgos por mil palabras",
-   "star": "El asterisco avisa de casillas con pocos casos: ahí la prueba no es fiable."
+   "star": "El asterisco avisa de casillas con pocos casos: ahí la cifra es poco segura.",
+   "described": "La V de Cramér dice cuánto se diferencian los textos en cada rasgo: 0, nada; 1, del todo. No lleva valor p porque las palabras de un mismo texto dependen unas de otras, y la prueba daría demasiadas falsas alarmas. Para comprobar una diferencia, reparte los textos en dos grupos.",
+   "by_group": "Media de cada grupo por mil palabras",
+   "firm": "Al comparar texto a texto, {n} rasgos distinguen a los grupos (p ajustada menor de 0,05).",
+   "loose": "Al comparar texto a texto, ningún rasgo distingue a los grupos con firmeza (p ajustada de 0,05 o más).",
+   "cannot": "Al comparar texto a texto, ningún rasgo distingue a los grupos con firmeza. Con tan pocos textos, un rasgo solo no podría: {texts} frente a {reference} no bastan para {candidates} rasgos.",
+   "few": "Hacen falta al menos tres textos por grupo para comprobar las diferencias. Las medias solo describen estos textos."
   },
   "stylometry": {
    "name": "Estilo",

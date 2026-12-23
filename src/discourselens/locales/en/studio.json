@@ -992,7 +992,8 @@
    "usual": "They give the usual values. With 20 or more the range is calculated; with 120 it is solid.",
    "focus": "Names separated by commas, for example: migrants, young people. If left empty, the groups named in the text are used.",
    "quotations": "What is in quotation marks usually belongs to someone else.",
-   "axis": "Words show how much has to be read. Position lets you compare texts of different length."
+   "axis": "Words show how much has to be read. Position lets you compare texts of different length.",
+   "features_groups": "Optional. With two groups, each feature is tested text by text to see which ones set them apart."
   },
   "axis": {
    "words": "Words from the start",
@@ -1169,7 +1170,13 @@
    "name": "Discourse features",
    "does": "In which features the texts differ: passives, modals, negation, evaluation.",
    "table": "Features per thousand words",
-   "star": "The asterisk warns of cells with few cases: the test is not reliable there."
+   "star": "The asterisk warns of cells with few cases: the figure is not very safe there.",
+   "described": "Cramér’s V says how much the texts differ in each feature: 0, not at all; 1, completely. It has no p value because the words of one text depend on each other, and the test would give too many false alarms. To test a difference, divide the texts into two groups.",
+   "by_group": "Mean of each group per thousand words",
+   "firm": "When texts are compared one by one, {n} features set the groups apart (adjusted p below 0.05).",
+   "loose": "When texts are compared one by one, no feature firmly sets the groups apart (adjusted p of 0.05 or more).",
+   "cannot": "When texts are compared one by one, no feature firmly sets the groups apart. With so few texts, no single feature could: {texts} against {reference} are not enough for {candidates} features.",
+   "few": "At least three texts per group are needed to test the differences. The means only describe these texts."
   },
   "stylometry": {
    "name": "Style",

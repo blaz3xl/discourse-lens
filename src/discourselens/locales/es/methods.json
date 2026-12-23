@@ -36,9 +36,9 @@
  },
  "text_test": {
   "name": "Mann-Whitney por texto",
-  "formula": "U sobre la frecuencia relativa de cada texto, p ajustada (Benjamini-Hochberg)",
+  "formula": "U sobre la frecuencia relativa de cada texto; p exacta con pocos textos y ajustada al número de comparaciones (Benjamini-Hochberg en palabras clave, Holm en rasgos)",
   "reads": "La diferencia se mantiene de texto en texto, no solo en unos pocos.",
-  "caution": "Necesita al menos tres textos por grupo; con pocos textos la p mínima posible es alta.",
+  "caution": "Necesita al menos tres textos por grupo. Con tres frente a tres la p no baja de 0,10, y con cuatro frente a cuatro, de 0,029. Cuantas más palabras se comparan, más textos hacen falta.",
   "source": "Lijffijt et al. (2016)"
  },
  "log_dice": {
@@ -117,6 +117,13 @@
   "reads": "Residuo mayor que 2 o menor que −2: esa casilla se aparta de lo esperado.",
   "caution": "Exige frecuencias esperadas suficientes (regla de Cochran) y unidades independientes.",
   "source": "Agresti (2013)"
+ },
+ "cramers_v": {
+  "name": "V de Cramér",
+  "formula": "√(χ² / N) con una tabla de textos por «es el rasgo» y «no lo es»",
+  "reads": "Cuánto se diferencian los textos en un rasgo: 0, nada; 1, del todo. Sirve para ordenar los rasgos.",
+  "caution": "Describe, no prueba nada. Las palabras de un mismo texto dependen unas de otras, así que un valor p daría demasiadas falsas alarmas.",
+  "source": "Agresti (2013); Winter y Grice (2021)"
  },
  "odds_ratio": {
   "name": "Odds ratio",

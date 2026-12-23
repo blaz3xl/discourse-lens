@@ -293,6 +293,11 @@ def keyness(
             "text_test": by_text, "methods": ["log_ratio", "g2", "bic", "log_odds", *(["text_test"] if by_text else [])]}
 
 
+def _least(left: int, right: int, comparisons: int = 1) -> float:
+    """The smallest adjusted p within reach of a single difference: above .05, nothing could have come out firm on its own."""
+    return round(min(1.0, comparisons * stats.least_p(left, right)), 4)
+
+
 def _keyness_general(
     target: Sequence[AnnotatedText], *, pos: Sequence[str] | None, content_only: bool, minimum: int, limit: int,
 ) -> dict[str, Any]:
@@ -577,28 +582,43 @@ FEATURES: dict[str, tuple[str, str]] = {
 }
 
 
-def feature_table(texts: Sequence[AnnotatedText]) -> dict[str, Any]:
-    """Discourse features per thousand words, comparable across texts."""
-    _require(texts)
-    rows = []
-    for text in texts:
-        found = Counter((m.layer, m.type) for m in discourse_marks(text))
-        size = len(text.words)
-        rows.append({"document": _label(text), "revision_id": text.revision_id, "tokens": size,
-                     "counts": {name: found[key] for name, key in FEATURES.items()},
-                     "rates": {name: round(1000 * found[key] / size, 2) if size else 0 for name, key in FEATURES.items()}})
-    tests = {}
+def feature_table(groups: Mapping[str, Sequence[AnnotatedText]]) -> dict[str, Any]:
+    """Discourse features per thousand words, comparable across texts.
+
+    How much the texts differ is described, never tested, because the words of a text depend on
+    each other. Two groups of texts are tested, with one value per text.
+    """
+    rows, rates = [], {}
+    for group, texts in groups.items():
+        _require(texts)
+        rates[group] = {name: [] for name in FEATURES}
+        for text in texts:
+            found = Counter((m.layer, m.type) for m in discourse_marks(text))
+            size = len(text.words)
+            counts = {name: found[key] for name, key in FEATURES.items()}
+            for name, n in counts.items():
+                rates[group][name].append(1000 * n / size if size else 0.0)
+            rows.append({"document": _label(text), "revision_id": text.revision_id, "group": group, "tokens": size, "counts": counts,
+                         "rates": {name: round(rates[group][name][-1], 2) for name in FEATURES}})
+    differences = {}
     if len(rows) >= 2:
         for name in FEATURES:
-            table = [[r["counts"][name], r["tokens"] - r["counts"][name]] for r in rows if r["tokens"]]
-            result: dict[str, Any] = stats.chi_square(table)
-            tests[name] = {"chi2": round(float(result["statistic"]), 2), "p": float(result["p"]),
-                           "cramers_v": round(float(result["cramers_v"]), 3), "valid": result["valid"]}
-        for name, adjusted in zip(tests, stats.holm([t["p"] for t in tests.values()]), strict=True):
-            tests[name]["p_adjusted"] = round(adjusted, 5)
-            tests[name]["p"] = round(tests[name]["p"], 5)
-    return {"rows": rows, "features": list(FEATURES), "tests": tests, "methods": ["chi2"],
-            "parsed": all(t.parsed for t in texts)}
+            table: dict[str, Any] = stats.chi_square([[r["counts"][name], r["tokens"] - r["counts"][name]] for r in rows if r["tokens"]])
+            differences[name] = {"cramers_v": round(float(table["cramers_v"]), 3), "valid": table["valid"]}
+    result: dict[str, Any] = {"features": list(FEATURES), "groups": [], "differences": differences, "methods": ["cramers_v"],
+                              "parsed": all(t.parsed for texts in groups.values() for t in texts)}
+    if len(groups) > 1:
+        result["groups"] = [{"group": group, "texts": len(texts), "means": {name: round(sum(v) / len(v), 2) for name, v in rates[group].items()}}
+                            for group, texts in groups.items()]
+    if len(groups) == 2 and min(len(texts) for texts in groups.values()) >= 3:
+        left, right = rates.values()
+        tests = {name: stats.mann_whitney(left[name], right[name]) for name in FEATURES}
+        adjusted = stats.holm([t["p"] for t in tests.values()])
+        result["text_test"] = {"least": _least(*(len(texts) for texts in groups.values()), len(FEATURES)),
+                               "features": {name: {"p": round(t["p"], 4), "p_adjusted": round(p, 4), "cliffs_delta": round(t["cliffs_delta"], 2)}
+                                            for (name, t), p in zip(tests.items(), adjusted, strict=True)}}
+        result["methods"].append("text_test")
+    return result | {"rows": rows}
 
 
 def stylometry(texts: Sequence[AnnotatedText], *, words: int = 150) -> dict[str, Any]:

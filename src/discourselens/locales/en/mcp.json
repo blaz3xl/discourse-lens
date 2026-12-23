@@ -39,7 +39,7 @@
   ],
   "compare_groups": [
    "Compare groups of texts",
-   "Frequency of a search in two or more groups, text by text, with a statistical test and effect size. groups: {\"press A\": [documents], \"press B\": [documents]}."
+   "Frequency of a search in two or more groups, text by text, with a statistical test and effect size. Without query it compares the discourse features. groups: {\"press A\": [documents], \"press B\": [documents]}. least is the lowest p that so few texts allow: above 0.05, the test could not come out solid."
   ],
   "describe_texts": [
    "Describe the texts",

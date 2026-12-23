@@ -39,7 +39,7 @@
   ],
   "compare_groups": [
    "Comparar grupos de textos",
-   "Frecuencia de una búsqueda en dos o más grupos, texto a texto, con prueba estadística y tamaño del efecto. groups: {\"prensa A\": [documentos], \"prensa B\": [documentos]}."
+   "Frecuencia de una búsqueda en dos o más grupos, texto a texto, con prueba estadística y tamaño del efecto. Sin query compara los rasgos discursivos. groups: {\"prensa A\": [documentos], \"prensa B\": [documentos]}. least es la p más baja que permiten tan pocos textos: si pasa de 0,05, la prueba no podía salir firme."
   ],
   "describe_texts": [
    "Describir los textos",

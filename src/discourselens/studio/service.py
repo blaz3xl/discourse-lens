@@ -204,8 +204,8 @@ class Workspace:
     def _lab_compare(self, documents, groups, query):
         return corpus_lab.compare_query(self.groups(groups), query)
 
-    def _lab_features(self, documents):
-        return corpus_lab.feature_table(self.texts(documents))
+    def _lab_features(self, documents, groups=None):
+        return corpus_lab.feature_table(self.groups(groups) if groups else {"": self.texts(documents)})
 
     def _lab_stylometry(self, documents, **options):
         return corpus_lab.stylometry(self.texts(documents), **options)

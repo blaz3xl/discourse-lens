@@ -46,6 +46,8 @@ const groupsOf = (values) => {
 const inside = (context, found) => { const ids = new Set(context.documents()); return Object.fromEntries(Object.entries(found).map(([name, members]) => [name, members.filter((id) => ids.has(id))]).filter(([, members]) => members.length)); };
 /** The groups when there are two or more; without them, the chosen texts go together. */
 const grouped = (values, context) => { const found = inside(context, groupsOf(values)); return Object.keys(found).length > 1 ? { groups: found } : {}; };
+/** What a test with one value per text allows one to say: it holds, it does not, or with so few texts nothing could. */
+const verdict = (tool, firm, least, values = {}) => t(`tool.${tool}.${firm ? "firm" : least < 0.05 ? "loose" : "cannot"}`, values);
 const named = (rows) => {
   const kept = rows.filter((r) => r.query.trim());
   if (!kept.length) throw new Error(t("lab.need_query"));
@@ -214,14 +216,19 @@ export const TOOLS = {
     show: showMarkers,
   },
   features: {
-    group: "compare", auto: true,
+    group: "compare", auto: true, fields: [{ key: "groups", kind: "groups", default: { names: [], of: {} }, optional: true, help: "features_groups" }], build: grouped,
     show(r) {
-      const names = r.features.map((name) => ({ name, layer: name === "reported" || name === "reporting_verb" ? "evidentiality" : null }));
-      const top = Object.fromEntries(r.features.map((name) => [name, Math.max(...r.rows.map((x) => x.rates[name]), 0.0001)]));
-      return [!r.parsed && h("p", { class: "notice" }, t("reading.not_parsed")), table({ caption: t("tool.features.table"), name: "features", limit: 30, rows: names, sort: r.rows.length > 1 ? [r.rows.length + 1, "descending"] : [1, "descending"], columns: [col("feature", ({ name }) => capital(code("marks", name))),
-        ...r.rows.map((x) => ({ label: x.document, value: ({ name }) => x.rates[name], number: true, show: ({ name }) => meter(x.rates[name], top[name]) })),
-        r.rows.length > 1 && col("cramers_v", ({ name }) => r.tests[name].cramers_v, { number: true, show: ({ name }) => (r.tests[name].valid ? num(r.tests[name].cramers_v, 3, 3) : `${num(r.tests[name].cramers_v, 3, 3)} *`) }), r.rows.length > 1 && col("p_adjusted", ({ name }) => r.tests[name].p_adjusted, { number: true, show: ({ name }) => pvalue(r.tests[name].p_adjusted) })] }),
-        r.rows.length > 1 && h("p", { class: "help measure" }, t("tool.features.star"))];
+      const names = r.features.map((name) => ({ name }));
+      const feature = col("feature", ({ name }) => capital(code("marks", name)));
+      const rates = (of) => { const top = Object.fromEntries(r.features.map((name) => [name, Math.max(...of.map((x) => x[name]), 0.0001)])); return of.map((x) => ({ value: ({ name }) => x[name], number: true, show: ({ name }) => meter(x[name], top[name]) })); };
+      const several = r.rows.length > 1, test = r.text_test?.features;
+      const firm = test && Object.values(test).filter((x) => x.p_adjusted < 0.05).length;
+      return [!r.parsed && h("p", { class: "notice" }, t("reading.not_parsed")),
+        r.groups.length === 2 && (test ? summary(verdict("features", firm, r.text_test.least, { n: num(firm), texts: num(r.groups[0].texts), reference: num(r.groups[1].texts), candidates: num(r.features.length) })) : h("p", { class: "notice" }, t("tool.features.few"))),
+        r.groups.length > 1 && table({ caption: t("tool.features.by_group"), name: "features-by-group", limit: 30, rows: names, sort: [test ? 4 : 1, test ? "ascending" : "descending"], columns: [feature, ...rates(r.groups.map((g) => g.means)).map((column, i) => ({ ...column, label: r.groups[i].group })), test && col("cliff", ({ name }) => test[name].cliffs_delta, { number: true, show: ({ name }) => signed(test[name].cliffs_delta) }), test && col("p_adjusted", ({ name }) => test[name].p_adjusted, { number: true, show: ({ name }) => pvalue(test[name].p_adjusted) })] }),
+        table({ caption: t("tool.features.table"), name: "features", limit: 30, rows: names, sort: [several ? r.rows.length + 1 : 1, "descending"], columns: [feature, ...rates(r.rows.map((x) => x.rates)).map((column, i) => ({ ...column, label: r.rows[i].document })),
+          several && col("cramers_v", ({ name }) => r.differences[name].cramers_v, { number: true, show: ({ name }) => `${fixed(r.differences[name].cramers_v, 3)}${r.differences[name].valid ? "" : " *"}` })] }),
+        several && h("p", { class: "help measure" }, t("tool.features.star"), " ", t("tool.features.described"))];
     },
   },
   stylometry: {
