@@ -18,6 +18,7 @@ from discourselens.cda.quality import check_findings, check_manipulation
 from discourselens.cda.report import render
 from discourselens.cda.runner import ProviderCompletion, StudyRunner, parse_json
 from discourselens.cda.tables import coding_consistency
+from discourselens.errors import ModelProviderError, ModelResponseError
 from discourselens.linguistics.annotate import annotate_text
 from discourselens.locales import LocalizedError
 from discourselens.models import CredentialReference, ModelPreset
@@ -33,6 +34,9 @@ PARAGRAPHS = [
     "Si defendemos lo nuestro, el barrio volverá a ser lo que fue."),
 ]
 TEXT = "\n\n".join(PARAGRAPHS * 6)
+RECIPE = ("Pele las patatas y córtelas en láminas finas. Caliente el aceite a fuego medio en una sartén honda. "
+          "Fría las patatas con la cebolla durante veinte minutos. Bata seis huevos con una pizca de sal. "
+          "Mezcle los huevos con las patatas escurridas. Cuaje la tortilla por los dos lados y sírvala templada.")
 
 
 @pytest.fixture
@@ -148,6 +152,40 @@ class Analyst:
 
     def _hypothesis(self, task):
         return {"verdict": "partly", "text": "Se sostiene en parte.", "evidence": self._ids(task)[:2]}
+
+
+class Cook(Analyst):
+    """Reads a text without sides, interests or beliefs, and says so."""
+
+    def _context(self, task):
+        context = super()._context(task)
+        return context | {"power": context["power"] | {"groups": [], "orientation": "unclear", "why": "No hay grupos enfrentados."}}
+
+    def _segment(self, task):
+        return {"macro": "Cómo se hace una tortilla", "function": "da los pasos", "propositions": [
+            _proposition(s, i) | {"act": "recommendation", "actors": [], "category": "none", "square": "none", "issue": "", "devices": [], "topos": None}
+            for i, s in enumerate(_sentences(task))]}
+
+    def _consolidation(self, task):
+        return {"actors": [], "issues": []}
+
+    def _findings(self, task):
+        ids = self._ids(task)
+        return {"macroproposition": "Una tortilla se hace en seis pasos", "topics": ["cocina"],
+                "derivation": [{"evidence": ids, "rule": "construct", "result": "los pasos forman una receta"}], "findings": [
+            {"title": "Órdenes sin autoridad", "level": "pragmatics", "claim": "El imperativo guía a quien cocina y no le manda", "evidence": ids[:2],
+             "form": "imperativos en cada frase", "relation": f"Se apoya en la medida exacta de [{ids[3]}].", "model": "Quien lee se imagina dando cada paso.",
+             "society": "No se puede establecer: no hay grupos que ganen o pierdan.", "alternative": "«Se pelan las patatas» contaría el proceso.",
+             "rival": "Es lo habitual en el género."}]}
+
+    def _ideology(self, task):
+        return {"schema": [], "square": [], "attitudes": [], "ideologies": [], "no_ideology": "Solo explica cómo se cocina un plato."}
+
+    def _silences(self, task):
+        return {"silences": [], "unexpected": []}
+
+    def _essay(self, task):
+        return {"text": "\n\n".join(super()._essay(task)["text"].split("\n\n")[:3])}
 
 
 def _complete(engine, study, analyst, limit=80):
@@ -294,6 +332,30 @@ def test_weak_findings_are_returned_and_unknown_evidence_is_removed(project, rev
     assert "P99.9" in " ".join(first["problems"])
     assert engine.submit(study, "findings", weak)["accepted"]
     assert len(engine.stage(study, "findings")["findings"]) == 5
+
+
+def test_a_recipe_ends_without_ideology_and_without_defects(project, revision):
+    engine = StudyEngine(project)
+    project.import_text("receta.txt", RECIPE)
+    short = project.db.execute("SELECT id FROM document_revisions WHERE id<>?", (revision,)).fetchone()["id"]
+    study = engine.create("Tortilla", [short], StudyConfig(), mode="host")
+    cook = Cook()
+    # What is asked for follows the length: six propositions here.
+    assert "hallazgos, de 2 a 3; niveles distintos, al menos 1; temas, hasta 2." in _until(engine, study, cook, "findings").material
+    assert "silencios, hasta 2; observaciones inesperadas, hasta 1." in _until(engine, study, cook, "silences").material
+    assert "Entre 110 y 180 palabras." in _until(engine, study, cook, "essay").material
+    _complete(engine, study, cook)
+    assert not [p for name in ("context", "findings", "ideology", *(f"essay:{key}" for key, *_ in SECTIONS)) for p in engine.stage(study, name)["problems"]]
+    markdown = render(engine, study, "md").decode()
+    assert "no se puede establecer ninguna ideología. Solo explica cómo se cocina un plato." in markdown
+    assert "Defectos que la revisión automática señaló" not in markdown
+    # A long text still has to give more than one finding.
+    long = engine.create("Barrio", [revision], StudyConfig(segment_chars=12_000), mode="host")
+    analyst = Analyst()
+    task = _until(engine, long, analyst, "findings")
+    assert "hallazgos, de 8 a 12;" in task.material
+    answer = analyst.answer(task)
+    assert not engine.submit(long, "findings", answer | {"findings": answer["findings"][:3]})["accepted"]
 
 
 def test_power_is_established_outside_the_text(project, revision):
@@ -697,6 +759,37 @@ def test_the_runner_completes_a_study_in_parallel_and_recovers_from_bad_answers(
     assert engine.study(study)["status"] == "done"
     assert engine.consistency(study) is not None
     assert all(engine.stage(study, f"essay:{key}") for key, *_ in SECTIONS)
+
+
+def test_a_part_that_cannot_be_read_leaves_its_reason(project, monkeypatch):
+    engine = StudyEngine(project)
+    project.import_text("largo.txt", "\n\n".join(PARAGRAPHS * 10))
+    revision = project.db.execute("SELECT id FROM document_revisions").fetchone()["id"]
+    study = engine.create("Barrio", [revision], StudyConfig(segment_chars=1_500), mode="api")
+    analyst, tasks, build = Analyst(), [], engine.task
+    wrong = {"segment:0": ModelResponseError("Gemini blocked the prompt under a safety policy"), "segment:1": "Lo siento, no puedo ayudar con este texto.",
+             "segment:2": ModelProviderError("provider connection failed")}
+
+    def complete(role, prompt):
+        answer = wrong.get(tasks[-1].id)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer or json.dumps(analyst.answer(tasks[-1]), ensure_ascii=False)
+
+    monkeypatch.setattr(engine, "task", lambda *where: tasks.append(build(*where)) or tasks[-1])
+    StudyRunner(engine, complete, parallel=1).run(study)
+    progress = engine.progress(study)
+    assert (engine.study(study)["status"], progress["done"]) == ("done", progress["total"])
+    failed = [s for s in engine.segments(study) if s["status"] == "failed"]
+    assert [s["failure"]["reason"] for s in failed] == ["refusal", "format", "connection"]
+    # The second coding would have had nothing to be compared with.
+    assert [t.id for t in tasks if t.kind == "recode"] == ["recode:3"]
+    markdown = render(engine, study, "md").decode()
+    assert "**: el modelo se negó a responder. Gemini blocked the prompt under a safety policy." in markdown
+    assert "«Lo siento, no puedo ayudar con este texto.»" in markdown
+    # Studies made before do not have the reason.
+    project.db.execute("UPDATE cda_segments SET payload_json=json_remove(payload_json,'$.failure')")
+    assert render(engine, study, "md").decode().count("**: no consta el motivo.") == 3
 
 
 def test_the_report_says_which_model_read_and_how_many_requests_it_took(project, revision, monkeypatch):

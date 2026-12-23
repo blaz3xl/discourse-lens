@@ -45,14 +45,15 @@ if TYPE_CHECKING:
     from ..project import Project
 
 INSTRUCTIONS = ("role", "context", "coding", "consolidation", "findings", "ideology", "silences", "challenge", "essay", "hypothesis", "screening")
-# key, minimum words, minimum passages, levels of the findings it develops
-SECTIONS: tuple[tuple[str, int, int, tuple[str, ...]], ...] = (
-    ("planteamiento", 320, 3, ("macrostructure", "superstructure")),
-    ("actores", 480, 6, ("actors", "syntax")),
-    ("estrategias", 560, 8, ("lexicon", "semantics", "rhetoric", "argumentation", "pragmatics")),
-    ("ideologia", 520, 6, ()),
-    ("cierre", 320, 2, ()),
+# key, words asked for in a long text, minimum passages, levels of the findings it develops
+SECTIONS: tuple[tuple[str, tuple[int, int], int, tuple[str, ...]], ...] = (
+    ("planteamiento", (450, 700), 3, ("macrostructure", "superstructure")),
+    ("actores", (650, 950), 6, ("actors", "syntax")),
+    ("estrategias", (750, 1_100), 8, ("lexicon", "semantics", "rhetoric", "argumentation", "pragmatics")),
+    ("ideologia", (700, 1_000), 6, ()),
+    ("cierre", (450, 700), 2, ()),
 )
+_ENOUGH = 0.7  # of the words asked for: only what falls well short comes back
 SYNTHESIS = ("consolidation", "findings", "ideology", "silences", "challenge")
 # What the examiner and the writer see of an item besides its statement. Only studies from before the three steps have a function.
 DETAIL = ("definition", "form", "relation", "model", "society", "function", "knowledge", "alternative", "comparison", "means", "circumstances", "goal", "value",
@@ -340,6 +341,10 @@ class StudyEngine:
         wanted = max(2, round(count / 5))
         return sorted({math.floor((i + 0.5) * count / wanted) for i in range(wanted)})
 
+    def _twice(self, segments: Sequence[Mapping[str, Any]], config: StudyConfig) -> list[int]:
+        """What could not be read once has nothing to be compared with."""
+        return [n for n in self._recoded(len(segments), config) if segments[n]["status"] != "failed"]
+
     def pending(self, study_id: str) -> list[str]:
         """Identifiers of the tasks that can be done now; coding tasks can run in parallel."""
         config = StudyConfig.model_validate(self.study(study_id)["config"])
@@ -347,7 +352,7 @@ class StudyEngine:
             return ["context"]
         segments = self.segments(study_id)
         pending = [f"segment:{s['ordinal']}" for s in segments if s["status"] not in {"done", "failed"}]
-        pending += [f"recode:{n}" for n in self._recoded(len(segments), config) if self.stage(study_id, f"recode:{n}") is None]
+        pending += [f"recode:{n}" for n in self._twice(segments, config) if self.stage(study_id, f"recode:{n}") is None]
         if pending:
             return pending
         for name in SYNTHESIS:
@@ -363,7 +368,7 @@ class StudyEngine:
     def progress(self, study_id: str) -> dict[str, Any]:
         config = StudyConfig.model_validate(self.study(study_id)["config"])
         segments = self.segments(study_id)
-        recoded = self._recoded(len(segments), config)
+        recoded = self._twice(segments, config)
         stages = ["context", *SYNTHESIS, *(f"essay:{k}" for k, *_ in SECTIONS), *(["hypothesis"] if config.hypothesis.strip() else [])]
         done = [name for name in stages if self.stage(study_id, name) is not None]
         read = sum(s["status"] in {"done", "failed"} for s in segments)
@@ -395,6 +400,9 @@ class StudyEngine:
 
     def document_name(self, revision_id: str) -> str:
         return annotate_revision(self.project, revision_id).name
+
+    def location(self, segment: Mapping[str, Any]) -> str:
+        return annotate_revision(self.project, segment["revision_id"]).location(segment["start"])
 
     def role(self, study_id: str) -> str:
         return self.instruction("role", self.study(study_id)["config"]["language"])[1]
@@ -450,6 +458,11 @@ class StudyEngine:
         words = re.findall(r"\w+", speaker["who"]) + re.findall(r"\w+", speaker["roles"])[1:]
         names = {w for w in words if w[0].isupper() and (len(w) > 2 or w.isupper())}
         return not names.isdisjoint(re.findall(r"\w+", value))
+
+    def _extent(self, study_id: str, say: _Say, kind: str, **most: int) -> str:
+        """How much to give in a text of this length. Asking a page for as much as a book fills it with what is not there."""
+        share = quality.share(len(self.propositions(study_id)))
+        return say.block("extent", text(say.language, f"cda.extent.{kind}", **{k: max(1, round(n * share)) for k, n in most.items()}))
 
     def _situation(self, study_id: str, say: _Say) -> str:
         return say.block("context", json.dumps(self.stage(study_id, "context"), ensure_ascii=False))
@@ -540,14 +553,15 @@ class StudyEngine:
 
     def _build_findings(self, study: Mapping[str, Any], config: StudyConfig, _: str) -> str:
         say = _Say(config.language)
-        return "\n\n".join([*self._overview(study, config), say.block("propositions", self._digest(study["id"], config.language))])
+        return "\n\n".join([*self._overview(study, config), say.block("propositions", self._digest(study["id"], config.language)),
+                            self._extent(study["id"], say, "findings", low=8, high=12, levels=3, topics=8)])
 
     def _build_ideology(self, study: Mapping[str, Any], config: StudyConfig, _: str) -> str:
         say = _Say(config.language)
         findings = self.stage(study["id"], "findings")
         listing = "\n".join(f"F{i}. {f['claim']} [{', '.join(f['evidence'])}]" for i, f in enumerate(findings["findings"], 1))
         return "\n\n".join([*self._overview(study, config), say.block("findings", listing),
-                            say.block("propositions", self._digest(study["id"], config.language))])
+                            say.block("propositions", self._digest(study["id"], config.language)), self._extent(study["id"], say, "ideology", arguments=6)])
 
     def _build_silences(self, study: Mapping[str, Any], config: StudyConfig, _: str) -> str:
         say = _Say(config.language)
@@ -555,7 +569,7 @@ class StudyEngine:
         summary = "\n".join([*(f"- {a['issue']}: {a['content']}" for a in ideology["attitudes"]),
                              *(f"- {a['claim']} ← {a['circumstances']}; {a['warrant']}" for a in ideology["arguments"])])
         return "\n\n".join([*self._overview(study, config), say.block("ideology", summary),
-                            say.block("propositions", self._digest(study["id"], config.language))])
+                            say.block("propositions", self._digest(study["id"], config.language)), self._extent(study["id"], say, "silences", silences=8, unexpected=5)])
 
     def items(self, study_id: str) -> list[dict[str, Any]]:
         """Everything the examiner has to judge, with a short identifier."""
@@ -617,10 +631,12 @@ class StudyEngine:
     def _build_essay(self, study: Mapping[str, Any], config: StudyConfig, detail: str) -> str:
         say = _Say(config.language)
         study_id = study["id"]
-        levels = next(levels for key, _, _, levels in SECTIONS if key == detail)
+        words, levels = next((words, levels) for key, words, _, levels in SECTIONS if key == detail)
+        share = quality.share(len(self.propositions(study_id)))
+        low, high = (round(n * share / 10) * 10 for n in words)
         approved = self.approved(study_id)
         findings = [i for i in approved if i["kind"] == "finding" and (i["level"] in levels or not levels)]
-        parts = [f"## {say('section')}: {text(config.language, f'cda.section.{detail}')}\n\n{text(config.language, f'cda.guide.{detail}')}"]
+        parts = [f"## {say('section')}: {text(config.language, f'cda.section.{detail}')}\n\n{text(config.language, f'cda.guide.{detail}', low=low, high=high)}"]
         overview = self.stage(study_id, "findings")
         parts.append(self._situation(study_id, say))
         if config.question.strip():
@@ -854,8 +870,9 @@ class StudyEngine:
         body = section.text.strip()
         manipulation = section.manipulation.model_dump() if section.manipulation and quality.names_manipulation(body, config.language) else None
         propositions = self.propositions(study_id)
-        minimum_words, minimum_citations = next((w, c) for key, w, c, _ in SECTIONS if key == detail)
-        available = min(minimum_citations, max(1, len(propositions) // 6))
+        (low, _), minimum_citations = next((words, c) for key, words, c, _ in SECTIONS if key == detail)
+        minimum_words = round(low * quality.share(len(propositions)) * _ENOUGH)
+        available = min(minimum_citations, len(propositions), max(1, len(propositions) // 6))
         numbers = quality.allowed_numbers(
             self.tables_text(study_id), json.dumps(self.stage(study_id, "context"), ensure_ascii=False),
             " ".join(p["quote"] for p in propositions), config.context_notes, config.question)
@@ -874,17 +891,19 @@ class StudyEngine:
         self.save_stage(study_id, "hypothesis", payload)
         return [], True
 
-    def fail_segment(self, study_id: str, ordinal: int) -> None:
-        """Give up on one segment after repeated errors; the report counts it as unread."""
+    def fail_segment(self, study_id: str, ordinal: int, reason: str, detail: str) -> None:
+        """Give up on one segment after repeated errors; the report says that it was not read, and why."""
+        failure = json.dumps({"reason": reason, "detail": detail[:400]}, ensure_ascii=False)
         with self.db:
-            self.db.execute("UPDATE cda_segments SET status='failed' WHERE study_id=? AND ordinal=?", (study_id, ordinal))
+            self.db.execute("UPDATE cda_segments SET status='failed',payload_json=json_set(payload_json,'$.failure',json(?)) WHERE study_id=? AND ordinal=?",
+                            (failure, study_id, ordinal))
 
     def consistency(self, study_id: str) -> dict[str, Any] | None:
         study = self.study(study_id)
         config = StudyConfig.model_validate(study["config"])
         propositions = self.propositions(study_id, rejected=True)
         pairs = []
-        for ordinal in self._recoded(len(self.segments(study_id)), config):
+        for ordinal in self._twice(self.segments(study_id), config):
             second = self.stage(study_id, f"recode:{ordinal}")
             if second is not None:
                 pairs.append(([p | p.get("original", {}) for p in propositions if p["segment"] == ordinal], second))

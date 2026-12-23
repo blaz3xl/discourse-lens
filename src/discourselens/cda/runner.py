@@ -10,7 +10,7 @@ from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Any
 
-from ..errors import DocumentError, ModelProviderError
+from ..errors import DocumentError, ModelProviderError, ModelResponseError
 from ..locales import LocalizedError, text
 from .engine import StudyEngine, Task
 
@@ -18,6 +18,7 @@ from .engine import StudyEngine, Task
 Complete = Callable[[str, str], str]
 MAX_PARALLEL = 4
 _MAX_TOKENS = 16_000
+_REFUSED = re.compile(r"refused (?:to complete|the request)|safety policy|filtered the response")
 
 
 def parse_json(answer: str) -> dict[str, Any]:
@@ -38,6 +39,14 @@ def parse_json(answer: str) -> dict[str, Any]:
     if best is None:
         raise LocalizedError("run.no_json")
     return best
+
+
+def _reason(error: Exception) -> str:
+    """Why there is no answer. Refusals fall on the harshest passages, so the gap that they leave is not random."""
+    if isinstance(error, ModelResponseError) and _REFUSED.search(str(error)):
+        return "refusal"
+    # An answer that came but does not serve, against none at all.
+    return "format" if isinstance(error, (ModelResponseError, LocalizedError)) else "connection"
 
 
 class ProviderCompletion:
@@ -156,7 +165,9 @@ class StudyRunner:
                     feedback[task.id] = (answer, [detail])
                 return
             if task.kind == "segment":
-                self.engine.fail_segment(study_id, int(task.id.partition(":")[2]))
+                # Some models refuse in plain words: what they said tells it from a broken answer.
+                said = f" «{answer.strip()[:200]}»" if answer and "{" not in answer else ""
+                self.engine.fail_segment(study_id, int(task.id.partition(":")[2]), _reason(error), detail + said)
                 return
             self.engine.set_status(study_id, "error", detail[:600])
             raise

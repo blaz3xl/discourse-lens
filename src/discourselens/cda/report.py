@@ -140,6 +140,10 @@ def build(engine: StudyEngine, study_id: str) -> Report:
     read = sum(s["status"] == "done" for s in segments)
     total = config.get("segments_total") or len(segments)
     blocks.append(Block("paragraph", say("coverage", read=read, total=total, percent=round(100 * read / total) if total else 0, n=len(kept))))
+    if unread := [s for s in segments if s["status"] == "failed"]:
+        why = labels(language, "failure")
+        blocks += [Block("paragraph", say("unread")), *(Block("bullet", _joined(
+            f"**{engine.document_name(s['revision_id'])}, {engine.location(s)}**: {why[s.get('failure', {}).get('reason', 'unknown')]}", s.get("failure", {}).get("detail", ""))) for s in unread)]
     modified = {name: followed for name, followed in (engine.stage(study_id, "instructions") or {}).items() if any(followed)}
     titles = {name: engine.instruction(name, language)[0] + (f" ({say('partly')})" if None in followed else "") for name, followed in modified.items()}
     blocks += [Block("heading", say("who"), 3), *(Block("paragraph", p) for p in [

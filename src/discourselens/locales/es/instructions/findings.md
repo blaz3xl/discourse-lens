@@ -1,6 +1,6 @@
 # Hallazgos discursivos
 
-A partir de todas las proposiciones codificadas y de las tablas calculadas, formula entre 8 y 12 hallazgos sobre cómo construye el texto su versión de la realidad. Cubre niveles distintos: macroestructura, actores, agencia, léxico, significado implícito, argumentación, retórica y actos de habla.
+A partir de todas las proposiciones codificadas y de las tablas calculadas, formula hallazgos sobre cómo construye el texto su versión de la realidad. Al final se dice cuántos. Cubre niveles distintos: macroestructura, actores, agencia, léxico, significado implícito, argumentación, retórica y actos de habla.
 
 Un hallazgo es una tesis sobre este texto que podría ser falsa. «El texto usa metáforas» no lo es. «El Estado aparece como obstáculo cuando gobiernan otros y como mano firme cuando gobierna el hablante» sí.
 
@@ -19,4 +19,4 @@ Usa solo cifras de las tablas. Añade:
 - macroproposition: la idea global del documento en una frase.
 - derivation: cómo se llega a ella, para que otra persona pueda repetirlo. Cada paso toma unas proposiciones (evidence), les aplica una regla ({codes:rules}) y da un resultado. No falta ningún segmento.
 - positions: qué ocupa el titular, la entrada y la conclusión, si el texto los tiene, y si el titular dice lo mismo que el resto.
-- topics: de 4 a 8 temas ordenados por peso.
+- topics: los temas, ordenados por peso.

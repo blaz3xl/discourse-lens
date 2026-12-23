@@ -319,6 +319,12 @@
   "tentative": "tentative (.667–.80)",
   "insufficient": "insufficient (< .667): revise the category definitions"
  },
+ "failure": {
+  "refusal": "the model refused to answer",
+  "format": "the answer was of no use",
+  "connection": "the provider could not be reached",
+  "unknown": "the reason was not recorded"
+ },
  "languages": {
   "es": "Spanish",
   "en": "English",

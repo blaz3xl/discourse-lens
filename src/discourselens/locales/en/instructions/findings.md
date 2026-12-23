@@ -1,6 +1,6 @@
 # Discursive findings
 
-From all the coded propositions and the computed tables, formulate between 8 and 12 findings on how the text builds its version of reality. Cover different levels: macrostructure, actors, agency, lexicon, implicit meaning, argumentation, rhetoric and speech acts.
+From all the coded propositions and the computed tables, formulate findings on how the text builds its version of reality. How many is said at the end. Cover different levels: macrostructure, actors, agency, lexicon, implicit meaning, argumentation, rhetoric and speech acts.
 
 A finding is a thesis about this text that could be false. "The text uses metaphors" is not one. "The State appears as an obstacle when others govern and as a firm hand when the speaker governs" is.
 
@@ -19,4 +19,4 @@ Use only figures from the tables. Add:
 - macroproposition: the global idea of the document in one sentence.
 - derivation: how it is reached, so that another person can repeat it. Each step takes some propositions (evidence), applies a rule to them ({codes:rules}) and gives a result. No segment is missing.
 - positions: what takes the headline, the lead and the conclusion, if the text has them, and whether the headline says the same as the rest.
-- topics: 4 to 8 topics ordered by weight.
+- topics: the topics, ordered by weight.

@@ -20,6 +20,7 @@ _BRACKET = re.compile(r"\[[^\]]*P\d+\.\d+[^\]]*\]")
 _QUOTED = re.compile(r"«[^»]*»|“[^”]*”|\"[^\"]*\"")
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)?(?![\w])")
 REPEATED = 3  # propositions with the same code: fewer may be chance
+FULL = 40  # propositions, some two segments, from which everything is asked. A judgement, not a measurement
 
 
 class _Rules(NamedTuple):
@@ -112,6 +113,11 @@ def established(power: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     return [g for g in power["groups"] if g["power"] != "unclear" and g["basis"] != "text"]
 
 
+def share(propositions: int) -> float:
+    """How much of the full extent a text can give: never less than a quarter."""
+    return max(0.25, min(1.0, propositions / FULL))
+
+
 def check_power(power: Mapping[str, Any], *, language: str) -> list[str]:
     if not power["groups"] and not power["why"]:
         return [message(language, "quality.no_power")]
@@ -135,9 +141,10 @@ def check_findings(
     """A finding explains a form in three steps: the other forms, the reader and society. A label takes none."""
     problems = []
     named = re.compile("|".join(rf"(?<!\w){re.escape(name)}(?!\w)" for name in actors) or r"(?!)", re.IGNORECASE)
-    if len(findings) < 5:
-        problems.append(message(language, "quality.few_findings"))
-    if len({f.get("level") for f in findings}) < 3 and len(findings) >= 5:
+    wanted = min(round(5 * share(len(positions))), len(positions) // 3)  # each one takes three propositions
+    if len(findings) < wanted:
+        problems.append(message(language, "quality.few_findings", n=wanted))
+    elif len({f.get("level") for f in findings}) < min(3, wanted):
         problems.append(message(language, "quality.few_levels"))
     for number, finding in enumerate(findings, 1):
         label = f"F{number} ({finding['title']})"

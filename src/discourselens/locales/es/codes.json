@@ -319,6 +319,12 @@
   "tentative": "provisional (0,667–0,80)",
   "insufficient": "insuficiente (< 0,667): revisa las definiciones de las categorías"
  },
+ "failure": {
+  "refusal": "el modelo se negó a responder",
+  "format": "la respuesta no servía",
+  "connection": "no se pudo hablar con el proveedor",
+  "unknown": "no consta el motivo"
+ },
  "languages": {
   "es": "español",
   "en": "inglés",
