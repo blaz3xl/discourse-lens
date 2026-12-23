@@ -290,6 +290,8 @@
  },
  "warnings": {
   "few_events": "There are few cases for so many features: fewer than 10 per feature. The estimates could change a lot with a few more texts.",
+  "corrected": "One feature separates the two groups completely, so the odds ratios were estimated with Firth's correction. Their intervals are very wide: the figure is only a rough guide.",
+  "same_origin": "Several texts share an author or a source. They resemble each other, so the intervals and p values look safer than they are.",
   "separation": "One feature separates the two groups completely, so its odds ratio cannot be calculated. More texts are needed.",
   "collinear": "Two features say the same thing or one does not vary. Remove one.",
   "no_event": "The event does not occur in any text.",

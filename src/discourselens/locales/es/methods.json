@@ -127,10 +127,10 @@
  },
  "odds_ratio": {
   "name": "Odds ratio",
-  "formula": "(a·d) / (b·c); regresión logística si hay varios rasgos",
+  "formula": "(a·d) / (b·c); regresión logística si se mide por texto, con la corrección de Firth cuando un rasgo separa los grupos y con p ajustada al número de rasgos (Holm)",
   "reads": "Por cuánto se multiplican las odds del resultado cuando el rasgo está presente. 1 es sin asociación; un intervalo que incluye el 1 no es concluyente.",
   "caution": "Es asociación, no causa, y no es una probabilidad. Necesita un resultado juzgado con independencia del rasgo.",
-  "source": "Agresti (2013)"
+  "source": "Agresti (2013); Firth (1993)"
  },
  "roc": {
   "name": "Curva ROC y AUC",

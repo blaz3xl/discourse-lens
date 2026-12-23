@@ -67,14 +67,37 @@ def test_survival_without_events_says_so():
     assert result["hazard"] is None
 
 
-def test_outcome_model_reports_separation_instead_of_failing():
+def test_outcome_model_estimates_a_feature_that_separates():
     texts = _texts(["El miedo crece. " * 5, "El miedo llega. " * 6, "La plaza es amplia. " * 5, "La plaza es bonita. " * 6])
     result = outcome_model(texts, [1, 1, 0, 0], {"miedo": "miedo"})
-    assert result["single"][0]["problem"] == "separation"
-    assert result["single"][0]["auc"] == 1
-    assert "few_events" in result["warnings"]
+    fear = result["single"][0]
+    # Two texts of two against none of two, with half a case more in each cell: 25, for 333 cases per thousand words.
+    assert fear["corrected"] and fear["odds_ratio"] == pytest.approx(25 ** (3 / 1000), abs=1e-3)
+    assert fear["low"] < 1 < fear["high"] and fear["auc"] == 1
+    assert {"corrected", "few_events"} <= set(result["warnings"])
+    both = outcome_model(texts, [1, 1, 0, 0], {"miedo": "miedo", "nadie": "nadie"})
+    assert both["single"][1]["problem"] == "collinear" and both["joint"] is None
     with pytest.raises(LocalizedError):
         outcome_model(texts, [1, 1, 1, 1], {"miedo": "miedo"})
+
+
+def test_outcome_model_counts_how_many_features_it_tests():
+    cases = [(5, 1), (4, 0), (3, 1), (1, 2), (2, 0), (1, 1), (0, 2), (2, 1)]
+    texts = _texts(["miedo " * fear + "orden " * order + "calle " * 50 for fear, order in cases])
+    result = outcome_model(texts, [1, 1, 1, 1, 0, 0, 0, 0], {"miedo": "miedo", "orden": "orden"})
+    for terms in (result["single"], result["joint"]):
+        least, most = sorted(terms, key=lambda t: t["p"])
+        assert not least.get("corrected")
+        assert least["p_adjusted"] == pytest.approx(2 * least["p"], abs=1e-4)
+        assert most["p_adjusted"] == pytest.approx(max(most["p"], least["p_adjusted"]), abs=1e-4)
+
+
+def test_outcome_model_leaves_out_texts_too_short_for_a_rate():
+    texts = _texts(["miedo " * n + "calle " * (60 - n) for n in (6, 4, 1, 3, 2, 0)] + ["miedo calle"])
+    result = outcome_model(texts, [1, 1, 1, 0, 0, 0, 0], {"miedo": "miedo"}, 50)
+    assert result["short_texts"] == ["t6"] and result["n"] == 6
+    with pytest.raises(LocalizedError, match="50"):
+        outcome_model(texts, [0, 0, 0, 0, 0, 0, 1], {"miedo": "miedo"}, 50)
 
 
 def test_cutoff_picks_the_best_separation():

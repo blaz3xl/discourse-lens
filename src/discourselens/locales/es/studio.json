@@ -967,7 +967,8 @@
    "focus": "Grupos que interesan",
    "quotations": "Contar también las citas",
    "axis": "Medir por",
-   "spread": "Solo palabras de varios textos"
+   "spread": "Solo palabras de varios textos",
+   "minimum_words": "Longitud mínima en palabras"
   },
   "help": {
    "query": "Una palabra, o @ y un lema para encontrar todas sus formas.",
@@ -995,7 +996,8 @@
    "quotations": "Lo que va entre comillas suele ser de otra persona.",
    "axis": "En palabras se ve cuánto hay que leer. La posición permite comparar textos de distinta longitud.",
    "spread": "Quita las que están en menos de tres textos o en menos del 5 % de ellos.",
-   "features_groups": "Opcional. Con dos grupos se comprueba, texto a texto, qué rasgos los distinguen."
+   "features_groups": "Opcional. Con dos grupos se comprueba, texto a texto, qué rasgos los distinguen.",
+   "minimum_words": "Los textos más cortos se dejan fuera. En uno de 100 palabras, un solo caso ya cuenta como 10 por mil."
   },
   "axis": {
    "words": "Palabras desde el comienzo",
@@ -1211,7 +1213,9 @@
    "single": "Odds ratio de cada rasgo por separado",
    "note": "Cuánto cambian las odds del resultado por cada aparición más del rasgo por mil palabras.",
    "table": "Cada rasgo por separado",
-   "texts": "Texto a texto"
+   "texts": "Texto a texto",
+   "short": "Fuera del cálculo por tener menos de {minimum} palabras: {names}.",
+   "star": "El asterisco señala los rasgos que separan por completo los dos grupos: su odds ratio se estima con la corrección de Firth."
   },
   "cutoff": {
    "name": "Punto de corte",

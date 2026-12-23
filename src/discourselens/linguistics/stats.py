@@ -820,18 +820,30 @@ def _estimates(beta: Sequence[float], variances: Sequence[float], names: Sequenc
 
 
 def logistic_regression(
-    predictors: Sequence[Sequence[float]], outcomes: Sequence[int], names: Sequence[str], iterations: int = 50
+    predictors: Sequence[Sequence[float]], outcomes: Sequence[int], names: Sequence[str], firth: bool = False, iterations: int = 500
 ) -> dict[str, Any]:
-    """Binary logistic regression by Newton-Raphson, with odds ratios and Wald intervals."""
+    """Binary logistic regression by Newton-Raphson, with odds ratios and Wald intervals.
+
+    firth: with Firth's (1993) correction, which has a solution even when a predictor separates
+    the outcomes. With one yes/no predictor it equals adding half a case to each cell.
+    """
     if len(predictors) != len(outcomes) or not outcomes or set(outcomes) != {0, 1}:
         raise ValueError("both outcomes must be present, one per case")
     x = [[1.0, *map(float, row)] for row in predictors]
     k = len(x[0])
-    beta = [0.0] * k
+    beta, leverage = [0.0] * k, [0.0] * len(x)
+
+    def weighted(weights: Sequence[float]) -> list[list[float]]:
+        return [[sum(row[i] * row[j] * w for row, w in zip(x, weights, strict=True)) for j in range(k)] for i in range(k)]
+
     for _ in range(iterations):
         fitted = [1 / (1 + math.exp(-max(-35.0, min(35.0, sum(b * v for b, v in zip(beta, row, strict=True)))))) for row in x]
-        gradient = [sum(row[j] * (y - p) for row, y, p in zip(x, outcomes, fitted, strict=True)) for j in range(k)]
-        information = [[sum(row[i] * row[j] * p * (1 - p) for row, p in zip(x, fitted, strict=True)) for j in range(k)] for i in range(k)]
+        weights = [p * (1 - p) for p in fitted]
+        if firth:
+            plain = weighted(weights)
+            leverage = [w * sum(a * b for a, b in zip(row, _solve(plain, row), strict=True)) for row, w in zip(x, weights, strict=True)]
+        gradient = [sum(row[j] * (y - p + h * (0.5 - p)) for row, y, p, h in zip(x, outcomes, fitted, leverage, strict=True)) for j in range(k)]
+        information = weighted([w * (1 + h) for w, h in zip(weights, leverage, strict=True)])
         step = _solve(information, gradient)
         beta = [b + s for b, s in zip(beta, step, strict=True)]
         if max(map(abs, beta)) > 30:

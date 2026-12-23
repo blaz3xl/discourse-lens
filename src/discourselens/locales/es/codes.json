@@ -290,6 +290,8 @@
  },
  "warnings": {
   "few_events": "Hay pocos casos para tantos rasgos: menos de 10 por rasgo. Las estimaciones pueden cambiar mucho con unos textos más.",
+  "corrected": "Un rasgo separa por completo los dos grupos, así que los odds ratios se han estimado con la corrección de Firth. Sus intervalos son muy anchos: la cifra solo orienta.",
+  "same_origin": "Varios textos comparten autor o procedencia. Se parecen entre sí, así que los intervalos y las p parecen más seguros de lo que son.",
   "separation": "Un rasgo separa por completo los dos grupos, así que su odds ratio no se puede calcular. Hacen falta más textos.",
   "collinear": "Dos rasgos dicen lo mismo o uno no varía. Quita uno.",
   "no_event": "El suceso no ocurre en ningún texto.",

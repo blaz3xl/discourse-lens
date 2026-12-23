@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -219,11 +220,19 @@ class Workspace:
     def _lab_cutoff(self, documents, scores, outcomes):
         return outcome_lab.cutoff(scores, outcomes)
 
-    def _lab_outcome(self, documents, positive, features):
+    def _lab_outcome(self, documents, positive, features, minimum_words=100):
         """Texts judged beforehand as having the outcome against the rest of the selection."""
         chosen = set(self.resolve(positive))
         texts = self.texts([*(documents or ()), *positive] if documents else None)
-        return outcome_lab.outcome_model(texts, [int(t.revision_id in chosen) for t in texts], features)
+        found = outcome_lab.outcome_model(texts, [int(t.revision_id in chosen) for t in texts], features, minimum_words)
+        if self._same_origin({row["revision_id"] for row in found["rows"]}):
+            found["warnings"].append("same_origin")
+        return found
+
+    def _same_origin(self, revisions: Collection[str]) -> bool:
+        """Several texts by one author or from one source: they resemble each other and count for less than they seem."""
+        known = [d["details"] for d in self.documents() if d["revision_id"] in revisions]
+        return any(n > 1 for key in ("author", "source") for value, n in Counter(d.get(key, "").casefold() for d in known).items() if value)
 
     def _lab_first_occurrence(self, documents, query, groups=None, axis="words"):
         found = self.groups(groups) if groups else {"": self.texts(documents)}

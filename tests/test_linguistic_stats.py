@@ -187,6 +187,16 @@ def test_logistic_regression_equals_the_odds_ratio_of_a_two_by_two_table():
         stats.logistic_regression([[0], [0], [1], [1]], [0, 0, 1, 1], ["x"])
 
 
+def test_the_corrected_model_adds_half_a_case_to_each_cell():
+    with_it, without = 6, 7  # all six with the feature have the outcome, and two of the seven without it
+    outcomes = [1] * with_it + [1, 1, 0, 0, 0, 0, 0]
+    term = stats.logistic_regression([[1]] * with_it + [[0]] * without, outcomes, ["feature"], firth=True)["terms"][1]
+    table = stats.odds_ratio(6, 0, 2, 5)
+    assert table["odds_ratio"] == pytest.approx((6.5 * 5.5) / (0.5 * 2.5))
+    for key in ("odds_ratio", "low", "high"):
+        assert term[key] == pytest.approx(table[key], rel=1e-5)
+
+
 def test_roc_curve_and_cut_off():
     result = stats.roc_curve([0.1, 0.4, 0.35, 0.8], [0, 0, 1, 1])
     assert result["auc"] == pytest.approx(0.75)

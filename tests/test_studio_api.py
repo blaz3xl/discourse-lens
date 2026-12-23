@@ -124,6 +124,15 @@ def test_reading_and_details(client):
     assert client.get("/api/studio/documents/nada/reading").status_code == 404
 
 
+def test_texts_of_one_origin_are_pointed_out(client):
+    documents = client.get("/api/studio/workspace").json()["documents"]
+    body = {"options": {"positive": ["barrio"], "features": {"orden": "@orden"}}}
+    assert "same_origin" not in client.post("/api/studio/lab/outcome", json=body).json()["warnings"]
+    for document, source in zip(documents, ("El Diario", "el diario"), strict=True):
+        client.put(f"/api/studio/documents/{document['document_id']}/details", json={"source": source})
+    assert "same_origin" in client.post("/api/studio/lab/outcome", json=body).json()["warnings"]
+
+
 def test_instructions_are_edited_and_restored(client):
     items = client.get("/api/studio/instructions/en").json()["items"]
     assert not any(i["edited"] for i in items)

@@ -86,6 +86,7 @@
  "outcomes.counts": "Escribe cuatro recuentos enteros, sin negativos.",
  "outcomes.features": "Elige entre 1 y 8 rasgos.",
  "outcomes.length": "Cada unidad necesita un tiempo, si ocurrió el suceso y su grupo.",
+ "outcomes.short": "Todos los textos de uno de los dos grupos tienen menos de {minimum} palabras. Baja la longitud mínima o añade textos más largos.",
  "quality.few_citations": "Apoya la sección en al menos {n} pasajes distintos del texto.",
  "quality.few_findings": "Faltan hallazgos: formula al menos 5, de niveles distintos.",
  "quality.few_levels": "Los hallazgos se quedan en uno o dos niveles. Cubre también agencia, implícitos, argumentación o léxico.",

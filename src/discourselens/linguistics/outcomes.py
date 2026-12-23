@@ -50,12 +50,22 @@ def cutoff(scores: Sequence[float], outcomes: Sequence[int]) -> dict[str, Any]:
             "positives": curve["positives"], "negatives": curve["negatives"], "warnings": ["in_sample"], "methods": ["roc"]}
 
 
-def outcome_model(texts: Sequence[AnnotatedText], outcomes: Sequence[int], features: Mapping[str, str]) -> dict[str, Any]:
-    """Which features go with an outcome judged beforehand, text by text (logistic regression)."""
+def outcome_model(
+    texts: Sequence[AnnotatedText], outcomes: Sequence[int], features: Mapping[str, str], minimum_words: int = 1,
+) -> dict[str, Any]:
+    """Which features go with an outcome judged beforehand, text by text (logistic regression).
+
+    Texts under minimum_words are left out: a single case would move their rate too much.
+    """
     if len(texts) != len(outcomes) or set(outcomes) != {0, 1}:
         raise LocalizedError("outcomes.both")
     if not 1 <= len(features) <= 8:
         raise LocalizedError("outcomes.features")
+    short = [t.name for t in texts if len(t.words) < minimum_words]
+    kept = [(t, y) for t, y in zip(texts, outcomes, strict=True) if len(t.words) >= minimum_words]
+    texts, outcomes = [t for t, _ in kept], [y for _, y in kept]
+    if set(outcomes) != {0, 1}:
+        raise LocalizedError("outcomes.short", minimum=minimum_words)
     names = list(features)
     compiled = [compile_query(source) for source in features.values()]
     rates = [[1000 * sum(1 for _ in query.find(t.tokens, t.sentences, t.index)) / max(1, len(t.words)) for query in compiled] for t in texts]
@@ -68,26 +78,43 @@ def outcome_model(texts: Sequence[AnnotatedText], outcomes: Sequence[int], featu
                                  "mean_without": round(_mean([v for v, y in zip(column, outcomes, strict=True) if not y]), 2),
                                  "auc": round(stats.roc_curve(column, outcomes)["auc"], 3)}  # type: ignore[call-overload]
         try:
-            entry |= _terms(stats.logistic_regression([[v] for v in column], outcomes, [name]), "odds_ratio")[0]
+            model = _logistic([[v] for v in column], outcomes, [name])
+            entry |= {**_terms(model, "odds_ratio")[0], "corrected": model["corrected"]}
         except ValueError as error:
             entry["problem"] = _problem(error)
         single.append(entry)
     joint = None
     probabilities = None
+    corrected = any(entry.get("corrected") for entry in single)
     if len(names) > 1:
         try:
-            model: dict[str, Any] = stats.logistic_regression(rates, outcomes, names)
+            model = _logistic(rates, outcomes, names)
             joint = _terms(model, "odds_ratio")
             probabilities = [round(p, 4) for p in model["fitted"]]
+            corrected = corrected or model["corrected"]
         except ValueError as error:
             warnings.append(_problem(error))
+    for terms in (single, joint or []):
+        tested = [t for t in terms if "p" in t]
+        for term, p in zip(tested, stats.holm([t["p"] for t in tested]), strict=True):
+            term["p_adjusted"] = round(p, 5)
+    if corrected:
+        warnings.append("corrected")
     if min(sum(outcomes), len(outcomes) - sum(outcomes)) / len(names) < 10:
         warnings.append("few_events")
     rows = [{"document": t.name, "revision_id": t.revision_id, "outcome": y, "rates": [round(v, 2) for v in row],
              **({"probability": probabilities[i]} if probabilities else {})}
             for i, (t, y, row) in enumerate(zip(texts, outcomes, rates, strict=True))]
     return {"n": len(texts), "events": sum(outcomes), "features": names, "single": single, "joint": joint, "rows": rows,
-            "warnings": warnings, "methods": ["odds_ratio", "roc"]}
+            "minimum_words": minimum_words, "short_texts": short, "warnings": warnings, "methods": ["odds_ratio", "roc"]}
+
+
+def _logistic(predictors: Sequence[Sequence[float]], outcomes: Sequence[int], names: Sequence[str]) -> dict[str, Any]:
+    """The plain model or, when a feature separates the outcomes and leaves it without a solution, the corrected one."""
+    try:
+        return stats.logistic_regression(predictors, outcomes, names) | {"corrected": False}
+    except ValueError:
+        return stats.logistic_regression(predictors, outcomes, names, firth=True) | {"corrected": True}
 
 
 def survival(times: Sequence[float], events: Sequence[int], groups: Sequence[str]) -> dict[str, Any]:

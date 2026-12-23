@@ -967,7 +967,8 @@
    "focus": "Groups of interest",
    "quotations": "Count quotations too",
    "axis": "Measure by",
-   "spread": "Only words found in several texts"
+   "spread": "Only words found in several texts",
+   "minimum_words": "Minimum length in words"
   },
   "help": {
    "query": "A word, or @ and a lemma to find all its forms.",
@@ -995,7 +996,8 @@
    "quotations": "What is in quotation marks usually belongs to someone else.",
    "axis": "Words show how much has to be read. Position lets you compare texts of different length.",
    "spread": "Leaves out those found in fewer than three texts or in under 5% of them.",
-   "features_groups": "Optional. With two groups, each feature is tested text by text to see which ones set them apart."
+   "features_groups": "Optional. With two groups, each feature is tested text by text to see which ones set them apart.",
+   "minimum_words": "Shorter texts are left out. In one of 100 words, a single case already counts as 10 per thousand."
   },
   "axis": {
    "words": "Words from the start",
@@ -1211,7 +1213,9 @@
    "single": "Odds ratio of each feature on its own",
    "note": "How much the odds of the outcome change for each further occurrence of the feature per thousand words.",
    "table": "Each feature on its own",
-   "texts": "Text by text"
+   "texts": "Text by text",
+   "short": "Left out for having fewer than {minimum} words: {names}.",
+   "star": "The asterisk marks features that separate the two groups completely: their odds ratio is estimated with Firth’s correction."
   },
   "cutoff": {
    "name": "Cut-off point",

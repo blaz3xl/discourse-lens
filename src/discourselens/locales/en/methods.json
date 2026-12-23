@@ -127,10 +127,10 @@
  },
  "odds_ratio": {
   "name": "Odds ratio",
-  "formula": "(a·d) / (b·c); logistic regression when there are several features",
+  "formula": "(a·d) / (b·c); logistic regression when it is measured by text, with Firth's correction when a feature separates the groups and with p adjusted for the number of features (Holm)",
   "reads": "How many times the odds of the outcome are multiplied when the feature is present. 1 is no association; an interval that includes 1 is inconclusive.",
   "caution": "It is association, not cause, and it is not a probability. It needs an outcome judged independently of the feature.",
-  "source": "Agresti (2013)"
+  "source": "Agresti (2013); Firth (1993)"
  },
  "roc": {
   "name": "ROC curve and AUC",

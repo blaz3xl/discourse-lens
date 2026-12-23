@@ -86,6 +86,7 @@
  "outcomes.counts": "Enter four whole counts, none negative.",
  "outcomes.features": "Choose between 1 and 8 features.",
  "outcomes.length": "Each unit needs a time, whether the event happened, and its group.",
+ "outcomes.short": "All the texts of one of the two groups have fewer than {minimum} words. Lower the minimum length or add longer texts.",
  "quality.few_citations": "Support the section with at least {n} different passages of the text.",
  "quality.few_findings": "More findings are needed: formulate at least 5, from different levels.",
  "quality.few_levels": "The findings stay on one or two levels. Cover agency, implicit meaning, argumentation or lexicon as well.",
