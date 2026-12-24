@@ -90,11 +90,12 @@ def test_a_study_runs_in_the_background_and_exports(client):
 
 
 @pytest.mark.parametrize(("tool", "options"), [
-    ("describe", {}), ("frequency", {"limit": 5}), ("ngrams", {"n": 2}), ("concordance", {"query": "@barrio"}), ("collocations", {"query": "@barrio"}),
+    ("describe", {}), ("frequency", {"limit": 5}), ("ngrams", {"n": 2}), ("concordance", {"query": "@barrio", "sample": 2}), ("collocations", {"query": "@barrio"}),
     ("sketch", {"query": "@barrio"}), ("distribution", {"queries": {"a": "@barrio"}}), ("grammar", {}), ("marks", {"layer": "agency"}),
     ("actors", {}), ("markers", {}), ("markers", {"focus": ["vecino"], "quotations": True}), ("compare", {"groups": {"a": ["barrio"], "b": ["otro"]}, "query": "@barrio"}), ("features", {}),
+    ("features", {"groups": {"a": ["barrio"], "b": ["otro"]}}), ("keyness", {"spread": True}), ("choose", {"lot": 1, "typical": 1}),
     ("agreement", {"units": [["a", "a"], ["b", "a"], ["b", "b"]]}), ("two_by_two", {"a": 8, "b": 2, "c": 3, "d": 9}),
-    ("cutoff", {"scores": [1, 2, 3, 4], "outcomes": [0, 1, 0, 1]}), ("first_occurrence", {"query": "@orden"}),
+    ("cutoff", {"scores": [1, 2, 3, 4], "outcomes": [0, 1, 0, 1]}), ("first_occurrence", {"query": "@orden"}), ("first_occurrence", {"query": "@orden", "axis": "position", "groups": {"a": ["barrio"], "b": ["otro"]}}),
     ("survival", {"times": [3, 5, 8, 2], "events": [1, 0, 1, 1], "groups": ["a", "a", "b", "b"]}),
     ("outcome", {"positive": ["barrio"], "features": {"orden": "@orden"}}),
 ])
@@ -123,6 +124,53 @@ def test_reading_and_details(client):
     assert client.get("/api/studio/documents/nada/reading").status_code == 404
 
 
+def test_texts_of_one_origin_are_pointed_out(client):
+    documents = client.get("/api/studio/workspace").json()["documents"]
+    body = {"options": {"positive": ["barrio"], "features": {"orden": "@orden"}}}
+    assert "same_origin" not in client.post("/api/studio/lab/outcome", json=body).json()["warnings"]
+    for document, source in zip(documents, ("El Diario", "el diario"), strict=True):
+        client.put(f"/api/studio/documents/{document['document_id']}/details", json={"source": source})
+    assert "same_origin" in client.post("/api/studio/lab/outcome", json=body).json()["warnings"]
+
+
+def test_groups_that_are_periods_come_with_their_dates_and_a_warning(client):
+    documents = client.get("/api/studio/workspace").json()["documents"]
+    groups = {"groups": {"a": [documents[0]["id"]], "b": [documents[1]["id"]]}, "query": "@barrio"}
+    for dates, warned in ((("2019-03", "2020"), True), (("2019", "2019"), False)):
+        for document, date in zip(documents, dates, strict=True):
+            client.put(f"/api/studio/documents/{document['document_id']}/details", json={"date": date})
+        found = client.post("/api/studio/lab/compare", json={"options": groups}).json()
+        assert ("periods" in found.get("warnings", ())) is warned
+        for tool, options in (("features", {"groups": groups["groups"]}), ("first_occurrence", groups)):
+            assert ("periods" in client.post(f"/api/studio/lab/{tool}", json={"options": options}).json().get("warnings", ())) is warned
+        spread = client.post("/api/studio/lab/distribution", json={"options": {"queries": {"a": "@barrio"}}}).json()
+        assert spread["dates"] == [d for g in found["groups"] for d in g["dates"]] == ([[2019, 3, 0], [2020, 0, 0]] if warned else [[2019, 0, 0]] * 2)
+
+
+def test_the_choice_of_texts_comes_with_the_sentence_that_explains_it(client, root, monkeypatch):
+    def choose(**options):
+        return client.post("/api/studio/lab/choose", json={"options": options})
+
+    documents = client.get("/api/studio/workspace").json()["documents"]
+    assert choose(lot=1, by="month").status_code == 422  # no text has a date yet
+    for document, date in zip(documents, ("12 de marzo de 2019", "2020"), strict=True):
+        client.put(f"/api/studio/documents/{document['document_id']}/details", json={"date": date})
+    found = choose(lot=2, by="month", seed=3, language="es").json()
+    assert {r["stratum"] for r in found["rows"]} == {"2019-03", "2020"}
+    assert found["sentence"].startswith("Lectura a fondo de 2 de los 2 textos, elegidos así: 2 por sorteo, en el que cada mes entra")
+    assert "Semilla del sorteo: 3." in found["sentence"]
+    assert "2 by lot, with each year" in choose(lot=2, by="year", language="en").json()["sentence"]
+    with Project.open(root) as project:
+        workspace = Workspace(project)
+        first, second = (d["revision_id"] for d in documents)
+        monkeypatch.setattr(workspace.screenings, "all", lambda: [
+            *({"revision_id": first, "status": "complete", "score": score, "maximum": 20} for score in (6, 12)),
+            {"revision_id": second, "status": "draft", "score": 20, "maximum": 20}])
+        high = workspace.lab("choose", None, high=1, language="es")
+    assert [r["score"] for r in high["rows"]] == [0.45] and high["unscored"] == 1
+    assert "1 con más puntos en el cribado" in high["sentence"]
+
+
 def test_instructions_are_edited_and_restored(client):
     items = client.get("/api/studio/instructions/en").json()["items"]
     assert not any(i["edited"] for i in items)
@@ -134,7 +182,7 @@ def test_instructions_are_edited_and_restored(client):
 
 @pytest.mark.parametrize(("tool", "options"), [
     ("compare", {"groups": ["barrio", "otro"], "query": "@barrio"}), ("distribution", {"queries": [1]}),
-    ("agreement", {"units": [["a", "a"]], "level": "unknown"}), ("two_by_two", {"a": 10**12, "b": 1, "c": 1, "d": 1}),
+    ("first_occurrence", {"query": "@orden", "axis": "pages"}), ("agreement", {"units": [["a", "a"]], "level": "unknown"}), ("two_by_two", {"a": 10**12, "b": 1, "c": 1, "d": 1}),
 ])
 def test_unusable_options_are_explained_and_never_break_the_server(client, tool, options):
     response = client.post(f"/api/studio/lab/{tool}", json={"options": options})

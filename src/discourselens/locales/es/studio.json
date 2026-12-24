@@ -61,6 +61,8 @@
   "all_texts": "Todos los textos",
   "censored": "censurado: la observación acaba sin que ocurra",
   "at_risk": "En riesgo",
+  "ended": "un texto que acaba sin mencionarlo",
+  "running": "Textos que siguen y aún no lo mencionan",
   "cut": "corte",
   "sensitivity": "Sensibilidad",
   "specificity": "especificidad",
@@ -69,6 +71,8 @@
   "beginning": "comienzo del texto",
   "end": "final",
   "mean": "media del grupo",
+  "timeline": "Uso a lo largo del tiempo",
+  "timeline_note": "Cada punto es un texto en su fecha. La línea une la media de cada fecha. Los textos sin fecha no salen.",
   "distance": "distancia",
   "text": "Texto",
   "word": "Palabra",
@@ -110,7 +114,7 @@
   "source": "Procedencia",
   "language": "Idioma del texto",
   "group_help": "Un nombre común para los textos que vas a comparar, por ejemplo «gobierno» y «oposición».",
-  "date_help": "Cuándo se publicó o se dijo.",
+  "date_help": "Cuándo se publicó o se dijo: 2019, marzo de 2019 o 21/03/2019.",
   "language_help": "Elígelo si la detección se equivoca.",
   "delete_title": "Eliminar «{name}»",
   "delete_body": "El texto se borra para siempre, junto con sus cribados y las conversaciones que lo incluyen. No se puede deshacer.",
@@ -849,6 +853,7 @@
   "group_name": "Nombre del grupo {n}",
   "add_group": "Añadir grupo",
   "ungrouped": "Fuera",
+  "undivided": "Sin repartir",
   "nothing": "Nada cumple estas condiciones. Prueba con un mínimo más bajo.",
   "no_hits": "No aparece en los textos elegidos. Prueba con el lema (@palabra) o con un asterisco.",
   "no_company": "Aparece, pero ninguna palabra la acompaña tantas veces. Baja el mínimo.",
@@ -857,6 +862,8 @@
   "hits_other": "{n} apariciones",
   "per_million": "{n} por millón de palabras",
   "in_texts": "en {n} de {total} textos.",
+  "every_hit": "Todas las apariciones",
+  "sampled": "Se ven {n}, elegidas por sorteo y repartidas entre los textos.",
   "more_hits": "Mostrar {n} más",
   "types_found_one": "{n} entrada",
   "types_found_other": "{n} entradas distintas",
@@ -941,6 +948,7 @@
    "sort": "Ordenar por",
    "context": "Palabras a cada lado",
    "limit": "Líneas",
+   "sample": "Muestra",
    "attribute": "Contar",
    "content_only": "Solo palabras con contenido",
    "minimum": "Frecuencia mínima",
@@ -963,7 +971,17 @@
    "units": "Las dos codificaciones",
    "level": "Tipo de datos",
    "focus": "Grupos que interesan",
-   "quotations": "Contar también las citas"
+   "quotations": "Contar también las citas",
+   "axis": "Medir por",
+   "spread": "Solo palabras de varios textos",
+   "minimum_words": "Longitud mínima en palabras",
+   "lot": "Por sorteo",
+   "by": "Repartir el sorteo por",
+   "typical": "Típicos",
+   "odd": "Raros",
+   "high": "Con más puntos en el cribado",
+   "low": "Con menos puntos en el cribado",
+   "seed": "Número del sorteo"
   },
   "help": {
    "query": "Una palabra, o @ y un lema para encontrar todas sus formas.",
@@ -988,7 +1006,22 @@
    "groups_optional": "Opcional. Con dos grupos o más, se comparan sus curvas.",
    "usual": "Dan los valores habituales. Con 20 o más se calcula el intervalo; con 120, es sólido.",
    "focus": "Nombres separados por comas, por ejemplo: migrantes, jóvenes. Si lo dejas vacío, se buscan los grupos que nombra el texto.",
-   "quotations": "Lo que va entre comillas suele ser de otra persona."
+   "quotations": "Lo que va entre comillas suele ser de otra persona.",
+   "axis": "En palabras se ve cuánto hay que leer. La posición permite comparar textos de distinta longitud.",
+   "spread": "Quita las que están en menos de tres textos o en menos del 5 % de ellos.",
+   "features_groups": "Opcional. Con dos grupos se comprueba, texto a texto, qué rasgos los distinguen.",
+   "minimum_words": "Los textos más cortos se dejan fuera. En uno de 100 palabras, un solo caso ya cuenta como 10 por mil.",
+   "sample": "Las primeras líneas son solo de los primeros textos. Una muestra sale por sorteo y se reparte entre todos.",
+   "lot": "Cuántos textos. Con 0, esa vía no se usa.",
+   "by": "Cada parte entra en proporción a sus textos. El dato sale de los detalles de cada texto.",
+   "typical": "Los que más palabras clave del conjunto usan.",
+   "odd": "Los que menos usan.",
+   "high": "Solo entre los textos con un cribado terminado.",
+   "seed": "El mismo número con los mismos textos da siempre la misma lista. Decídelo antes de ver el resultado."
+  },
+  "axis": {
+   "words": "Palabras desde el comienzo",
+   "position": "Posición en el texto (%)"
   },
   "col": {
    "item": "Palabra",
@@ -1005,6 +1038,7 @@
    "total": "En total",
    "search": "Búsqueda",
    "document": "Texto",
+   "date": "Fecha",
    "examples": "Ejemplos",
    "layer": "Capa",
    "type": "Tipo",
@@ -1068,7 +1102,14 @@
    "share": "Proporción",
    "state": "Respecto a lo habitual",
    "percentile": "Percentil",
-   "harm": "Nombran un daño"
+   "harm": "Nombran un daño",
+   "never": "No aparece",
+   "half": "La mitad ya lo menciona en",
+   "position": "Posición",
+   "range_ref": "Textos de la comparación",
+   "reasons": "Por qué sale",
+   "typicality": "Palabras clave por cada 100",
+   "score": "Puntos del cribado"
   },
   "apart": "Los grupos apenas coinciden en el tiempo, así que el hazard ratio no se puede calcular. Compara las curvas y la prueba log-rank.",
   "no_others": "Has elegido todos los textos. Quita alguno de la selección para usarlo aquí."
@@ -1141,7 +1182,9 @@
    "table": "Palabras clave",
    "unlisted": "Frecuentes aquí y ausentes del léxico general:",
    "firm": "Al comparar texto a texto, {n} se mantienen (p ajustada menor de 0,05).",
-   "loose": "Al comparar texto a texto, ninguna se mantiene (p ajustada de 0,05 o más): tómalas como indicios."
+   "loose": "Al comparar texto a texto, ninguna se mantiene (p ajustada de 0,05 o más): tómalas como indicios.",
+   "cannot": "Al comparar texto a texto, ninguna se mantiene. Con tan pocos textos, una palabra sola no podría: {texts} frente a {reference} no bastan para {candidates} palabras candidatas. Tómalas como indicios.",
+   "star": "El asterisco señala las palabras que están en menos de tres textos o en menos del 5 % de ellos: pueden ser cosa de un texto y no del conjunto."
   },
   "compare": {
    "name": "Comparar grupos",
@@ -1150,15 +1193,23 @@
    "chart": "Uso en cada texto",
    "note": "Cada punto es un texto. El rombo es la media del grupo; la línea, su intervalo del 95 %.",
    "table": "Uso por grupo",
-   "few": "Hacen falta al menos dos textos por grupo para saber si la diferencia va más allá de un texto concreto.",
+   "texts": "Texto a texto",
+   "few": "Hacen falta al menos tres textos por grupo para saber si la diferencia va más allá de unos textos concretos.",
    "firm": "La diferencia se mantiene al comparar texto a texto.",
-   "loose": "Texto a texto, la diferencia no es firme: puede ser azar."
+   "loose": "Texto a texto, la diferencia no es firme: puede ser azar.",
+   "cannot": "Con tan pocos textos la diferencia no podría salir firme, aunque los grupos no se parecieran en nada. Hacen falta al menos cuatro por grupo."
   },
   "features": {
    "name": "Rasgos del discurso",
    "does": "En qué rasgos se diferencian los textos: pasivas, modales, negación, evaluación.",
    "table": "Rasgos por mil palabras",
-   "star": "El asterisco avisa de casillas con pocos casos: ahí la prueba no es fiable."
+   "star": "El asterisco avisa de casillas con pocos casos: ahí la cifra es poco segura.",
+   "described": "La V de Cramér dice cuánto se diferencian los textos en cada rasgo: 0, nada; 1, del todo. No lleva valor p porque las palabras de un mismo texto dependen unas de otras, y la prueba daría demasiadas falsas alarmas. Para comprobar una diferencia, reparte los textos en dos grupos.",
+   "by_group": "Media de cada grupo por mil palabras",
+   "firm": "Al comparar texto a texto, {n} rasgos distinguen a los grupos (p ajustada menor de 0,05).",
+   "loose": "Al comparar texto a texto, ningún rasgo distingue a los grupos con firmeza (p ajustada de 0,05 o más).",
+   "cannot": "Al comparar texto a texto, ningún rasgo distingue a los grupos con firmeza. Con tan pocos textos, un rasgo solo no podría: {texts} frente a {reference} no bastan para {candidates} rasgos.",
+   "few": "Hacen falta al menos tres textos por grupo para comprobar las diferencias. Las medias solo describen estos textos."
   },
   "stylometry": {
    "name": "Estilo",
@@ -1170,6 +1221,19 @@
    "map_note": "Los textos cercanos usan palabras parecidas. Las palabras se sitúan junto a los textos que las prefieren.",
    "table": "Distancia entre cada par",
    "short": "Textos cortos, con resultado inestable: {names}."
+  },
+  "choose": {
+   "name": "Elegir textos para leer",
+   "does": "Saca unos pocos textos para leerlos a fondo: por sorteo, típicos, raros o con más y menos puntos.",
+   "more": "Cuando se eligen a ojo, es fácil quedarse con los que confirman lo que se piensa. Aquí la regla queda escrita y otra persona puede repetir la lista.",
+   "summary": "{n} de {total} textos.",
+   "short": "Con menos de 100 palabras no se sabe si un texto es típico o raro. Quedan fuera de esas dos vías: {names}.",
+   "unscored_one": "{n} texto no tiene un cribado terminado y no entra en la elección por puntos.",
+   "unscored_other": "{n} textos no tienen un cribado terminado y no entran en la elección por puntos.",
+   "table": "Textos elegidos",
+   "analyse": "Analizar estos textos",
+   "sentence": "Para tu apartado de métodos",
+   "keywords": "Palabras clave con las que se ha medido:"
   },
   "two_by_two": {
    "name": "Tabla 2×2",
@@ -1187,7 +1251,9 @@
    "single": "Odds ratio de cada rasgo por separado",
    "note": "Cuánto cambian las odds del resultado por cada aparición más del rasgo por mil palabras.",
    "table": "Cada rasgo por separado",
-   "texts": "Texto a texto"
+   "texts": "Texto a texto",
+   "short": "Fuera del cálculo por tener menos de {minimum} palabras: {names}.",
+   "star": "El asterisco señala los rasgos que separan por completo los dos grupos: su odds ratio se estima con la corrección de Firth."
   },
   "cutoff": {
    "name": "Punto de corte",
@@ -1200,10 +1266,11 @@
   "first_occurrence": {
    "name": "Primera aparición",
    "does": "Cuánto tarda cada texto en mencionar algo por primera vez.",
-   "more": "El tiempo se mide en palabras. Un texto que termina sin mencionarlo no se descarta: cuenta como censurado, porque solo se sabe que hasta ahí no apareció.",
-   "axis": "palabras desde el comienzo",
-   "chart": "Textos que aún no lo han mencionado",
-   "note": "Curva de Kaplan-Meier con su banda de confianza del 95 %. Baja cada vez que un texto lo menciona.",
+   "more": "La curva cuenta todos los textos, también los que terminan sin mencionarlo: ya se sabe que no lo mencionan. Por eso puede quedarse por debajo del 100 %. Si esos textos se retiraran al terminar, parecería que aparece más a menudo de lo que aparece.",
+   "summary": "Aparece en {events} de {n} textos ({share}).",
+   "chart": "Textos en los que ya ha aparecido",
+   "note": "Parte de todos los textos, con su intervalo del 95 %. Sube cada vez que un texto lo menciona.",
+   "rate": "Lo que sigue compara otra cosa: el ritmo. Es decir, con qué frecuencia aparece en cada momento entre los textos que no han terminado y aún no lo mencionan.",
    "table": "Primera aparición en cada texto"
   },
   "survival": {

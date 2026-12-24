@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -16,7 +17,8 @@ from ..linguistics import outcomes as outcome_lab
 from ..linguistics.annotate import AnnotatedText, annotate_revision
 from ..linguistics.grammar import LAYERS, actor_roles, discourse_marks, grammar_profile
 from ..linguistics.markers import markers
-from ..locales import LocalizedError
+from ..locales import LocalizedError, labels, resolve, text
+from ..versioning import software_version
 
 if TYPE_CHECKING:
     from ..project import Project
@@ -97,6 +99,10 @@ class Workspace:
             raise LocalizedError("workspace.groups")
         return {str(name).strip(): self.texts(members) for name, members in groups.items()}
 
+    def dates(self) -> dict[str, tuple[int, int, int]]:
+        """When each text was published, for those whose details say it."""
+        return {d["revision_id"]: found for d in self.documents() if (found := corpus_lab.when(d["details"].get("date", "")))}
+
     def studies(self) -> list[dict[str, Any]]:
         return [s for s in self.engine.studies() if self.only is None or set(s["revision_ids"]) <= set(self.only)]
 
@@ -167,7 +173,7 @@ class Workspace:
         return corpus_lab.word_sketch(self.texts(documents), **options)
 
     def _lab_distribution(self, documents, **options):
-        return corpus_lab.distribution(self.texts(documents), **options)
+        return corpus_lab.distribution(self.texts(documents), **options, dates=self.dates())
 
     def _lab_grammar(self, documents):
         return grammar_profile(self.texts(documents))
@@ -201,11 +207,33 @@ class Workspace:
         return markers(self.texts(documents), self.texts(reference) if reference else (), [str(f) for f in focus or () if str(f).strip()],
                        quotations=bool(quotations))
 
-    def _lab_compare(self, documents, groups, query):
-        return corpus_lab.compare_query(self.groups(groups), query)
+    def _in_time(self, found: dict[str, Any], groups: Mapping[str, Sequence[AnnotatedText]]) -> dict[str, Any]:
+        """With a warning when the groups are periods: texts of nearby dates are not independent of each other."""
+        if corpus_lab.consecutive(groups, self.dates()):
+            found.setdefault("warnings", []).append("periods")
+        return found
 
-    def _lab_features(self, documents):
-        return corpus_lab.feature_table(self.texts(documents))
+    def _lab_compare(self, documents, groups, query):
+        found = self.groups(groups)
+        return self._in_time(corpus_lab.compare_query(found, query, self.dates()), found)
+
+    def _lab_features(self, documents, groups=None):
+        found = self.groups(groups) if groups else {"": self.texts(documents)}
+        return self._in_time(corpus_lab.feature_table(found), found)
+
+    def _lab_choose(self, documents, reference=None, by="", language=None, **draws):
+        """Texts to read closely, with the sentence that says how they were chosen."""
+        details = {d["revision_id"]: d["details"] for d in self.documents()}
+        strata = {revision: _stratum(details[revision], by) for revision in self.resolve(documents)} if by else {}
+        if by and not any(strata.values()):
+            raise LocalizedError("choose.no_detail")
+        points: dict[str, list[float]] = {}
+        for row in self.screenings.all():
+            if row["status"] == "complete" and row["maximum"]:
+                points.setdefault(row["revision_id"], []).append(row["score"] / row["maximum"])
+        found = corpus_lab.choose(self.texts(documents), self.texts(reference) if reference else None, strata=strata,
+                                  scores={revision: sum(p) / len(p) for revision, p in points.items()}, **draws)
+        return found | {"by": by, "sentence": _how_chosen(found, by, len(reference or ()), resolve(language))}
 
     def _lab_stylometry(self, documents, **options):
         return corpus_lab.stylometry(self.texts(documents), **options)
@@ -219,15 +247,43 @@ class Workspace:
     def _lab_cutoff(self, documents, scores, outcomes):
         return outcome_lab.cutoff(scores, outcomes)
 
-    def _lab_outcome(self, documents, positive, features):
+    def _lab_outcome(self, documents, positive, features, minimum_words=100):
         """Texts judged beforehand as having the outcome against the rest of the selection."""
         chosen = set(self.resolve(positive))
         texts = self.texts([*(documents or ()), *positive] if documents else None)
-        return outcome_lab.outcome_model(texts, [int(t.revision_id in chosen) for t in texts], features)
+        found = outcome_lab.outcome_model(texts, [int(t.revision_id in chosen) for t in texts], features, minimum_words)
+        if self._same_origin({row["revision_id"] for row in found["rows"]}):
+            found["warnings"].append("same_origin")
+        return found
 
-    def _lab_first_occurrence(self, documents, query, groups=None):
+    def _same_origin(self, revisions: Collection[str]) -> bool:
+        """Several texts by one author or from one source: they resemble each other and count for less than they seem."""
+        known = [d["details"] for d in self.documents() if d["revision_id"] in revisions]
+        return any(n > 1 for key in ("author", "source") for value, n in Counter(d.get(key, "").casefold() for d in known).items() if value)
+
+    def _lab_first_occurrence(self, documents, query, groups=None, axis="words"):
         found = self.groups(groups) if groups else {"": self.texts(documents)}
-        return outcome_lab.first_occurrence(found, query)
+        return self._in_time(outcome_lab.first_occurrence(found, query, axis), found)
 
     def _lab_survival(self, documents, times, events, groups):
         return outcome_lab.survival(times, events, groups)
+
+
+def _stratum(details: Mapping[str, str], by: str) -> str:
+    """The part of the corpus a text belongs to: its year, its month or one of its details."""
+    if by not in ("year", "month"):
+        return details.get(by, "")
+    year, month, _ = corpus_lab.when(details.get("date", "")) or (0, 0, 0)
+    return f"{year}-{month:02}" if by == "month" and month else str(year or "")
+
+
+def _how_chosen(found: Mapping[str, Any], by: str, reference: int, language: str) -> str:
+    """How many texts, by which rules and with which seed, ready for the methods section."""
+    parts = [text(language, "choose.lot_by" if by and name == "lot" else f"choose.{name}", n=n, by=labels(language, "strata").get(by, by))
+             for name, n in found["draws"].items()]
+    said = [text(language, "choose.sentence", chosen=len(found["rows"]), texts=found["texts"], parts="; ".join(parts))]
+    if sum(found["draws"].values()) > len(found["rows"]):
+        said.append(text(language, "choose.twice"))
+    if found["keywords"]:
+        said.append(text(language, "choose.reference", n=reference) if reference else text(language, "choose.general"))
+    return " ".join([*said, text(language, "choose.seed", seed=found["seed"], version=software_version())])

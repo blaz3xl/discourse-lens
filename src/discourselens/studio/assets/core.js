@@ -44,6 +44,9 @@ export function day(value) {
   return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(REGION, { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
+/** A date as year, month and day, with zero for what it does not say. */
+export const dated = ([year, month, day]) => (month ? new Intl.DateTimeFormat(REGION, { ...(day ? { day: "numeric" } : {}), month: "short", year: "numeric" }).format(new Date(year, month - 1, day || 1)) : String(year));
+
 // DOM --------------------------------------------------------------------- //
 
 function put(node, children) {

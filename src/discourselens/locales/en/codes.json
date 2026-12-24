@@ -288,13 +288,30 @@
   "sv": "Swedish",
   "und": "unrecognised language"
  },
+ "strata": {
+  "year": "year",
+  "month": "month",
+  "source": "source",
+  "genre": "genre",
+  "group": "group"
+ },
+ "draws": {
+  "lot": "by lot",
+  "typical": "typical",
+  "odd": "odd",
+  "high": "most points",
+  "low": "fewest points"
+ },
  "warnings": {
   "few_events": "There are few cases for so many features: fewer than 10 per feature. The estimates could change a lot with a few more texts.",
+  "corrected": "One feature separates the two groups completely, so the odds ratios were estimated with Firth's correction. Their intervals are very wide: the figure is only a rough guide.",
+  "same_origin": "Several texts share an author or a source. They resemble each other, so the intervals and p values look safer than they are.",
   "separation": "One feature separates the two groups completely, so its odds ratio cannot be calculated. More texts are needed.",
   "collinear": "Two features say the same thing or one does not vary. Remove one.",
   "no_event": "The event does not occur in any text.",
   "small_group": "Some groups have fewer than 5 texts: the result is only descriptive.",
-  "lengths_differ": "The texts differ greatly in length. Short ones are censored early and weigh less at the end of the curve.",
+  "periods": "The groups come one after the other in time. Texts with nearby dates resemble each other, so the test between groups looks more solid than it is. A change that was already under way can also look like the work of the date that divides them.",
+  "lengths_differ": "The texts differ greatly in length. A long one has more room for something to appear, so part of a difference may come from length.",
   "in_sample": "The cut-off was chosen with these same texts: its accuracy will be somewhat lower with new ones.",
   "marker_not_diagnosis": "A marker says that something is frequent, not why. Read the examples before interpreting it.",
   "small_reference": "There are fewer than 120 reference texts: the limits of what is usual are provisional.",

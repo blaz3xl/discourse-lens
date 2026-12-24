@@ -15,7 +15,7 @@
   ],
   "search_text": [
    "Search the texts",
-   "Concordance: every occurrence with its context and page. query accepts words, @lemmas, wildcards and grammatical conditions. documents: list of identifiers or names; without it, all."
+   "Concordance: every occurrence with its context and page. query accepts words, @lemmas, wildcards and grammatical conditions. documents: list of identifiers or names; without it, all. The first occurrences come only from the first texts: sample=60 gives 60 drawn by lot and spread over all of them."
   ],
   "word_profile": [
    "Study a word",
@@ -27,7 +27,7 @@
   ],
   "keywords": [
    "Find keywords",
-   "Words characteristic of the documents against reference (other documents) or, without it, against general language. Ranked by effect size, not by significance."
+   "Words characteristic of the documents against reference (other documents) or, without it, against general language. Ranked by effect size, not by significance. range and range_ref say in how many texts each one occurs; spread=true leaves out those in fewer than three or in under 5%."
   ],
   "grammar_profile": [
    "Analyse the grammar",
@@ -39,15 +39,19 @@
   ],
   "compare_groups": [
    "Compare groups of texts",
-   "Frequency of a search in two or more groups, text by text, with a statistical test and effect size. groups: {\"press A\": [documents], \"press B\": [documents]}."
+   "Frequency of a search in two or more groups, text by text, with a statistical test and effect size. Without query it compares the discourse features. groups: {\"press A\": [documents], \"press B\": [documents]}. least is the lowest p that so few texts allow: above 0.05, the test could not come out solid."
   ],
   "describe_texts": [
    "Describe the texts",
    "Length, lexical diversity, density, sentence length and readability of each document. With features it compares discourse features per thousand words; with style it measures similarity of style (at least 3 texts)."
   ],
+  "choose_texts": [
+   "Choose texts to read",
+   "Takes a few texts to read closely and gives the sentence for the methods section. How many in each way: lot, drawn by lot (by divides the draw by year, month, source, genre or group); typical and odd, those that use the most and the fewest keywords of the whole set, against reference or, without it, general language; high and low, those with the most and the fewest points in the screen. The same seed gives the same list. Only those drawn by lot let you say how common something is."
+  ],
   "statistics": [
    "Compute statistics",
-   "Tests with linguistic data. kind and data:\n- two_by_two: {a, b, c, d}, odds ratio of a 2×2 table (a and b with the feature; c and d without it; a and c with the outcome).\n- outcome: {positive: [documents with the outcome], features: {name: search}}, logistic regression; the rest of documents are those without it.\n- cutoff: {scores: [...], outcomes: [0/1...]}, ROC curve and cut-off.\n- first_occurrence: {query, groups: {name: [documents]}}, words read until the first occurrence (Kaplan-Meier, log-rank, hazard ratio).\n- survival: {times: [...], events: [0/1...], groups: [...]}, the same with your own times, for example days.\n- agreement: {units: [[coder1, coder2], ...], level: nominal|ordinal|interval}, Krippendorff's alpha and other measures.\nThe outcome must have been judged independently of the feature."
+   "Tests with linguistic data. kind and data:\n- two_by_two: {a, b, c, d}, odds ratio of a 2×2 table (a and b with the feature; c and d without it; a and c with the outcome).\n- outcome: {positive: [documents with the outcome], features: {name: search}, minimum_words}, logistic regression; the rest of documents are those without it. Texts with fewer than minimum_words words (100 unless you say so) are left out.\n- cutoff: {scores: [...], outcomes: [0/1...]}, ROC curve and cut-off.\n- first_occurrence: {query, groups: {name: [documents]}, axis: words|position}, share of all the texts where it has already appeared at each point, and where it never does (log-rank and hazard ratio compare the rate among the texts still running).\n- survival: {times: [...], events: [0/1...], groups: [...]}, Kaplan-Meier, log-rank and hazard ratio with your own times, for example days; events is 0 when a case was no longer observed before it happened.\n- agreement: {units: [[coder1, coder2], ...], level: nominal|ordinal|interval}, Krippendorff's alpha and other measures.\nThe outcome must have been judged independently of the feature."
   ],
   "start_critical_analysis": [
    "Start a critical analysis",
@@ -108,6 +112,7 @@
   "added": "Saved as {id}: {name} ({words} words, {language}).",
   "total": "{n} occurrences in {texts} of {all} texts; {pmw} per million words.",
   "shown": "Showing {n}.",
+  "sampled": "They are drawn by lot and spread over the texts.",
   "no_results": "No results.",
   "collocates": "Collocations",
   "relations": "Grammatical relations",

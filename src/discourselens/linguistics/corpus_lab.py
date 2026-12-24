@@ -14,9 +14,11 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from functools import lru_cache
+from itertools import pairwise
 from typing import Any
 
-from ..locales import LocalizedError
+from ..locales import LocalizedError, languages
+from ..locales import text as message
 from . import stats
 from .annotate import AnnotatedText, Token, is_content
 from .grammar import clauses, discourse_marks, light_words
@@ -72,6 +74,37 @@ def _parts(texts: Sequence[AnnotatedText]) -> tuple[list[tuple[str, list[Token]]
     return [
         (f"{n + 1}/10", words[n * size : (n + 1) * size]) for n in range(10) if words[n * size : (n + 1) * size]
     ], "tenths"
+
+
+@lru_cache(maxsize=1)
+def _months() -> dict[str, int]:
+    return {name: n for language in languages() for n, name in enumerate(message(language, "dates.months").split(), 1)}
+
+
+def when(value: str) -> tuple[int, int, int] | None:
+    """Year, month and day of a date as people write it, with zero for what it does not say."""
+    value = value.casefold()
+    year = re.search(r"(?<!\d)(?:1[4-9]|20)\d\d(?!\d)", value)
+    if year is None:
+        return None
+    before, after = (re.findall(r"(?<!\d)\d\d?(?!\d)", part) for part in (value[: year.start()], value[year.end() :]))
+    if names := re.findall(r"[^\W\d_]{3,}", value):  # with an unknown month name, only the year is certain
+        month = next((n for word in names for name, n in _months().items() if name.startswith(word)), 0)
+        day = int((before + after)[0]) if month and before + after else 0
+    else:
+        month, day = (*map(int, before[::-1] or after), 0, 0)[:2]
+        if month > 12:
+            month, day = day, month
+    return (int(year[0]), month, day if day <= 31 else 0) if 0 < month <= 12 else (int(year[0]), 0, 0)
+
+
+def consecutive(groups: Mapping[str, Sequence[AnnotatedText]], dates: Mapping[str, tuple[int, int, int]]) -> bool:
+    """Whether the groups come one after the other in time. A date that only says the year may be any day of it."""
+    known = [[dates[t.revision_id] for t in texts if t.revision_id in dates] for texts in groups.values()]
+    if len(known) < 2 or not all(known):
+        return False
+    spans = sorted((min((y, m or 1, d or 1) for y, m, d in group), max((y, m or 12, d or 31) for y, m, d in group)) for group in known)
+    return all(before[1] < after[0] for before, after in pairwise(spans))
 
 
 # --------------------------------------------------------------------------- #
@@ -236,12 +269,12 @@ def ngrams(
 def keyness(
     target: Sequence[AnnotatedText], reference: Sequence[AnnotatedText] | None = None, *,
     attribute: str = "lemma", pos: Sequence[str] | None = None, content_only: bool = True,
-    minimum: int = 3, limit: int = 100, negative: bool = False,
+    minimum: int = 3, limit: int = 100, negative: bool = False, spread: bool = False,
 ) -> dict[str, Any]:
-    """Words that set the target apart from other texts, or from general language."""
+    """Words that set the target apart from other texts, or from general language. spread: only those of several texts."""
     _require(target)
     if reference is None:
-        return _keyness_general(target, pos=pos, content_only=content_only, minimum=minimum, limit=limit)
+        return _keyness_general(target, pos=pos, content_only=content_only, minimum=minimum, limit=limit, spread=spread)
     _require(reference)
     if {t.revision_id for t in target if t.revision_id} & {t.revision_id for t in reference}:
         raise LocalizedError("lab.same_document")
@@ -277,6 +310,7 @@ def keyness(
                "bic": round(stats.bic_ll(g2, c + d), 1), "z": round(odds[word][1], 2) if word in odds else None,
                "range": sum(1 for x in left if x[word]), "range_ref": sum(1 for x in right if x[word]),
                "absent": not a or not b}
+        row["few"] = _few(row["range_ref"], len(right)) if negative else _few(row["range"], len(left))
         if by_text:
             result = stats.mann_whitney([x[word] / n for x, n in zip(left, left_sizes, strict=True) if n],
                                         [x[word] / n for x, n in zip(right, right_sizes, strict=True) if n])
@@ -285,16 +319,27 @@ def keyness(
     if by_text and rows:
         for row, adjusted in zip(rows, stats.benjamini_hochberg([r["p_text"] for r in rows]), strict=True):
             row["p_text"], row["p_adjusted"] = round(row["p_text"], 4), round(adjusted, 4)
-    solid = [r for r in rows if r["g2"] >= 6.63]
+    solid = [r for r in rows if r["g2"] >= 6.63 and not (spread and r["few"])]
     # Ordered by the shrunken log-odds: effect size without the noise of rare words.
     solid.sort(key=lambda r: -abs(r["z"] or 0))
     return {"rows": solid[: min(limit, MAX_ROWS)], "candidates": len(rows), "kept": len(solid), "mode": "corpus",
             "tokens": c, "tokens_ref": d, "texts": len(left), "texts_ref": len(right), "attribute": attribute,
-            "text_test": by_text, "methods": ["log_ratio", "g2", "bic", "log_odds", *(["text_test"] if by_text else [])]}
+            "text_test": by_text, "least": _least(len(left), len(right), len(rows)) if by_text else None,
+            "methods": ["log_ratio", "g2", "bic", "log_odds", *(["text_test"] if by_text else [])]}
+
+
+def _few(texts: int, total: int) -> bool:
+    """A word of fewer than three texts, or of under 5% of them, may belong to one text and not to the whole."""
+    return total >= 3 and texts < max(3, 0.05 * total)
+
+
+def _least(left: int, right: int, comparisons: int = 1) -> float:
+    """The smallest adjusted p within reach of a single difference: above .05, nothing could have come out firm on its own."""
+    return round(min(1.0, comparisons * stats.least_p(left, right)), 4)
 
 
 def _keyness_general(
-    target: Sequence[AnnotatedText], *, pos: Sequence[str] | None, content_only: bool, minimum: int, limit: int,
+    target: Sequence[AnnotatedText], *, pos: Sequence[str] | None, content_only: bool, minimum: int, limit: int, spread: bool,
 ) -> dict[str, Any]:
     languages = {t.language for t in target}
     if len(languages) != 1:
@@ -315,15 +360,74 @@ def _keyness_general(
             unlisted.append({"item": word, "f": f})
             continue
         ratio = math.log2(pmw / general)
-        if ratio > 0:
+        texts = sum(1 for t in target if word in t.index.tables["norm"])
+        if ratio > 0 and not (spread and _few(texts, len(target))):
             rows.append({"item": word, "f": f, "pmw": round(pmw, 1), "pmw_ref": round(general, 2),
                          "log_ratio": round(ratio, 2), "simple_maths": round((pmw + 100) / (general + 100), 2),
-                         "range": sum(1 for t in target if word in t.index.tables["norm"])})
+                         "range": texts, "few": _few(texts, len(target))})
     # Simple maths with n=100 (Kilgarriff 2009) favours words that are frequent and distinctive.
     rows.sort(key=lambda r: -r["simple_maths"])
     return {"rows": rows[: min(limit, MAX_ROWS)], "candidates": len(rows), "kept": len(rows), "mode": "general",
             "tokens": tokens, "texts": len(target), "attribute": "form", "text_test": False, "language": language,
             "unlisted": sorted(unlisted, key=lambda r: -r["f"])[:30], "methods": ["log_ratio", "simple_maths"]}
+
+
+# --------------------------------------------------------------------------- #
+# Texts to read closely
+# --------------------------------------------------------------------------- #
+
+_STRETCH = 100
+
+
+def choose(
+    texts: Sequence[AnnotatedText], reference: Sequence[AnnotatedText] | None = None, *, strata: Mapping[str, str] | None = None,
+    scores: Mapping[str, float] | None = None, lot: int = 0, typical: int = 0, odd: int = 0, high: int = 0, low: int = 0, seed: int = 1,
+) -> dict[str, Any]:
+    """Texts for a close reading. Each draw is made apart, so one text can come out for two reasons.
+
+    lot: every text has the same chance and every stratum its share. typical, odd: the most and the fewest
+    keywords of the whole set per 100 words. high, low: the most and the fewest points in the screen.
+    """
+    _require(texts)
+    lot, typical, odd, high, low = (max(0, min(n, len(texts))) for n in (lot, typical, odd, high, low))
+    if not any((lot, typical, odd, high, low)):
+        raise LocalizedError("choose.none")
+    # By name: the same texts and seed give the same list, whatever the order they come in.
+    texts, rng = sorted(texts, key=lambda t: (_label(t), t.revision_id)), random.Random(seed)
+    luck, start = [rng.random() for _ in texts], int(rng.random() * len(texts))
+    parts = [(strata or {}).get(t.revision_id, "") for t in texts]
+    points = [(scores or {}).get(t.revision_id) for t in texts]
+    if (high or low) and points.count(None) == len(points):
+        raise LocalizedError("choose.no_screens")
+    typicality, keywords = _typicality(texts, reference) if typical or odd else ([None] * len(texts), [])
+    mixed = sorted(range(len(texts)), key=lambda i: (parts[i], luck[i]))
+
+    def first(values: Sequence[float | None], size: int, sign: int) -> list[int]:
+        return [i for _, _, i in sorted((sign * v, luck[i], i) for i, v in enumerate(values) if v is not None)[:size]]
+
+    draws = {"lot": [mixed[(start + n * len(texts)) // lot] for n in range(lot)], "typical": first(typicality, typical, -1),
+             "odd": first(typicality, odd, 1), "high": first(points, high, -1), "low": first(points, low, 1)}
+    rows = [{"document": _label(texts[i]), "revision_id": texts[i].revision_id, "reasons": [name for name, found in draws.items() if i in found],
+             "stratum": parts[i], "typicality": _round(typicality[i], 2), "score": _round(points[i])}
+            for i in dict.fromkeys(i for found in draws.values() for i in found)]
+    return {"rows": rows, "texts": len(texts), "seed": seed, "draws": {name: len(found) for name, found in draws.items() if found},
+            "keywords": keywords, "short_texts": [_label(t) for t, v in zip(texts, typicality, strict=True) if v is None] if typical or odd else [],
+            "unscored": points.count(None) if high or low else 0,
+            "methods": [name for name, used in (("by_lot", lot), ("typicality", typical or odd), ("by_score", high or low)) if used]}
+
+
+def _typicality(texts: Sequence[AnnotatedText], reference: Sequence[AnnotatedText] | None) -> tuple[list[float | None], list[str]]:
+    """Mean number of different keywords in each stretch of 100 words: unlike their total, it does not grow with the length."""
+    found = keyness(texts, reference, spread=True)
+    keywords = {row["item"]: row for row in found["rows"]}
+    if len(keywords) < 10:
+        raise LocalizedError("choose.few_keywords")
+    values: list[float | None] = []
+    for text in texts:
+        words = [_key(t, found["attribute"]) for t in text.words]
+        counts = [len(keywords.keys() & words[n : n + _STRETCH]) for n in range(0, len(words) - _STRETCH + 1, _STRETCH)]
+        values.append(sum(counts) / len(counts) if counts else None)
+    return values, list(keywords)
 
 
 # --------------------------------------------------------------------------- #
@@ -340,12 +444,12 @@ def concordance(
     texts: Sequence[AnnotatedText], query: str, *, context: int = 12, limit: int = 100, offset: int = 0,
     sort: str = "text", sample: int | None = None,
 ) -> dict[str, Any]:
-    """Key word in context with exact offsets. sort: text, left, right, node."""
+    """Key word in context with exact offsets. sort: text, left, right, node. sample: how many, drawn evenly from the texts."""
     _require(texts)
     hits = _hits(texts, compile_query(query))
-    total = len(hits)
+    total, found_in = len(hits), len({h[0] for h in hits})
     if sample is not None and 0 < sample < total:
-        hits = sorted(random.Random(_SEED).sample(hits, sample))
+        hits = _evenly(hits, sample)
     context = max(1, min(context, 40))
 
     def words(n: int, positions: Sequence[int]) -> tuple[str, ...]:
@@ -372,10 +476,19 @@ def concordance(
             "right": _flat(text.text[end : tokens[min(len(tokens), last + context) - 1].end]),
         })
     tokens_total = sum(len(t.words) for t in texts)
-    per_text = Counter(h[0] for h in hits)
-    return {"rows": rows, "total": total, "shown": len(rows), "offset": offset,
+    return {"rows": rows, "total": total, "drawn": len(hits), "shown": len(rows), "offset": offset,
             "pmw": round(stats.per_million(total, tokens_total), 1), "tokens": tokens_total,
-            "range": len(per_text), "texts": len(texts), "query": query}
+            "range": found_in, "texts": len(texts), "query": query, "methods": ["even_sample"] if len(hits) < total else []}
+
+
+def _evenly(hits: Sequence[tuple[int, int, int]], size: int) -> list[tuple[int, int, int]]:
+    """One hit of each text by lot, then another of each, until there are enough: long texts do not fill the sample."""
+    rng = random.Random(_SEED)
+    by_text = defaultdict(list)
+    for hit in sorted(hits, key=lambda _: rng.random()):
+        by_text[hit[0]].append(hit)
+    turns = sorted((turn, rng.random(), hit) for found in by_text.values() for turn, hit in enumerate(found))
+    return sorted(hit for _, _, hit in turns[:size])
 
 
 def _flat(value: str) -> str:
@@ -507,8 +620,10 @@ def _clause_index(text: AnnotatedText) -> tuple[dict, dict]:
 # --------------------------------------------------------------------------- #
 
 
-def distribution(texts: Sequence[AnnotatedText], queries: Mapping[str, str]) -> dict[str, Any]:
-    """Where each query occurs: relative positions for a barcode, counts per text."""
+def distribution(
+    texts: Sequence[AnnotatedText], queries: Mapping[str, str], dates: Mapping[str, tuple[int, int, int]] | None = None,
+) -> dict[str, Any]:
+    """Where each query occurs: relative positions for a barcode, counts per text and the date of each one."""
     _require(texts)
     if not queries or len(queries) > 12:
         raise LocalizedError("lab.queries")
@@ -527,11 +642,12 @@ def distribution(texts: Sequence[AnnotatedText], queries: Mapping[str, str]) -> 
                        "pmw": [round(r, 1) for r in rates], "positions": positions,
                        "range": stats.range_count(counts), "dp": _round(dp[1] if dp else None),
                        "juilland_d": _round(stats.juilland_d(rates))})
-    return {"texts": [_label(t) for t in texts], "sizes": sizes, "series": series, "methods": ["dp"]}
+    return {"texts": [_label(t) for t in texts], "dates": [(dates or {}).get(t.revision_id) for t in texts], "sizes": sizes, "series": series,
+            "methods": ["dp"]}
 
 
 def compare_query(
-    groups: Mapping[str, Sequence[AnnotatedText]], query: str,
+    groups: Mapping[str, Sequence[AnnotatedText]], query: str, dates: Mapping[str, tuple[int, int, int]] | None = None,
 ) -> dict[str, Any]:
     """Rate of one query in two or more groups of texts, one value per text."""
     if len(groups) < 2:
@@ -548,6 +664,7 @@ def compare_query(
         rows.append({"group": name, "texts": len(texts), "f": sum(counts), "tokens": sum(sizes),
                      "pmw": round(stats.per_million(sum(counts), sum(sizes)), 1),
                      "mean_rate": round(sum(rates) / len(rates), 1), "rates": [round(r, 1) for r in rates],
+                     "documents": [_label(t) for t in texts], "dates": [(dates or {}).get(t.revision_id) for t in texts],
                      "interval": [round(v, 1) for v in interval] if interval else None})
     result: dict[str, Any] = {"query": query, "groups": rows, "methods": ["log_ratio", "text_test"]}
     if len(rows) == 2:
@@ -557,7 +674,8 @@ def compare_query(
         if min(len(rates_by_group[0]), len(rates_by_group[1])) >= 3:
             test = stats.mann_whitney(*rates_by_group)
             result["text_test"] = {"u": test["u"], "p": round(test["p"], 4), "cliffs_delta": round(test["cliffs_delta"], 2),
-                                   "permutation_p": round(stats.permutation_test(*rates_by_group), 4)}
+                                   "permutation_p": round(stats.permutation_test(*rates_by_group), 4),
+                                   "least": _least(len(rates_by_group[0]), len(rates_by_group[1]))}
     return result
 
 
@@ -577,28 +695,44 @@ FEATURES: dict[str, tuple[str, str]] = {
 }
 
 
-def feature_table(texts: Sequence[AnnotatedText]) -> dict[str, Any]:
-    """Discourse features per thousand words, comparable across texts."""
-    _require(texts)
-    rows = []
-    for text in texts:
-        found = Counter((m.layer, m.type) for m in discourse_marks(text))
-        size = len(text.words)
-        rows.append({"document": _label(text), "revision_id": text.revision_id, "tokens": size,
-                     "counts": {name: found[key] for name, key in FEATURES.items()},
-                     "rates": {name: round(1000 * found[key] / size, 2) if size else 0 for name, key in FEATURES.items()}})
-    tests = {}
+def feature_table(groups: Mapping[str, Sequence[AnnotatedText]]) -> dict[str, Any]:
+    """Discourse features per thousand words, comparable across texts.
+
+    How much the texts differ is described, never tested, because the words of a text depend on
+    each other. Two groups of texts are tested, with one value per text.
+    """
+    rows, rates = [], {}
+    for group, texts in groups.items():
+        _require(texts)
+        rates[group] = {name: [] for name in FEATURES}
+        for text in texts:
+            found = Counter((m.layer, m.type) for m in discourse_marks(text))
+            size = len(text.words)
+            counts = {name: found[key] for name, key in FEATURES.items()}
+            for name, n in counts.items():
+                rates[group][name].append(1000 * n / size if size else 0.0)
+            rows.append({"document": _label(text), "revision_id": text.revision_id, "group": group, "tokens": size, "counts": counts,
+                         "rates": {name: round(rates[group][name][-1], 2) for name in FEATURES}})
+    differences = {}
     if len(rows) >= 2:
         for name in FEATURES:
-            table = [[r["counts"][name], r["tokens"] - r["counts"][name]] for r in rows if r["tokens"]]
-            result: dict[str, Any] = stats.chi_square(table)
-            tests[name] = {"chi2": round(float(result["statistic"]), 2), "p": float(result["p"]),
-                           "cramers_v": round(float(result["cramers_v"]), 3), "valid": result["valid"]}
-        for name, adjusted in zip(tests, stats.holm([t["p"] for t in tests.values()]), strict=True):
-            tests[name]["p_adjusted"] = round(adjusted, 5)
-            tests[name]["p"] = round(tests[name]["p"], 5)
-    return {"rows": rows, "features": list(FEATURES), "tests": tests, "methods": ["chi2"],
-            "parsed": all(t.parsed for t in texts)}
+            table: dict[str, Any] = stats.chi_square([[r["counts"][name], r["tokens"] - r["counts"][name]] for r in rows if r["tokens"]])
+            differences[name] = {"cramers_v": round(float(table["cramers_v"]), 3), "valid": table["valid"]}
+    result: dict[str, Any] = {"features": list(FEATURES), "groups": [], "differences": differences, "methods": ["cramers_v"],
+                              "parsed": all(t.parsed for texts in groups.values() for t in texts)}
+    if len(groups) > 1:
+        result["groups"] = [{"group": group, "texts": len(texts), "means": {name: round(sum(v) / len(v), 2) for name, v in rates[group].items()}}
+                            for group, texts in groups.items()]
+    if len(groups) == 2 and min(len(texts) for texts in groups.values()) >= 3:
+        left, right = rates.values()
+        tests = {name: stats.mann_whitney(left[name], right[name]) for name in FEATURES}
+        adjusted = stats.holm([t["p"] for t in tests.values()])
+        first, second = map(len, groups.values())
+        result["text_test"] = {"least": _least(first, second, len(FEATURES)),
+                               "features": {name: {"p": round(t["p"], 4), "p_adjusted": round(p, 4), "cliffs_delta": round(t["cliffs_delta"], 2)}
+                                            for (name, t), p in zip(tests.items(), adjusted, strict=True)}}
+        result["methods"].append("text_test")
+    return result | {"rows": rows}
 
 
 def stylometry(texts: Sequence[AnnotatedText], *, words: int = 150) -> dict[str, Any]:

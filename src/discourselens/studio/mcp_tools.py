@@ -81,6 +81,10 @@ def build_server(
         known = catalog(locale, "methods")
         return "\n".join([f"\n{say('method')}:", *(f"- {known[m]['name']}: {known[m]['reads']} {known[m]['caution']}" for m in methods if m in known)])
 
+    def figures(found: dict[str, Any]) -> str:
+        warnings = [labels(locale, "warnings")[code] for code in found.pop("warnings", ())]
+        return "\n".join([json.dumps(found, ensure_ascii=False, indent=1)[:PART_CHARS], *(f"- {w}" for w in warnings), reading(found.get("methods", ()))])
+
     # Documents ----------------------------------------------------------- #
 
     @tool()
@@ -141,15 +145,17 @@ def build_server(
     # Laboratory ---------------------------------------------------------- #
 
     @tool()
-    def search_text(query: str, documents: list[str] | None = None, limit: int = 40, offset: int = 0, context: int = 12) -> str:
+    def search_text(query: str, documents: list[str] | None = None, limit: int = 40, offset: int = 0, context: int = 12, sample: int = 0) -> str:
         with opened() as w:
-            found = w.lab("concordance", documents, query=query, limit=max(1, min(limit, 150)), offset=max(0, offset), context=context)
+            found = w.lab("concordance", documents, query=query, limit=max(1, min(max(limit, sample), 150)), offset=max(0, offset), context=context, sample=sample)
         if not found["total"]:
             return say("no_results")
-        head = say("total", n=found["total"], texts=found["range"], all=found["texts"], pmw=found["pmw"]) + " " + say("shown", n=found["shown"])
+        head = [say("total", n=found["total"], texts=found["range"], all=found["texts"], pmw=found["pmw"]), say("shown", n=found["shown"])]
+        if found["drawn"] < found["total"]:
+            head.append(say("sampled"))
         several = found["texts"] > 1
-        return "\n".join([head, "", *(f"- {r['location']}{', ' + r['document'] if several else ''}: {r['left']} **{r['node']}** {r['right']}"
-                                      for r in found["rows"])])
+        return "\n".join([" ".join(head), "", *(f"- {r['location']}{', ' + r['document'] if several else ''}: {r['left']} **{r['node']}** {r['right']}"
+                                                for r in found["rows"])])
 
     @tool()
     def word_profile(word: str, documents: list[str] | None = None, window: int = 5, limit: int = 25) -> str:
@@ -176,12 +182,12 @@ def build_server(
         return _table(found["rows"], ["rank", "item", "f", "pmw", "range", "dp"]) + "\n" + reading(["dp"])
 
     @tool()
-    def keywords(documents: list[str], reference: list[str] | None = None, limit: int = 40) -> str:
+    def keywords(documents: list[str], reference: list[str] | None = None, limit: int = 40, spread: bool = False) -> str:
         with opened() as w:
-            found = w.lab("keyness", documents, reference=reference, limit=max(1, min(limit, 200)))
+            found = w.lab("keyness", documents, reference=reference, limit=max(1, min(limit, 200)), spread=spread)
         if not found["rows"]:
             return say("no_results")
-        columns = ["item", "f", "f_ref", "pmw", "pmw_ref", "log_ratio", "low", "high", "g2", "bic", "p_adjusted", "range"]
+        columns = ["item", "f", "f_ref", "pmw", "pmw_ref", "log_ratio", "low", "high", "g2", "bic", "p_adjusted", "range", "range_ref"]
         return _table(found["rows"], [c for c in columns if c in found["rows"][0]]) + "\n" + reading(found.get("methods", ()))
 
     @tool()
@@ -206,10 +212,9 @@ def build_server(
         return _table(shown, ["actor", "mentions", "active", "affected", "activation", "verbs", "modifiers"]) if shown else say("no_results")
 
     @tool()
-    def compare_groups(groups: dict[str, list[str]], query: str) -> str:
+    def compare_groups(groups: dict[str, list[str]], query: str = "") -> str:
         with opened() as w:
-            found = w.lab("compare", None, groups=groups, query=query)
-        return json.dumps(found, ensure_ascii=False, indent=1)[:PART_CHARS] + "\n" + reading(found.get("methods", ()))
+            return figures(w.lab("compare", None, groups=groups, query=query) if query.strip() else w.lab("features", None, groups=groups))
 
     @tool()
     def describe_texts(documents: list[str] | None = None, features: bool = False, style: bool = False) -> str:
@@ -223,12 +228,20 @@ def build_server(
         return json.dumps(result, ensure_ascii=False, indent=1)[:PART_CHARS] + "\n" + reading(methods)
 
     @tool()
+    def choose_texts(documents: list[str] | None = None, lot: int = 5, typical: int = 3, odd: int = 2, high: int = 0, low: int = 0,
+                     by: Literal["", "year", "month", "source", "genre", "group"] = "", reference: list[str] | None = None, seed: int = 1) -> str:
+        with opened() as w:
+            found = w.lab("choose", documents, reference=reference, by=by, language=locale, lot=lot, typical=typical, odd=odd, high=high, low=low, seed=seed)
+            ids = {d["revision_id"]: d["id"] for d in w.documents()}
+        names = labels(locale, "draws")
+        rows = [r | {"id": ids[r["revision_id"]], "reasons": ", ".join(names[reason] for reason in r["reasons"])} for r in found["rows"]]
+        return "\n".join([_table(rows, ["id", "document", "reasons", "stratum", "typicality", "score"]), "", found["sentence"], reading(found["methods"])])
+
+    @tool()
     def statistics(kind: Literal["two_by_two", "outcome", "cutoff", "first_occurrence", "survival", "agreement"], data: dict[str, Any],
                    documents: list[str] | None = None) -> str:
         with opened() as w:
-            found = w.lab(kind, documents, **data)
-        warnings = [labels(locale, "warnings")[code] for code in found.pop("warnings", ())]
-        return "\n".join([json.dumps(found, ensure_ascii=False, indent=1)[:PART_CHARS], *(f"- {w}" for w in warnings), reading(found.get("methods", ()))])
+            return figures(w.lab(kind, documents, **data))
 
     # Critical analysis --------------------------------------------------- #
 

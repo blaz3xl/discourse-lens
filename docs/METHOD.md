@@ -99,12 +99,17 @@ Two kinds of figures must not be confused:
 
 A figure is a reason to read, not a finding. In particular:
 
-- A significance test assumes independent observations. Words in a text are not.
+- A significance test assumes independent observations. Words in a text are not. The tests between groups therefore take one value per text, and differences among single texts are described without a test.
+- With few texts no difference can come out firm, however large it is: with three texts against three, p never falls below 0.10. The program says so when it happens.
+- Texts by one author, from one source or with nearby dates resemble each other, and the figures then look firmer than they are. The program warns when the groups follow each other in time and, in “Features and outcome”, when texts share an author or a source.
+- A keyword found in fewer than three texts may belong to one text and not to the whole. The table marks it.
 - With a single text, figures are descriptive. They say nothing about a discourse or a population.
 - Effect size (Log Ratio) says how big a difference is. G² only says how much evidence there is that it is not chance.
 - Readability formulas count word and sentence length. They say nothing about ideology or comprehension.
 - Grammar marks for evaluation, metaphor, topos, mitigation and disclaimers are candidates to be read, not findings.
-- Odds ratios, cut-off points and survival curves describe association in your texts. The outcome must have been judged independently of the features.
+- Odds ratios, cut-off points and survival curves describe association in your texts. The outcome must have been judged independently of the features. In “Features and outcome”, texts under 100 words are left out unless you change it, and p is adjusted to the number of features.
+- “First occurrence” counts all the texts, also those that end without the thing. The log-rank test and the hazard ratio compare something else: the rate among the texts still running.
+- Texts drawn by lot let you say how common something is. Typical, odd or high-scoring texts do not. “Choose texts to read” draws them by a written rule.
 
 In the program, each measure comes with its name, formula, how to read it, a caution and a source.
 
@@ -196,7 +201,7 @@ Without discourse-form lists, modality, presupposition, evidentiality and simila
 
 State what was done, by whom and with what. Take the details from the report and your notes. A model to adapt:
 
-> We analysed [corpus: documents, dates, size] with DiscourseLens [version or commit], following a sociocognitive approach (van Dijk) with reconstruction of practical arguments and topoi. The text was split into [n] segments, of which [n] were coded ([percentage]). Coding and synthesis were carried out by [model or assistant, exact version, dates] using the program's instructions [unchanged / modified as follows]. The program verified that each quotation appears in the source. [We] reviewed [n] propositions: [n] accepted, [n] edited and [n] rejected. [A second automatic coding of n segments matched x % of propositions; this indicates stability, not validity.] [A person coded a blind sample of n segments; agreement was α = x.] The hypothesis was [withheld until the analysis was complete / not withheld]. Frequencies and keywords were computed with [measure, reference, thresholds].
+> We analysed [corpus: documents, dates, size] with DiscourseLens [version or commit], following a sociocognitive approach (van Dijk) with reconstruction of practical arguments and topoi. [How the texts were chosen: the sentence given by “Choose texts to read”.] The text was split into [n] segments, of which [n] were coded ([percentage]). Coding and synthesis were carried out by [model or assistant, exact version, dates] using the program's instructions [unchanged / modified as follows]. The program verified that each quotation appears in the source. [We] reviewed [n] propositions: [n] accepted, [n] edited and [n] rejected. [A second automatic coding of n segments matched x % of propositions; this indicates stability, not validity.] [A person coded a blind sample of n segments; agreement was α = x.] The hypothesis was [withheld until the analysis was complete / not withheld]. Frequencies and keywords were computed with [measure, reference, thresholds].
 
 Also:
 

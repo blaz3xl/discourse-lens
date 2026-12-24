@@ -61,11 +61,12 @@ async def test_every_tool_is_named_described_and_annotated(root, language):
 async def test_laboratory_tools_answer_with_text(root):
     async with Client(build_server(lambda: root, language="es")) as client:
         calls = [
-            ("workspace", {}), ("read_document", {"document": "barrio"}), ("search_text", {"query": "@vecino"}),
+            ("workspace", {}), ("read_document", {"document": "barrio"}), ("search_text", {"query": "@vecino", "sample": 1}),
             ("word_profile", {"word": "barrio"}), ("frequencies", {"documents": ["barrio.txt"]}), ("frequencies", {"ngram": 3}),
             ("keywords", {"documents": ["barrio"], "reference": ["otro"]}), ("keywords", {"documents": ["barrio"]}),
             ("grammar_profile", {}), ("grammar_profile", {"layer": "presupposition"}), ("social_actors", {"actors": {"vecinos": ["@vecino"]}}),
-            ("compare_groups", {"groups": {"a": ["barrio"], "b": ["otro"]}, "query": "@barrio"}), ("describe_texts", {"features": True}),
+            ("compare_groups", {"groups": {"a": ["barrio"], "b": ["otro"]}, "query": "@barrio"}),
+            ("compare_groups", {"groups": {"a": ["barrio"], "b": ["otro"]}}), ("describe_texts", {"features": True}), ("choose_texts", {"lot": 1, "typical": 1}),
             ("discourse_markers", {"documents": ["barrio"], "reference": ["otro"], "focus": ["vecino"]}),
             ("statistics", {"kind": "two_by_two", "data": {"a": 8, "b": 2, "c": 3, "d": 9}}),
             ("statistics", {"kind": "first_occurrence", "data": {"query": "@orden", "groups": {"a": ["barrio"], "b": ["otro"]}}}),
@@ -74,6 +75,17 @@ async def test_laboratory_tools_answer_with_text(root):
             failed, body = await _call(client, name, **arguments)
             assert not failed, (name, body)
             assert body.strip()
+
+
+@pytest.mark.anyio
+async def test_groups_that_are_periods_are_explained(root):
+    with Project.open(root) as project:
+        for document, date in zip(Workspace(project).documents(), ("2019", "2020"), strict=True):
+            project.set_document_metadata(document["document_id"], "date", date)
+    async with Client(build_server(lambda: root, language="en")) as client:
+        for query in ("@barrio", ""):
+            _, body = await _call(client, "compare_groups", groups={"a": ["barrio"], "b": ["otro"]}, query=query)
+            assert catalog("en", "codes")["warnings"]["periods"] in body
 
 
 @pytest.mark.anyio

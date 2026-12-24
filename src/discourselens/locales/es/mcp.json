@@ -15,7 +15,7 @@
   ],
   "search_text": [
    "Buscar en los textos",
-   "Concordancia: cada aparición con su contexto y su página. query admite palabras, @lemas, comodines y condiciones gramaticales. documents: lista de identificadores o nombres; sin ella, todos."
+   "Concordancia: cada aparición con su contexto y su página. query admite palabras, @lemas, comodines y condiciones gramaticales. documents: lista de identificadores o nombres; sin ella, todos. Las primeras apariciones son solo de los primeros textos: con sample=60 salen 60 por sorteo, repartidas entre todos."
   ],
   "word_profile": [
    "Estudiar una palabra",
@@ -27,7 +27,7 @@
   ],
   "keywords": [
    "Encontrar palabras clave",
-   "Palabras características de los documentos frente a reference (otros documentos) o, sin ella, frente a la lengua general. Ordena por tamaño del efecto, no por significación."
+   "Palabras características de los documentos frente a reference (otros documentos) o, sin ella, frente a la lengua general. Ordena por tamaño del efecto, no por significación. range y range_ref dicen en cuántos textos está cada una; spread=true quita las que están en menos de tres o en menos del 5 %."
   ],
   "grammar_profile": [
    "Analizar la gramática",
@@ -39,15 +39,19 @@
   ],
   "compare_groups": [
    "Comparar grupos de textos",
-   "Frecuencia de una búsqueda en dos o más grupos, texto a texto, con prueba estadística y tamaño del efecto. groups: {\"prensa A\": [documentos], \"prensa B\": [documentos]}."
+   "Frecuencia de una búsqueda en dos o más grupos, texto a texto, con prueba estadística y tamaño del efecto. Sin query compara los rasgos discursivos. groups: {\"prensa A\": [documentos], \"prensa B\": [documentos]}. least es la p más baja que permiten tan pocos textos: si pasa de 0,05, la prueba no podía salir firme."
   ],
   "describe_texts": [
    "Describir los textos",
    "Extensión, variedad léxica, densidad, longitud de frase y legibilidad de cada documento. Con features compara rasgos discursivos por mil palabras; con style mide la semejanza de estilo (al menos 3 textos)."
   ],
+  "choose_texts": [
+   "Elegir textos para leer",
+   "Saca unos pocos textos para leerlos a fondo y da la frase para el apartado de métodos. Cuántos por cada vía: lot, por sorteo (by lo reparte por year, month, source, genre o group); typical y odd, los que más y menos palabras clave del conjunto usan, frente a reference o, sin ella, a la lengua general; high y low, los de más y menos puntos en el cribado. El mismo seed da la misma lista. Solo los del sorteo sirven para decir cuán común es algo."
+  ],
   "statistics": [
    "Calcular estadísticas",
-   "Pruebas con datos lingüísticos. kind y data:\n- two_by_two: {a, b, c, d}, odds ratio de una tabla 2×2 (a y b con el rasgo; c y d sin él; a y c con el resultado).\n- outcome: {positive: [documentos con el resultado], features: {nombre: búsqueda}}, regresión logística; el resto de documents son los que no lo tienen.\n- cutoff: {scores: [...], outcomes: [0/1...]}, curva ROC y punto de corte.\n- first_occurrence: {query, groups: {nombre: [documentos]}}, palabras leídas hasta la primera aparición (Kaplan-Meier, log-rank, hazard ratio).\n- survival: {times: [...], events: [0/1...], groups: [...]}, lo mismo con tiempos propios, por ejemplo días.\n- agreement: {units: [[codificador1, codificador2], ...], level: nominal|ordinal|interval}, alfa de Krippendorff y otras medidas.\nEl resultado tiene que haberse juzgado con independencia del rasgo."
+   "Pruebas con datos lingüísticos. kind y data:\n- two_by_two: {a, b, c, d}, odds ratio de una tabla 2×2 (a y b con el rasgo; c y d sin él; a y c con el resultado).\n- outcome: {positive: [documentos con el resultado], features: {nombre: búsqueda}, minimum_words}, regresión logística; el resto de documents son los que no lo tienen. Los textos con menos de minimum_words palabras (100 si no se dice) quedan fuera.\n- cutoff: {scores: [...], outcomes: [0/1...]}, curva ROC y punto de corte.\n- first_occurrence: {query, groups: {nombre: [documentos]}, axis: words|position}, en qué parte de todos los textos ha aparecido ya en cada punto y en cuál no aparece nunca (log-rank y hazard ratio comparan el ritmo entre los textos que siguen).\n- survival: {times: [...], events: [0/1...], groups: [...]}, Kaplan-Meier, log-rank y hazard ratio con tiempos propios, por ejemplo días; events es 0 si el caso se dejó de observar antes de que ocurriera.\n- agreement: {units: [[codificador1, codificador2], ...], level: nominal|ordinal|interval}, alfa de Krippendorff y otras medidas.\nEl resultado tiene que haberse juzgado con independencia del rasgo."
   ],
   "start_critical_analysis": [
    "Empezar un análisis crítico",
@@ -108,6 +112,7 @@
   "added": "Guardado como {id}: {name} ({words} palabras, {language}).",
   "total": "{n} apariciones en {texts} de {all} textos; {pmw} por millón de palabras.",
   "shown": "Se muestran {n}.",
+  "sampled": "Salen por sorteo, repartidas entre los textos.",
   "no_results": "Sin resultados.",
   "collocates": "Colocaciones",
   "relations": "Relaciones gramaticales",

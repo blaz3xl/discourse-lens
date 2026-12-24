@@ -12,6 +12,7 @@ import math
 import random
 from collections import Counter, defaultdict
 from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
+from functools import lru_cache
 from itertools import combinations
 from typing import Any
 
@@ -461,25 +462,64 @@ def odds_ratio(a: int, b: int, c: int, d: int, z: float = 1.959963984540054) -> 
 
 
 def mann_whitney(left: Sequence[float], right: Sequence[float]) -> dict[str, float]:
-    """Mann-Whitney U with tie correction and Cliff's delta as effect size."""
+    """Mann-Whitney U with Cliff's delta as effect size.
+
+    The p value counts every way of splitting the values in small groups, ties included, and uses the
+    normal approximation with tie correction in larger ones.
+    """
     n1, n2 = len(left), len(right)
     if not n1 or not n2:
         raise ValueError("both samples need at least one value")
     pooled = sorted([(value, 0) for value in left] + [(value, 1) for value in right])
-    ranks_left, ties, index = 0.0, 0.0, 0
+    ranks_left, ties, index = 0.0, [], 0
     while index < len(pooled):
         end = index
         while end + 1 < len(pooled) and pooled[end + 1][0] == pooled[index][0]:
             end += 1
-        rank, size = (index + end) / 2 + 1, end - index + 1
-        ties += size**3 - size
-        ranks_left += rank * sum(1 for item in pooled[index : end + 1] if item[1] == 0)
+        ties.append(end - index + 1)
+        ranks_left += ((index + end) / 2 + 1) * sum(1 for item in pooled[index : end + 1] if item[1] == 0)
         index = end + 1
     u = ranks_left - n1 * (n1 + 1) / 2
     n = n1 + n2
-    variance = n1 * n2 / 12 * ((n + 1) - ties / (n * (n - 1))) if n > 1 else 0.0
-    z = 0.0 if variance <= 0 else (abs(u - n1 * n2 / 2) - 0.5) / math.sqrt(variance)
-    return {"u": u, "p": min(1.0, 2 * normal_sf(max(0.0, z))), "cliffs_delta": 2 * u / (n1 * n2) - 1}
+    if n1 * n2 <= _EXACT_PAIRS:
+        p = _rank_sum_tails(min(n1, n2), tuple(ties))[round(abs(2 * u - n1 * n2))] / math.comb(n, n1)
+    else:
+        variance = n1 * n2 / 12 * ((n + 1) - sum(size**3 - size for size in ties) / (n * (n - 1)))
+        z = 0.0 if variance <= 0 else (abs(u - n1 * n2 / 2) - 0.5) / math.sqrt(variance)
+        p = min(1.0, 2 * normal_sf(max(0.0, z)))
+    return {"u": u, "p": p, "cliffs_delta": 2 * u / (n1 * n2) - 1}
+
+
+_EXACT_PAIRS = 400  # twenty texts against twenty
+
+
+@lru_cache(maxsize=512)
+def _rank_sum_tails(n1: int, ties: tuple[int, ...]) -> list[int]:
+    """In how many draws of n1 values the doubled rank sum lies at least d away from the middle, for each d.
+
+    ``ties`` holds how many values share each rank, in order. The number of draws for every sum is one
+    coefficient of a polynomial kept in a single integer, with room for ``width`` bits each.
+    """
+    n = sum(ties)
+    width = math.comb(n, n1).bit_length()
+    draws, seen = [1] + [0] * n1, 0
+    for size in ties:
+        rank = 2 * seen + size + 1
+        for _ in range(size):
+            for taken in range(min(n1, seen + 1), max(0, n1 - n + seen), -1):
+                draws[taken] += draws[taken - 1] << rank * width
+            seen += 1
+    middle, mask = n1 * (n + 1), (1 << width) - 1
+    tails, total = [0] * (n1 * (n - n1) + 1), 0
+    for distance in range(len(tails) - 1, -1, -1):
+        total += sum(draws[n1] >> at * width & mask for at in {middle - distance, middle + distance})
+        tails[distance] = total
+    return tails
+
+
+def least_p(n1: int, n2: int) -> float:
+    """The smallest two-sided p that groups of these sizes can give: every value of one above the other."""
+    return min(1.0, 2 / math.comb(n1 + n2, n1))
 
 
 def permutation_test(
@@ -780,18 +820,30 @@ def _estimates(beta: Sequence[float], variances: Sequence[float], names: Sequenc
 
 
 def logistic_regression(
-    predictors: Sequence[Sequence[float]], outcomes: Sequence[int], names: Sequence[str], iterations: int = 50
+    predictors: Sequence[Sequence[float]], outcomes: Sequence[int], names: Sequence[str], firth: bool = False, iterations: int = 500
 ) -> dict[str, Any]:
-    """Binary logistic regression by Newton-Raphson, with odds ratios and Wald intervals."""
+    """Binary logistic regression by Newton-Raphson, with odds ratios and Wald intervals.
+
+    firth: with Firth's (1993) correction, which has a solution even when a predictor separates
+    the outcomes. With one yes/no predictor it equals adding half a case to each cell.
+    """
     if len(predictors) != len(outcomes) or not outcomes or set(outcomes) != {0, 1}:
         raise ValueError("both outcomes must be present, one per case")
     x = [[1.0, *map(float, row)] for row in predictors]
     k = len(x[0])
-    beta = [0.0] * k
+    beta, leverage = [0.0] * k, [0.0] * len(x)
+
+    def weighted(weights: Sequence[float]) -> list[list[float]]:
+        return [[sum(row[i] * row[j] * w for row, w in zip(x, weights, strict=True)) for j in range(k)] for i in range(k)]
+
     for _ in range(iterations):
         fitted = [1 / (1 + math.exp(-max(-35.0, min(35.0, sum(b * v for b, v in zip(beta, row, strict=True)))))) for row in x]
-        gradient = [sum(row[j] * (y - p) for row, y, p in zip(x, outcomes, fitted, strict=True)) for j in range(k)]
-        information = [[sum(row[i] * row[j] * p * (1 - p) for row, p in zip(x, fitted, strict=True)) for j in range(k)] for i in range(k)]
+        weights = [p * (1 - p) for p in fitted]
+        if firth:
+            plain = weighted(weights)
+            leverage = [w * sum(a * b for a, b in zip(row, _solve(plain, row), strict=True)) for row, w in zip(x, weights, strict=True)]
+        gradient = [sum(row[j] * (y - p + h * (0.5 - p)) for row, y, p, h in zip(x, outcomes, fitted, leverage, strict=True)) for j in range(k)]
+        information = weighted([w * (1 + h) for w, h in zip(weights, leverage, strict=True)])
         step = _solve(information, gradient)
         beta = [b + s for b, s in zip(beta, step, strict=True)]
         if max(map(abs, beta)) > 30:
@@ -846,6 +898,27 @@ def kaplan_meier(times: Sequence[float], events: Sequence[int]) -> dict[str, Any
         if median is None and survival <= 0.5:
             median = time
     return {"steps": steps, "median": median, "n": len(times), "events": sum(events), "censored": len(times) - sum(events)}
+
+
+def cumulative_incidence(times: Sequence[float], events: Sequence[int]) -> dict[str, Any]:
+    """Share of all the units where the event has already happened, when each one was followed to its end.
+
+    A unit that ends without the event will never have it: its end is a competing event, not censoring
+    (Austin, Lee & Fine 2016). With nothing censored the estimate is this share, with a Wilson interval.
+    """
+    if len(times) != len(events) or not times:
+        raise ValueError("each unit needs a time and an event indicator")
+    happened, half = 0, None
+    steps: list[dict[str, float]] = []
+    for time in sorted({t for t, e in zip(times, events, strict=True) if e}):
+        new = sum(1 for t, e in zip(times, events, strict=True) if e and t == time)
+        happened += new
+        low, high = wilson_interval(happened, len(times))
+        steps.append({"time": time, "at_risk": sum(1 for t in times if t >= time), "events": new,
+                      "share": happened / len(times), "low": low, "high": high})
+        if half is None and 2 * happened >= len(times):
+            half = time
+    return {"steps": steps, "half": half, "n": len(times), "events": happened}
 
 
 def log_rank(groups: Sequence[tuple[Sequence[float], Sequence[int]]]) -> dict[str, float]:

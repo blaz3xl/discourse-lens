@@ -1,6 +1,6 @@
 /** Charts as plain SVG, drawn at the real width of their place. Every one has a table beside it. */
 
-import { fill, h, num, fixed, percent, pvalue, quiet, save, svg, t } from "./core.js";
+import { dated, fill, h, num, fixed, percent, pvalue, quiet, save, svg, t } from "./core.js";
 
 const INK = "#1c2b23", SOFT = "#55635a", LINE = "#dce3da", SURFACE = "#fffefa";
 /** Series colours in a fixed order, checked for colour-blind readers. */
@@ -194,10 +194,12 @@ export function intervals(rows, { title, note, name: file, log = false, axis, re
 
 // Time to an event ------------------------------------------------------------ //
 
-/** Kaplan-Meier: steps, confidence band, ticks for censored units and numbers at risk below. */
-export function survivalCurves(groups, { title, note, name: file, axis, side }) {
+/** Steps with their band, ticks where a unit ends without the event and how many are left below.
+ *  The share falls (not yet, Kaplan-Meier) or rises (already, over all the units). */
+export function survivalCurves(groups, { title, note, name: file, axis, rising }) {
   const label = (g) => g.group || t("chart.all_texts");
-  return figure({ title, note, name: file, legend: [...groups.map((g, i) => [label(g), SERIES[i % 6], "line", DASHES[i % 6]]), [t("chart.censored"), SOFT, "tick"]], draw: (w) => {
+  const [value, ends, start] = rising ? ["share", "ended_at", 0] : ["survival", "censored_at", 1];
+  return figure({ title, note, name: file, legend: [...groups.map((g, i) => [label(g), SERIES[i % 6], "line", DASHES[i % 6]]), [t(rising ? "chart.ended" : "chart.censored"), SOFT, "tick"]], draw: (w) => {
     const last = Math.max(...groups.map((g) => g.last), 1);
     const left = Math.max(46, Math.min(gutter(groups.map(label), w, 0.3), 170));
     const height = Math.min(330, Math.max(220, w * 0.42)), top = 10, right = 16;
@@ -206,10 +208,10 @@ export function survivalCurves(groups, { title, note, name: file, axis, side }) 
     const marks = ticks(0, last, w > 560 ? 6 : 3).filter((v) => v <= last);
     const riskAt = (g, time) => {
       const events = g.steps.filter((s) => s.time < time).reduce((sum, s) => sum + s.events, 0);
-      return g.n - events - g.censored_at.filter((c) => c < time).length;
+      return g.n - events - g[ends].filter((c) => c < time).length;
     };
     const step = (points, key) => points.reduce((d, p, i) => (i ? `${d}H${x(p.time)}V${y(p[key])}` : `M${x(p.time)} ${y(p[key])}`), "");
-    const at = (g, time) => g.steps.filter((s) => s.time <= time).at(-1)?.survival ?? 1;
+    const at = (g, time) => g.steps.filter((s) => s.time <= time).at(-1)?.[value] ?? start;
     const table = height + 58;
     return canvas(w, table + groups.length * 20 + 6,
       [0, 0.25, 0.5, 0.75, 1].map((v) => [rule(left, y(v), w - right, y(v), v === 0 ? { stroke: "#77857b" } : {}), words(left - 8, y(v) + 4, percent(v), { "text-anchor": "end" })]),
@@ -217,15 +219,15 @@ export function survivalCurves(groups, { title, note, name: file, axis, side }) 
       words(w - right, height + 36, axis, { "text-anchor": "end" }),
       groups.map((g, i) => {
         const color = SERIES[i % 6];
-        const points = [{ time: 0, survival: 1, low: 1, high: 1 }, ...g.steps];
+        const points = [{ time: 0, [value]: start, low: start, high: start }, ...g.steps];
         const closing = { ...points.at(-1), time: g.last };
         const path = [...points, closing];
         const band = `${step(path, "high")}V${y(closing.low)}${path.slice().reverse().map((p, k, all) => (k === all.length - 1 ? "" : `H${x(p.time)}V${y(all[k + 1].low)}`)).join("")}H${x(0)}Z`;
         return [svg("path", { d: band, fill: color, opacity: 0.11 }),
-          svg("path", { d: step(path, "survival"), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": DASHES[i % 6] }),
-          g.censored_at.map((c) => svg("line", { x1: x(c), x2: x(c), y1: y(at(g, c)) - 6, y2: y(at(g, c)) + 6, stroke: color, "stroke-width": 2 }))];
+          svg("path", { d: step(path, value), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": DASHES[i % 6] }),
+          g[ends].map((c) => svg("line", { x1: x(c), x2: x(c), y1: y(at(g, c)) - 6, y2: y(at(g, c)) + 6, stroke: color, "stroke-width": 2 }))];
       }),
-      words(0, table - 6, t("chart.at_risk"), { fill: INK, "font-weight": 600 }),
+      words(0, table - 6, t(rising ? "chart.running" : "chart.at_risk"), { fill: INK, "font-weight": 600 }),
       groups.map((g, i) => [words(left - 14, table + 14 + i * 20, cut(label(g), left - 16), { "text-anchor": "end" }),
         marks.map((v) => words(x(v), table + 14 + i * 20, num(riskAt(g, v)), { "text-anchor": "middle", fill: INK }))]),
       hint(svg("rect", { x: left, y: top, width: Math.max(1, w - left - right), height: height - top, fill: "transparent" }), (event) => {
@@ -293,6 +295,32 @@ export function strips(groups, { title, note, name: file, axis }) {
         return [name({ label: g.group }, y + 4, left), g.interval && svg("line", { x1: x(g.interval[0]), x2: x(g.interval[1]), y1: y + 13, y2: y + 13, stroke: INK, "stroke-width": 2 }),
           g.rates.map((v) => hint(svg("circle", { cx: x(v), cy: y - 4, r: 5, fill: SERIES[0], "fill-opacity": 0.75, stroke: SURFACE, "stroke-width": 1.5 }), [[num(v, 1), axis]])),
           hint(svg("path", { d: `M${x(g.mean_rate)} ${y + 6}l7 7l-7 7l-7 -7z`, fill: INK }), [[num(g.mean_rate, 1), t("chart.mean")]])];
+      }));
+  } });
+}
+
+/** One point per text at its date, and a line through the mean of each date. series: {label, points: [{date, value, name}]} */
+export function timeline(series, { title, note, name: file, axis }) {
+  const at = ({ date: [year, month, day] }) => year + (Math.max(month, 1) - 1) / 12 + (Math.max(day, 1) - 1) / 372;
+  return figure({ title, note, name: file, legend: series.length > 1 ? series.map((s, i) => [s.label, SERIES[i % 6], "line", DASHES[i % 6]]) : null, draw: (w) => {
+    const points = series.flatMap((s) => s.points).sort((a, b) => at(a) - at(b));
+    const [first, last] = [at(points[0]), at(points.at(-1))];
+    const top = Math.max(...points.map((p) => p.value), 1), marks = ticks(0, top, 4);
+    const left = Math.max(...marks.map((v) => width(num(v)))) + 32, right = 42, height = Math.min(300, Math.max(200, w * 0.38));
+    const x = (v) => left + 8 + ((v - first) / (last - first)) * (w - left - right - 8);
+    const y = (v) => 10 + (1 - v / top) * (height - 10);
+    let edge = -Infinity;
+    const days = points.filter((p) => { const half = width(dated(p.date)) / 2; if (x(at(p)) - half < edge + 10) return false; edge = x(at(p)) + half; return true; });
+    return canvas(w, height + 28,
+      marks.map((v) => [rule(left, y(v), w - right + 8, y(v), v === 0 ? { stroke: "#77857b" } : {}), words(left - 7, y(v) + 4, num(v), { "text-anchor": "end" })]),
+      days.map((p) => [rule(x(at(p)), height, x(at(p)), height + 5, { stroke: "#77857b" }), words(x(at(p)), height + 20, dated(p.date), { "text-anchor": "middle" })]),
+      words(0, 0, axis, { transform: `translate(12 ${y(top / 2)}) rotate(-90)`, "text-anchor": "middle" }),
+      series.map((s, i) => {
+        const color = SERIES[i % 6], means = new Map();
+        for (const p of s.points) means.set(at(p), [...(means.get(at(p)) ?? []), p.value]);
+        const path = [...means].sort(([a], [b]) => a - b).map(([v, all], n) => `${n ? "L" : "M"}${x(v)} ${y(all.reduce((sum, value) => sum + value, 0) / all.length)}`).join("");
+        return [svg("path", { d: path, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-dasharray": DASHES[i % 6] }),
+          s.points.map((p) => hint(svg("circle", { cx: x(at(p)), cy: y(p.value), r: 5, fill: color, "fill-opacity": 0.75, stroke: SURFACE, "stroke-width": 1.5 }), [[num(p.value, 1), axis], [dated(p.date), p.name]]))];
       }));
   } });
 }

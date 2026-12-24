@@ -36,9 +36,9 @@
  },
  "text_test": {
   "name": "Mann-Whitney por texto",
-  "formula": "U sobre la frecuencia relativa de cada texto, p ajustada (Benjamini-Hochberg)",
+  "formula": "U sobre la frecuencia relativa de cada texto; p exacta con pocos textos y ajustada al número de comparaciones (Benjamini-Hochberg en palabras clave, Holm en rasgos)",
   "reads": "La diferencia se mantiene de texto en texto, no solo en unos pocos.",
-  "caution": "Necesita al menos tres textos por grupo; con pocos textos la p mínima posible es alta.",
+  "caution": "Necesita al menos tres textos por grupo. Con tres frente a tres la p no baja de 0,10, y con cuatro frente a cuatro, de 0,029. Cuantas más palabras se comparan, más textos hacen falta.",
   "source": "Lijffijt et al. (2016)"
  },
  "log_dice": {
@@ -111,6 +111,34 @@
   "caution": "Mira siempre la inercia explicada; lo cercano al centro no distingue.",
   "source": "Greenacre (2017)"
  },
+ "by_lot": {
+  "name": "Por sorteo",
+  "formula": "textos en orden de parte y, dentro de cada una, al azar; de ellos, uno cada N / n",
+  "reads": "Cada texto tiene la misma posibilidad de salir. Lo que lees en ellos sirve para decir cuán común es algo en el conjunto.",
+  "caution": "Puede no salir el caso más claro. Con pocos textos, la proporción que veas es muy aproximada.",
+  "source": "Baker y Levon (2015); Riffe, Aust y Lacy (1993)"
+ },
+ "typicality": {
+  "name": "Típicos y raros",
+  "formula": "media de palabras clave distintas en cada tramo de 100 palabras; hasta 100 palabras clave que estén en varios textos",
+  "reads": "Un texto típico usa muchas de las palabras que distinguen al conjunto: enseña cómo suele ser un texto de aquí. Uno raro usa pocas: enseña lo que esa imagen deja fuera.",
+  "caution": "Típico no quiere decir que no haya excepciones, y los raros no dicen cuántas hay. La lista depende también de los textos con que se compara.",
+  "source": "Adaptado de Anthony y Baker (2015)"
+ },
+ "by_score": {
+  "name": "Con más y con menos puntos",
+  "formula": "puntos / máximo del cribado; la media si un texto tiene varios",
+  "reads": "Los de más puntos enseñan cómo funcionan los casos más cargados. Los de menos sirven de contraste.",
+  "caution": "No dicen nada del conjunto, porque se eligen por ser extremos.",
+  "source": "Baker y Levon (2015)"
+ },
+ "even_sample": {
+  "name": "Muestra repartida",
+  "formula": "un pasaje de cada texto por sorteo, luego otro de cada uno, hasta completar la muestra",
+  "reads": "Entran tantos textos como se puede, también los que tienen pocas apariciones.",
+  "caution": "Si calculas una proporción con ella, cada texto pesa lo mismo, tenga muchas apariciones o pocas. No es la proporción del total.",
+  "source": "Sönning (2024)"
+ },
  "chi2": {
   "name": "χ² con residuos ajustados",
   "formula": "Σ(O − E)² / E; V de Cramér como tamaño",
@@ -118,12 +146,19 @@
   "caution": "Exige frecuencias esperadas suficientes (regla de Cochran) y unidades independientes.",
   "source": "Agresti (2013)"
  },
+ "cramers_v": {
+  "name": "V de Cramér",
+  "formula": "√(χ² / N) con una tabla de textos por «es el rasgo» y «no lo es»",
+  "reads": "Cuánto se diferencian los textos en un rasgo: 0, nada; 1, del todo. Sirve para ordenar los rasgos.",
+  "caution": "Describe, no prueba nada. Las palabras de un mismo texto dependen unas de otras, así que un valor p daría demasiadas falsas alarmas.",
+  "source": "Agresti (2013); Winter y Grice (2021)"
+ },
  "odds_ratio": {
   "name": "Odds ratio",
-  "formula": "(a·d) / (b·c); regresión logística si hay varios rasgos",
+  "formula": "(a·d) / (b·c); regresión logística si se mide por texto, con la corrección de Firth cuando un rasgo separa los grupos y con p ajustada al número de rasgos (Holm)",
   "reads": "Por cuánto se multiplican las odds del resultado cuando el rasgo está presente. 1 es sin asociación; un intervalo que incluye el 1 no es concluyente.",
   "caution": "Es asociación, no causa, y no es una probabilidad. Necesita un resultado juzgado con independencia del rasgo.",
-  "source": "Agresti (2013)"
+  "source": "Agresti (2013); Firth (1993)"
  },
  "roc": {
   "name": "Curva ROC y AUC",
@@ -132,11 +167,18 @@
   "caution": "El punto de corte sale optimista en los textos con los que se eligió: confírmalo con otros nuevos.",
   "source": "Hanley y McNeil (1982); Youden (1950)"
  },
+ "incidence": {
+  "name": "Incidencia acumulada",
+  "formula": "textos en los que ya ha aparecido / todos los textos",
+  "reads": "En qué parte de todos los textos ha aparecido ya en cada punto. La mitad se alcanza cuando la curva llega al 50 %.",
+  "caution": "Un texto acabado se ha visto entero: si no lo menciona, ya no lo hará, y por eso sigue en la cuenta. La curva de Kaplan-Meier lo retiraría al terminar y daría una parte demasiado alta.",
+  "source": "Austin, Lee y Fine (2016)"
+ },
  "kaplan_meier": {
   "name": "Kaplan-Meier",
   "formula": "S(t) = Π (1 − sucesos / en riesgo)",
   "reads": "Proporción de textos en los que el suceso aún no ha ocurrido en cada punto, contado en palabras o en días.",
-  "caution": "Los textos donde nunca ocurre quedan censurados en su final. El texto se acaba, así que compara textos de longitud parecida.",
+  "caution": "Supone que un caso que se deja de observar habría seguido como los demás. No sirve para lo que terminó del todo sin que ocurriera, como un texto acabado: para eso está Primera aparición.",
   "source": "Kaplan y Meier (1958)"
  },
  "log_rank": {
@@ -149,7 +191,7 @@
  "hazard_ratio": {
   "name": "Hazard ratio (Cox)",
   "formula": "exp(β) en h(t) = h0(t)·exp(βx)",
-  "reads": "Cuántas veces más rápido ocurre el suceso en un grupo en cada momento. Por encima de 1, antes.",
+  "reads": "Cuántas veces más rápido ocurre el suceso en un grupo en cada momento, entre los casos que siguen en marcha. Por encima de 1, antes.",
   "caution": "Necesita un eje de tiempo y riesgos proporcionales. No mide cuánto de algo tiene un texto.",
   "source": "Cox (1972)"
  },

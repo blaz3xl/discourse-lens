@@ -61,6 +61,8 @@
   "all_texts": "All texts",
   "censored": "censored: observation ends before it happens",
   "at_risk": "At risk",
+  "ended": "a text that ends without mentioning it",
+  "running": "Texts still going that have not mentioned it",
   "cut": "cut-off",
   "sensitivity": "Sensitivity",
   "specificity": "specificity",
@@ -69,6 +71,8 @@
   "beginning": "start of the text",
   "end": "end",
   "mean": "group mean",
+  "timeline": "Use over time",
+  "timeline_note": "Each point is a text at its date. The line joins the mean of each date. Texts without a date are not shown.",
   "distance": "distance",
   "text": "Text",
   "word": "Word",
@@ -110,7 +114,7 @@
   "source": "Source",
   "language": "Language of the text",
   "group_help": "A shared name for texts you will compare, for example “government” and “opposition”.",
-  "date_help": "When it was published or spoken.",
+  "date_help": "When it was published or spoken: 2019, March 2019 or 21 March 2019.",
   "language_help": "Set it if the detection is wrong.",
   "delete_title": "Delete “{name}”",
   "delete_body": "The text is deleted for good, together with its screens and the conversations that include it. This cannot be undone.",
@@ -849,6 +853,7 @@
   "group_name": "Name of group {n}",
   "add_group": "Add group",
   "ungrouped": "Left out",
+  "undivided": "Not divided",
   "nothing": "Nothing meets these conditions. Try a lower minimum.",
   "no_hits": "It does not appear in the chosen texts. Try the lemma (@word) or an asterisk.",
   "no_company": "It appears, but no word goes with it that often. Lower the minimum.",
@@ -857,6 +862,8 @@
   "hits_other": "{n} occurrences",
   "per_million": "{n} per million words",
   "in_texts": "in {n} of {total} texts.",
+  "every_hit": "Every hit",
+  "sampled": "{n} are shown, drawn by lot and spread over the texts.",
   "more_hits": "Show {n} more",
   "types_found_one": "{n} entry",
   "types_found_other": "{n} different entries",
@@ -941,6 +948,7 @@
    "sort": "Sort by",
    "context": "Words on each side",
    "limit": "Lines",
+   "sample": "Sample",
    "attribute": "Count",
    "content_only": "Content words only",
    "minimum": "Minimum frequency",
@@ -963,7 +971,17 @@
    "units": "The two codings",
    "level": "Type of data",
    "focus": "Groups of interest",
-   "quotations": "Count quotations too"
+   "quotations": "Count quotations too",
+   "axis": "Measure by",
+   "spread": "Only words found in several texts",
+   "minimum_words": "Minimum length in words",
+   "lot": "By lot",
+   "by": "Divide the draw by",
+   "typical": "Typical",
+   "odd": "Odd",
+   "high": "Most points in the screen",
+   "low": "Fewest points in the screen",
+   "seed": "Number of the draw"
   },
   "help": {
    "query": "A word, or @ and a lemma to find all its forms.",
@@ -988,7 +1006,22 @@
    "groups_optional": "Optional. With two or more groups, their curves are compared.",
    "usual": "They give the usual values. With 20 or more the range is calculated; with 120 it is solid.",
    "focus": "Names separated by commas, for example: migrants, young people. If left empty, the groups named in the text are used.",
-   "quotations": "What is in quotation marks usually belongs to someone else."
+   "quotations": "What is in quotation marks usually belongs to someone else.",
+   "axis": "Words show how much has to be read. Position lets you compare texts of different length.",
+   "spread": "Leaves out those found in fewer than three texts or in under 5% of them.",
+   "features_groups": "Optional. With two groups, each feature is tested text by text to see which ones set them apart.",
+   "minimum_words": "Shorter texts are left out. In one of 100 words, a single case already counts as 10 per thousand.",
+   "sample": "The first lines come only from the first texts. A sample is drawn by lot and spread over all of them.",
+   "lot": "How many texts. With 0, this way is not used.",
+   "by": "Each part comes in proportion to its number of texts. The detail is the one written for each text.",
+   "typical": "Those that use the most keywords of the whole set.",
+   "odd": "Those that use the fewest.",
+   "high": "Only among the texts with a finished screen.",
+   "seed": "The same number with the same texts always gives the same list. Decide it before you see the result."
+  },
+  "axis": {
+   "words": "Words from the start",
+   "position": "Position in the text (%)"
   },
   "col": {
    "item": "Word",
@@ -1005,6 +1038,7 @@
    "total": "In all",
    "search": "Search",
    "document": "Text",
+   "date": "Date",
    "examples": "Examples",
    "layer": "Layer",
    "type": "Type",
@@ -1068,7 +1102,14 @@
    "share": "Proportion",
    "state": "Against the usual",
    "percentile": "Percentile",
-   "harm": "Name a harm"
+   "harm": "Name a harm",
+   "never": "Does not appear",
+   "half": "Half of them mention it by",
+   "position": "Position",
+   "range_ref": "Texts in the comparison",
+   "reasons": "Why it comes out",
+   "typicality": "Keywords per 100 words",
+   "score": "Points in the screen"
   },
   "apart": "The groups hardly overlap in time, so the hazard ratio cannot be calculated. Compare the curves and the log-rank test.",
   "no_others": "You have chosen every text. Take some out of the selection to use them here."
@@ -1141,7 +1182,9 @@
    "table": "Keywords",
    "unlisted": "Frequent here and absent from the general lexicon:",
    "firm": "When texts are compared one by one, {n} hold (adjusted p below 0.05).",
-   "loose": "When texts are compared one by one, none holds (adjusted p of 0.05 or more): take them as leads."
+   "loose": "When texts are compared one by one, none holds (adjusted p of 0.05 or more): take them as leads.",
+   "cannot": "When texts are compared one by one, none holds. With so few texts, no single word could: {texts} against {reference} are not enough for {candidates} candidate words. Take them as leads.",
+   "star": "The asterisk marks words found in fewer than three texts or in under 5% of them: they may belong to one text and not to the whole."
   },
   "compare": {
    "name": "Compare groups",
@@ -1150,15 +1193,23 @@
    "chart": "Use in each text",
    "note": "Each dot is a text. The diamond is the group mean; the line, its 95% interval.",
    "table": "Use by group",
-   "few": "At least two texts per group are needed to tell whether the difference goes beyond a single text.",
+   "texts": "Text by text",
+   "few": "At least three texts per group are needed to tell whether the difference goes beyond a few particular texts.",
    "firm": "The difference holds when texts are compared one by one.",
-   "loose": "Text by text the difference is not solid: it may be chance."
+   "loose": "Text by text the difference is not solid: it may be chance.",
+   "cannot": "With so few texts the difference could not come out solid, even if the groups had nothing in common. At least four per group are needed."
   },
   "features": {
    "name": "Discourse features",
    "does": "In which features the texts differ: passives, modals, negation, evaluation.",
    "table": "Features per thousand words",
-   "star": "The asterisk warns of cells with few cases: the test is not reliable there."
+   "star": "The asterisk warns of cells with few cases: the figure is not very safe there.",
+   "described": "Cramér’s V says how much the texts differ in each feature: 0, not at all; 1, completely. It has no p value because the words of one text depend on each other, and the test would give too many false alarms. To test a difference, divide the texts into two groups.",
+   "by_group": "Mean of each group per thousand words",
+   "firm": "When texts are compared one by one, {n} features set the groups apart (adjusted p below 0.05).",
+   "loose": "When texts are compared one by one, no feature firmly sets the groups apart (adjusted p of 0.05 or more).",
+   "cannot": "When texts are compared one by one, no feature firmly sets the groups apart. With so few texts, no single feature could: {texts} against {reference} are not enough for {candidates} features.",
+   "few": "At least three texts per group are needed to test the differences. The means only describe these texts."
   },
   "stylometry": {
    "name": "Style",
@@ -1170,6 +1221,19 @@
    "map_note": "Nearby texts use similar words. Words sit close to the texts that favour them.",
    "table": "Distance between each pair",
    "short": "Short texts, with unstable results: {names}."
+  },
+  "choose": {
+   "name": "Choose texts to read",
+   "does": "Takes a few texts to read closely: by lot, typical, odd, or with the most and fewest points.",
+   "more": "When texts are chosen by eye, it is easy to keep those that confirm what one thinks. Here the rule is written down and someone else can repeat the list.",
+   "summary": "{n} of {total} texts.",
+   "short": "Under 100 words there is no telling whether a text is typical or odd. Left out of those two ways: {names}.",
+   "unscored_one": "{n} text has no finished screen and is left out of the choice by points.",
+   "unscored_other": "{n} texts have no finished screen and are left out of the choice by points.",
+   "table": "Chosen texts",
+   "analyse": "Analyse these texts",
+   "sentence": "For your methods section",
+   "keywords": "Keywords used to measure it:"
   },
   "two_by_two": {
    "name": "2×2 table",
@@ -1187,7 +1251,9 @@
    "single": "Odds ratio of each feature on its own",
    "note": "How much the odds of the outcome change for each further occurrence of the feature per thousand words.",
    "table": "Each feature on its own",
-   "texts": "Text by text"
+   "texts": "Text by text",
+   "short": "Left out for having fewer than {minimum} words: {names}.",
+   "star": "The asterisk marks features that separate the two groups completely: their odds ratio is estimated with Firth’s correction."
   },
   "cutoff": {
    "name": "Cut-off point",
@@ -1200,10 +1266,11 @@
   "first_occurrence": {
    "name": "First occurrence",
    "does": "How long each text takes to mention something for the first time.",
-   "more": "Time is measured in words. A text that ends without mentioning it is not discarded: it counts as censored, because all that is known is that it had not appeared by then.",
-   "axis": "words from the start",
-   "chart": "Texts that have not mentioned it yet",
-   "note": "Kaplan-Meier curve with its 95% confidence band. It drops each time a text mentions it.",
+   "more": "The curve counts every text, including those that end without mentioning it: it is already known that they do not. That is why it can stay below 100%. If those texts were removed as they end, it would seem to appear more often than it does.",
+   "summary": "It appears in {events} of {n} texts ({share}).",
+   "chart": "Texts where it has already appeared",
+   "note": "Share of all the texts, with its 95% interval. It rises each time a text mentions it.",
+   "rate": "What follows compares something else: the rate. That is, how often it appears at each moment among the texts that have not ended and do not mention it yet.",
    "table": "First occurrence in each text"
   },
   "survival": {

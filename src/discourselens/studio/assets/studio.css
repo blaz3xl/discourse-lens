@@ -160,6 +160,8 @@ td.sentence{min-width:320px;font-family:var(--serif)}
 .howto dt{font-weight:600}
 .howto dd{display:grid;gap:4px}
 .howto .source{font-size:.8125rem}
+.howto>.actions{margin:12px 0 20px}
+.help+.figures{margin-top:14px}
 .formula{font-family:var(--serif);font-style:italic;font-size:.9375rem;display:block;overflow-wrap:anywhere}
 
 /* Figures */

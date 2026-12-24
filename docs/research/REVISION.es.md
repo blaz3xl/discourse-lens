@@ -106,9 +106,11 @@ La distancia Delta compara textos por sus palabras más frecuentes (Burrows, 200
 
 La regresión logística tiene una larga historia en sociolingüística desde el análisis de reglas variables (Cedergren y Sankoff, 1974), con sucesores de efectos mixtos (Johnson, 2009). Los datos de corpus están anidados en textos y hablantes, y Gries (2015) recomienda por ello modelos multinivel. La *odds ratio* se usa también como medida de clave (Pojanapunya y Watson Todd, 2018).
 
-El análisis de supervivencia se ha aplicado a la difusión y declive de palabras nuevas (Stewart y Eisenstein, 2018). No se encontró ningún estudio que lo aplique al momento en que un marco o una atribución aparece dentro de un texto. La búsqueda no permite afirmar que no exista.
+El análisis de supervivencia se ha aplicado pocas veces al discurso: a cuánto se mantiene un marco en la prensa (Tromble y Meffert, 2016), a cuánto tarda una conversación en acabar o en llegar al ataque personal (De Kock y Vlachos, 2021), a cuándo expresa cada actor una creencia en un debate político (Leifeld y Brandenberger, 2026) y a la difusión y declive de palabras nuevas (Stewart y Eisenstein, 2018). No se encontró ningún estudio que lo aplique al momento en que un marco o una atribución aparece dentro de un texto. La búsqueda no permite afirmar que no exista.
 
-**Decisión.** El programa ofrece *odds ratio*, curvas ROC, regresión logística, Kaplan-Meier, *log-rank* y Cox con el texto como unidad y con avisos sobre muestras pequeñas. **No ajusta modelos de efectos mixtos**, así que con textos de pocos autores o medios los intervalos pueden ser demasiado estrechos. La aplicación de la supervivencia a la primera aparición es exploratoria: la longitud del texto la decide quien escribe y el género fija el orden de la información.
+Un texto terminado no es como un paciente que deja de acudir a las visitas. En el paciente, el suceso aún podría ocurrir: es un caso censurado. Un texto que acaba sin mencionar algo ya no lo mencionará. Su final compite con la aparición, y tratarlo como censura exagera la frecuencia con que algo aparece (Austin et al., 2016).
+
+**Decisión.** El programa ofrece *odds ratio*, curvas ROC, regresión logística, Kaplan-Meier, *log-rank* y Cox con el texto como unidad y con avisos sobre muestras pequeñas. Para la primera aparición no usa Kaplan-Meier. Da la proporción de todos los textos en los que algo ya ha aparecido en cada punto, y la de aquellos en los que no aparece nunca. El *log-rank* y la *hazard ratio* comparan otra cosa: el ritmo entre los textos que aún no han terminado. En la regresión, los valores *p* se ajustan al número de rasgos, los textos demasiado cortos quedan fuera y un aviso señala los que comparten autor o procedencia. **No ajusta modelos de efectos mixtos**, así que con textos de pocos autores o medios los intervalos pueden ser demasiado estrechos. La aplicación de la supervivencia a la primera aparición es exploratoria: la longitud del texto la decide quien escribe y el género fija el orden de la información.
 
 ## 8. Modelos de lenguaje en el análisis del discurso
 
@@ -243,6 +245,7 @@ El resto de lo que conviene buscar:
 - Artstein, R. y Poesio, M. (2008). Inter-coder agreement for computational linguistics. *Computational Linguistics, 34*(4), 555-596. https://doi.org/10.1162/coli.07-034-r2
 - Ashwin, J., Chhabra, A. y Rao, V. (2025). Using large language models for qualitative analysis can introduce serious bias. *Sociological Methods & Research, 55*(3), 795-839. https://doi.org/10.1177/00491241251338246
 - Atwell, K., Simons, M. y Alikhani, M. (2025). Measuring bias and agreement in large language model presupposition judgments. En *Findings of the Association for Computational Linguistics: ACL 2025* (pp. 2096-2107). https://doi.org/10.18653/v1/2025.findings-acl.107
+- Austin, P. C., Lee, D. S. y Fine, J. P. (2016). Introduction to the analysis of survival data in the presence of competing risks. *Circulation, 133*(6), 601-609. https://doi.org/10.1161/CIRCULATIONAHA.115.017719
 - Baker, P. (2015). Does Britain need any more foreign doctors? Inter-analyst consistency and corpus-assisted (critical) discourse analysis. En *Corpora, grammar and discourse* (pp. 283-300). John Benjamins. https://doi.org/10.1075/scl.73.13bak
 - Baker, P., Gabrielatos, C., KhosraviNik, M., Krzyżanowski, M., McEnery, T. y Wodak, R. (2008). A useful methodological synergy? Combining critical discourse analysis and corpus linguistics to examine discourses of refugees and asylum seekers in the UK press. *Discourse & Society, 19*(3), 273-306. https://doi.org/10.1177/0957926508088962
 - Baker, P. y Levon, E. (2015). Picking the right cherries? A comparison of corpus-based and qualitative analyses of news articles about masculinity. *Discourse & Communication, 9*(2), 221-236. https://doi.org/10.1177/1750481314568542
@@ -263,6 +266,7 @@ El resto de lo que conviene buscar:
 - Cristiano, F. y Giovannetti, E. (2026). Can large language models support critical discourse analysis? A pilot experiment. *Umanistica Digitale*, (24), 47-65. https://doi.org/10.60923/issn.2532-8816/23143
 - Curry, N., Baker, P. y Brookes, G. (2024). Generative AI for corpus approaches to discourse studies: A critical evaluation of ChatGPT. *Applied Corpus Linguistics, 4*(1), 100082. https://doi.org/10.1016/j.acorp.2023.100082
 - Da San Martino, G., Barrón-Cedeño, A., Wachsmuth, H., Petrov, R. y Nakov, P. (2020). SemEval-2020 Task 11: Detection of propaganda techniques in news articles. En *Proceedings of the Fourteenth Workshop on Semantic Evaluation* (pp. 1377-1414). https://doi.org/10.18653/v1/2020.semeval-1.186
+- De Kock, C. y Vlachos, A. (2021). Survival text regression for time-to-event prediction in conversations. En *Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021* (pp. 1219-1229). https://doi.org/10.18653/v1/2021.findings-acl.104
 - de Vet, H. C. W., Terwee, C. B., Knol, D. L. y Bouter, L. M. (2006). When to use agreement versus reliability measures. *Journal of Clinical Epidemiology, 59*(10), 1033-1039. https://doi.org/10.1016/j.jclinepi.2005.10.015
 - Dhuliawala, S., Komeili, M., Xu, J., Raileanu, R., Li, X., Celikyilmaz, A. y Weston, J. (2024). Chain-of-verification reduces hallucination in large language models. En *Findings of the Association for Computational Linguistics: ACL 2024* (pp. 3563-3578). https://doi.org/10.18653/v1/2024.findings-acl.212
 - Diamantopoulos, A. y Winklhofer, H. M. (2001). Index construction with formative indicators: An alternative to scale development. *Journal of Marketing Research, 38*(2), 269-277. https://doi.org/10.1509/jmkr.38.2.269.18845
@@ -309,6 +313,7 @@ El resto de lo que conviene buscar:
 - Koplenig, A. (2019). Against statistical significance testing in corpus linguistics. *Corpus Linguistics and Linguistic Theory, 15*(2), 321-346. https://doi.org/10.1515/cllt-2016-0036
 - Krasselt, J., Lemmenmeier-Batinić, D. y Dreesen, P. (2026). Do we still need corpora and corpus analysis platforms? Discourse analysis in times of LLMs. En *Proceedings of the LLMs4SSH Workshop at LREC 2026* (pp. 67-72). https://doi.org/10.63317/3qjxyff7rp9n
 - Krippendorff, K. (2004). Reliability in content analysis. *Human Communication Research, 30*(3), 411-433. https://doi.org/10.1111/j.1468-2958.2004.tb00738.x
+- Leifeld, P. y Brandenberger, L. (2026). Endogenous coalition formation in policy debates. *American Journal of Political Science*. https://doi.org/10.1111/ajps.70079
 - Lijffijt, J. y Gries, S. Th. (2012). Correction to Stefan Th. Gries' "Dispersions and adjusted frequencies in corpora". *International Journal of Corpus Linguistics, 17*(1), 147-149. https://doi.org/10.1075/ijcl.17.1.08lij
 - Lijffijt, J., Nevalainen, T., Säily, T., Papapetrou, P., Puolamäki, K. y Mannila, H. (2016). Significance testing of word frequencies in corpora. *Digital Scholarship in the Humanities, 31*(2), 374-397. https://doi.org/10.1093/llc/fqu064
 - Lijmer, J. G., Mol, B. W., Heisterkamp, S., Bonsel, G. J., Prins, M. H., van der Meulen, J. H. P. y Bossuyt, P. M. M. (1999). Empirical evidence of design-related bias in studies of diagnostic tests. *JAMA, 282*(11), 1061-1066. https://doi.org/10.1001/jama.282.11.1061
@@ -354,6 +359,7 @@ El resto de lo que conviene buscar:
 - Tam, Z. R., Wu, C.-K., Tsai, Y.-L., Lin, C.-Y., Lee, H. y Chen, Y.-N. (2024). Let me speak freely? A study on the impact of format restrictions on large language model performance. En *Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing: Industry Track* (pp. 1218-1236). https://doi.org/10.18653/v1/2024.emnlp-industry.91
 - Toolan, M. (1997). What is critical discourse analysis and why are people saying such terrible things about it? *Language and Literature, 6*(2), 83-103. https://doi.org/10.1177/096394709700600201
 - Törnberg, P. (2024). *Best practices for text annotation with large language models*. arXiv. https://doi.org/10.48550/arXiv.2402.05129
+- Tromble, R. y Meffert, M. F. (2016). The life and death of frames: Dynamics of media frame duration. *International Journal of Communication, 10*, 5079-5101.
 - Uchida, S. (2024). Using early LLMs for corpus linguistics: Examining ChatGPT's potential and limitations. *Applied Corpus Linguistics, 4*(1), 100089. https://doi.org/10.1016/j.acorp.2024.100089
 - Vallejo Vera, S. y Driggers, H. (2025). LLMs as annotators: the effect of party cues on labelling decisions by large language models. *Humanities and Social Sciences Communications, 12*, 1530. https://doi.org/10.1057/s41599-025-05834-4
 - van Dijk, T. A. (1992). Discourse and the denial of racism. *Discourse & Society, 3*(1), 87-118. https://doi.org/10.1177/0957926592003001005
@@ -390,6 +396,7 @@ El resto de lo que conviene buscar:
 | Artstein y Poesio (2008) | Resumen |
 | Ashwin et al. (2025) | Resumen |
 | Atwell et al. (2025) | Texto |
+| Austin et al. (2016) | Resumen |
 | Baker (2015) | Resumen |
 | Baker et al. (2008) | Texto |
 | Baker y Levon (2015) | Texto |
@@ -410,6 +417,7 @@ El resto de lo que conviene buscar:
 | Cristiano y Giovannetti (2026) | Texto |
 | Curry et al. (2024) | Resumen (y síntesis en Gillings et al.) |
 | Da San Martino et al. (2020) | Texto |
+| De Kock y Vlachos (2021) | Texto |
 | de Vet et al. (2006) | Resumen |
 | Dhuliawala et al. (2024) | Resumen |
 | Diamantopoulos y Winklhofer (2001) | Resumen (y una fuente secundaria) |
@@ -453,6 +461,7 @@ El resto de lo que conviene buscar:
 | Koplenig (2019) | Resumen |
 | Krasselt et al. (2026) | Texto |
 | Krippendorff (2004) | Resumen |
+| Leifeld y Brandenberger (2026) | Texto (partes, de la versión previa en arXiv) |
 | Lijffijt y Gries (2012) | Texto |
 | Lijffijt et al. (2016) | Resumen |
 | Lijmer et al. (1999) | Resumen |
@@ -496,6 +505,7 @@ El resto de lo que conviene buscar:
 | Tam et al. (2024) | Resumen |
 | Toolan (1997) | Ficha |
 | Törnberg (2024) | Texto (partes) |
+| Tromble y Meffert (2016) | Texto |
 | Uchida (2024) | Resumen |
 | Vallejo Vera y Driggers (2025) | Texto |
 | van Dijk (1992) | Texto (partes) |

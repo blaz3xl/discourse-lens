@@ -50,12 +50,22 @@ def cutoff(scores: Sequence[float], outcomes: Sequence[int]) -> dict[str, Any]:
             "positives": curve["positives"], "negatives": curve["negatives"], "warnings": ["in_sample"], "methods": ["roc"]}
 
 
-def outcome_model(texts: Sequence[AnnotatedText], outcomes: Sequence[int], features: Mapping[str, str]) -> dict[str, Any]:
-    """Which features go with an outcome judged beforehand, text by text (logistic regression)."""
+def outcome_model(
+    texts: Sequence[AnnotatedText], outcomes: Sequence[int], features: Mapping[str, str], minimum_words: int = 1,
+) -> dict[str, Any]:
+    """Which features go with an outcome judged beforehand, text by text (logistic regression).
+
+    Texts under minimum_words are left out: a single case would move their rate too much.
+    """
     if len(texts) != len(outcomes) or set(outcomes) != {0, 1}:
         raise LocalizedError("outcomes.both")
     if not 1 <= len(features) <= 8:
         raise LocalizedError("outcomes.features")
+    short = [t.name for t in texts if len(t.words) < minimum_words]
+    kept = [(t, y) for t, y in zip(texts, outcomes, strict=True) if len(t.words) >= minimum_words]
+    texts, outcomes = [t for t, _ in kept], [y for _, y in kept]
+    if set(outcomes) != {0, 1}:
+        raise LocalizedError("outcomes.short", minimum=minimum_words)
     names = list(features)
     compiled = [compile_query(source) for source in features.values()]
     rates = [[1000 * sum(1 for _ in query.find(t.tokens, t.sentences, t.index)) / max(1, len(t.words)) for query in compiled] for t in texts]
@@ -68,48 +78,78 @@ def outcome_model(texts: Sequence[AnnotatedText], outcomes: Sequence[int], featu
                                  "mean_without": round(_mean([v for v, y in zip(column, outcomes, strict=True) if not y]), 2),
                                  "auc": round(stats.roc_curve(column, outcomes)["auc"], 3)}  # type: ignore[call-overload]
         try:
-            entry |= _terms(stats.logistic_regression([[v] for v in column], outcomes, [name]), "odds_ratio")[0]
+            model = _logistic([[v] for v in column], outcomes, [name])
+            entry |= {**_terms(model, "odds_ratio")[0], "corrected": model["corrected"]}
         except ValueError as error:
             entry["problem"] = _problem(error)
         single.append(entry)
     joint = None
     probabilities = None
+    corrected = any(entry.get("corrected") for entry in single)
     if len(names) > 1:
         try:
-            model: dict[str, Any] = stats.logistic_regression(rates, outcomes, names)
+            model = _logistic(rates, outcomes, names)
             joint = _terms(model, "odds_ratio")
             probabilities = [round(p, 4) for p in model["fitted"]]
+            corrected = corrected or model["corrected"]
         except ValueError as error:
             warnings.append(_problem(error))
+    for terms in (single, joint or []):
+        tested = [t for t in terms if "p" in t]
+        for term, p in zip(tested, stats.holm([t["p"] for t in tested]), strict=True):
+            term["p_adjusted"] = round(p, 5)
+    if corrected:
+        warnings.append("corrected")
     if min(sum(outcomes), len(outcomes) - sum(outcomes)) / len(names) < 10:
         warnings.append("few_events")
     rows = [{"document": t.name, "revision_id": t.revision_id, "outcome": y, "rates": [round(v, 2) for v in row],
              **({"probability": probabilities[i]} if probabilities else {})}
             for i, (t, y, row) in enumerate(zip(texts, outcomes, rates, strict=True))]
     return {"n": len(texts), "events": sum(outcomes), "features": names, "single": single, "joint": joint, "rows": rows,
-            "warnings": warnings, "methods": ["odds_ratio", "roc"]}
+            "minimum_words": minimum_words, "short_texts": short, "warnings": warnings, "methods": ["odds_ratio", "roc"]}
+
+
+def _logistic(predictors: Sequence[Sequence[float]], outcomes: Sequence[int], names: Sequence[str]) -> dict[str, Any]:
+    """The plain model or, when a feature separates the outcomes and leaves it without a solution, the corrected one."""
+    try:
+        return stats.logistic_regression(predictors, outcomes, names) | {"corrected": False}
+    except ValueError:
+        return stats.logistic_regression(predictors, outcomes, names, firth=True) | {"corrected": True}
 
 
 def survival(times: Sequence[float], events: Sequence[int], groups: Sequence[str]) -> dict[str, Any]:
     """Kaplan-Meier per group, log-rank and hazard ratio against the first group."""
     if not times or not len(times) == len(events) == len(groups) or min(times) < 0 or not set(events) <= {0, 1}:
         raise LocalizedError("outcomes.length")
-    names = list(dict.fromkeys(groups))
-    warnings: list[str] = [] if sum(events) else ["no_event"]
-    curves, samples = [], []
-    for name in names:
-        t = [v for v, g in zip(times, groups, strict=True) if g == name]
-        e = [v for v, g in zip(events, groups, strict=True) if g == name]
-        samples.append((t, e))
+    curves = []
+    for name, (t, e) in _samples(times, events, groups).items():
         curve: dict[str, Any] = stats.kaplan_meier(t, e)
         curves.append({"group": name, "n": curve["n"], "events": curve["events"], "censored": curve["censored"], "median": curve["median"],
                        "last": max(t), "censored_at": sorted(v for v, happened in zip(t, e, strict=True) if not happened),
-                       "steps": [{k: round(v, 4) for k, v in step.items()} for step in curve["steps"]]})
-    result: dict[str, Any] = {"groups": curves, "log_rank": None, "hazard": None, "warnings": warnings, "methods": ["kaplan_meier"]}
-    if len(names) > 1 and min(len(t) for t, _ in samples) < 5:
+                       "steps": _rounded(curve["steps"])})
+    rates = _rates(times, events, groups)
+    return {"groups": curves, **rates, "methods": ["kaplan_meier", *rates["methods"]]}
+
+
+def _samples(times: Sequence[float], events: Sequence[int], groups: Sequence[str]) -> dict[str, tuple[list[float], list[int]]]:
+    return {name: ([v for v, g in zip(times, groups, strict=True) if g == name], [v for v, g in zip(events, groups, strict=True) if g == name])
+            for name in dict.fromkeys(groups)}
+
+
+def _rounded(steps: Sequence[Mapping[str, float]]) -> list[dict[str, float]]:
+    return [{k: round(v, 4) for k, v in step.items()} for step in steps]
+
+
+def _rates(times: Sequence[float], events: Sequence[int], groups: Sequence[str]) -> dict[str, Any]:
+    """How fast the event comes among the units still running: log-rank and hazard ratio against the first group."""
+    samples = _samples(times, events, groups)
+    names = list(samples)
+    warnings: list[str] = [] if sum(events) else ["no_event"]
+    result: dict[str, Any] = {"log_rank": None, "hazard": None, "warnings": warnings, "methods": []}
+    if len(names) > 1 and min(len(t) for t, _ in samples.values()) < 5:
         warnings.append("small_group")
     if len(names) == 2 and sum(events):
-        test = stats.log_rank(samples)
+        test = stats.log_rank(list(samples.values()))
         result["log_rank"] = {"statistic": round(test["statistic"], 3), "p": round(test["p"], 5)}
         result["methods"].append("log_rank")
     if len(names) > 1 and sum(events):
@@ -122,26 +162,37 @@ def survival(times: Sequence[float], events: Sequence[int], groups: Sequence[str
     return result
 
 
-def first_occurrence(groups: Mapping[str, Sequence[AnnotatedText]], query: str) -> dict[str, Any]:
-    """Words read until something first appears; texts where it never does are censored at their end."""
+def first_occurrence(groups: Mapping[str, Sequence[AnnotatedText]], query: str, axis: str = "words") -> dict[str, Any]:
+    """Share of all the texts where something has already appeared, by words read or by position in the text.
+
+    A finished text without it never has it, so it stays in the count to the end.
+    """
+    if axis not in {"words", "position"}:
+        raise LocalizedError("outcomes.axis")
     compiled = compile_query(query)
     rows = []
     for name, texts in groups.items():
         for text in texts:
-            before = 0
             hit = next(iter(compiled.find(text.tokens, text.sentences, text.index)), None)
-            if hit is not None:
-                before = sum(1 for token in text.tokens[: hit[0]] if token.is_word)
+            size = len(text.words)
+            before = size if hit is None else sum(1 for token in text.tokens[: hit[0]] if token.is_word)
             rows.append({"document": text.name, "revision_id": text.revision_id, "group": name, "event": int(hit is not None),
-                         "time": before if hit is not None else len(text.words),
+                         "words": before, "position": round(100 * before / max(1, size), 1), "length": size,
                          "location": text.location(text.tokens[hit[0]].start) if hit is not None else ""})
     if not rows:
         raise LocalizedError("lab.no_texts")
-    result = survival([r["time"] for r in rows], [r["event"] for r in rows], [r["group"] for r in rows])
-    sizes = [len(t.words) for texts in groups.values() for t in texts]
-    if max(sizes) > 3 * max(1, min(sizes)):
-        result["warnings"].append("lengths_differ")
-    return result | {"rows": rows, "query": query}
+    times, events, names = [r[axis] for r in rows], [r["event"] for r in rows], [r["group"] for r in rows]
+    curves = []
+    for name, (t, e) in _samples(times, events, names).items():
+        curve: dict[str, Any] = stats.cumulative_incidence(t, e)
+        curves.append({"group": name, "n": curve["n"], "events": curve["events"], "never": curve["n"] - curve["events"],
+                       "share": round(curve["events"] / curve["n"], 4), "half": curve["half"],
+                       "last": 100 if axis == "position" else max(r["length"] for r in rows if r["group"] == name),
+                       "ended_at": sorted(v for v, happened in zip(t, e, strict=True) if not happened), "steps": _rounded(curve["steps"])})
+    rates = _rates(times, events, names)
+    if max(r["length"] for r in rows) > 3 * max(1, min(r["length"] for r in rows)):
+        rates["warnings"].append("lengths_differ")
+    return {"groups": curves, **rates, "methods": ["incidence", *rates["methods"]], "rows": rows, "query": query, "axis": axis}
 
 
 def _mean(values: Sequence[float]) -> float:
