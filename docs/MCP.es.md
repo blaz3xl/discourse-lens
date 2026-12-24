@@ -87,6 +87,8 @@ uv sync --extra mcp --extra linguistics --group models
 claude mcp add discourselens -- uv run --project /ruta/a/discourselens discourselens-mcp --language es
 ```
 
+Repita `uv sync` cada vez que actualice el código. La orden instalada no se renueva sola y podría arrancar el servidor anterior.
+
 En Claude Desktop, añada esto a su archivo de configuración (`claude_desktop_config.json`) y reinicie la aplicación:
 
 ```json
@@ -150,6 +152,7 @@ Quitar el conector en claude.ai o ChatGPT no lo revoca por sí solo en Discourse
 | La solicitud ya se ha usado o ha caducado | Empiece de nuevo la conexión desde el cliente. |
 | Origen no permitido (403) | Un cliente de navegador desde un sitio que el servidor no acepta. Se aceptan Claude, ChatGPT, VS Code para la web y las direcciones locales. |
 | «Esta conexión solo permite leer» | Se autorizó sin permiso para guardar, el token es de solo lectura o la orden lleva `--read-only`. Conéctese permitiendo escribir. |
+| El asistente dice que la conexión se cerró, justo después de actualizar | La orden instalada es de una versión anterior. Repita `uv sync --extra mcp --extra linguistics --group models` y reinicie el cliente. |
 | No aparecen los documentos | La orden local usa su propia carpeta. Revise `--project` o conéctese a la dirección web. |
 | Faltan los lemas o la gramática | El analizador de esa lengua no está instalado. Vea los [límites conocidos](METODO.es.md#límites-conocidos). |
 | Aparecen decenas de herramientas de bajo nivel | Opciones como `--import-root`, `--verbose` o `--transport` son del conjunto anterior y lo inician. Quítelas para usar las herramientas nuevas. |

@@ -89,6 +89,8 @@ uv sync --extra mcp --extra linguistics --group models
 claude mcp add discourselens -- uv run --project /path/to/discourselens discourselens-mcp --language en
 ```
 
+Run `uv sync` again whenever you update the code. The installed command does not renew itself and could start the previous server.
+
 For Claude Desktop, add this to its configuration file (`claude_desktop_config.json`) and restart it:
 
 ```json
@@ -152,6 +154,7 @@ Removing the connector in claude.ai or ChatGPT does not by itself revoke it here
 | "This request has already been used or has expired" | Start the connection again from the client. |
 | Origin not allowed (403) | A browser-based client from a site the server does not accept. Claude, ChatGPT, VS Code for the web and local addresses are accepted. |
 | "This connection can only read" (in Spanish: «Esta conexión solo permite leer») | The connection was authorised without saving, the token is read only, or the command has `--read-only`. Connect again with writing allowed. |
+| The assistant says that the connection closed, right after an update | The installed command belongs to an earlier version. Run `uv sync --extra mcp --extra linguistics --group models` again and restart the client. |
 | The documents do not appear | The local command uses its own folder. Check `--project`, or connect to the web address. |
 | Lemmas or grammar are missing | The parser for that language is not installed. See [METHOD.md](METHOD.md#known-limits). |
 | Dozens of low-level tools appear | Options such as `--import-root`, `--verbose` or `--transport` belong to the previous tool set and start it. Remove them to use the new tools. |
