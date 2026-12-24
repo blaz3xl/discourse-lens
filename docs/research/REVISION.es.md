@@ -185,13 +185,13 @@ Una validación modesta necesitaría unos 140 textos de una lengua y un género,
 
 ### 10.3 Qué hace el programa
 
-**Decisión.** El cribado son doce preguntas con cita obligatoria, sin punto de corte mientras no lo calibre quien lo usa. Los rasgos son distintos entre sí y su suma es un índice formativo, así que no se seleccionaron por su correlación (Diamantopoulos y Winklhofer, 2001). Los diez marcadores se muestran aparte y no suman puntos. Se probaron con dos corpus públicos en inglés etiquetados por personas (Kiesel et al., 2019; Da San Martino et al., 2020) y con textos en español. Los resultados y sus límites están en [METODO.es.md](../METODO.es.md#el-cribado-y-los-marcadores).
+**Decisión.** El cribado son trece preguntas: once suman puntos y dos están a prueba. Cada punto exige una cita y dice contra quién va, por qué motivo y con qué voz. Lo que se cita para rechazarlo no suma, y el poder de cada grupo se juzga aparte. El total se muestra siempre con su margen de error, y no hay punto de corte mientras no lo calibre quien lo usa. Los rasgos son distintos entre sí y su suma es un índice formativo, así que no se seleccionaron por su correlación (Diamantopoulos y Winklhofer, 2001). Los diez marcadores se muestran aparte y no suman puntos. Se probaron con dos corpus públicos en inglés etiquetados por personas (Kiesel et al., 2019; Da San Martino et al., 2020) y con textos en español. Las preguntas se probaron en su primera versión, de doce, que no recogía ni el grupo, ni el motivo, ni la voz. Los resultados y sus límites están en [METODO.es.md](../METODO.es.md#el-cribado-y-los-marcadores).
 
 ## 11. Informar y reproducir
 
 Los modelos alojados por empresas comprometen la reproducibilidad y la confidencialidad (Ollion et al., 2024). Bednarek et al. (2024) reclaman responsabilidad y transparencia en el análisis del discurso basado en corpus, y ya hay listas de comprobación para informar del uso de modelos, una general (Feuerriegel et al., 2026) y otra para investigación cualitativa, todavía sin revisión por pares (Fehring et al., 2026). Törnberg (2024) reúne buenas prácticas de anotación.
 
-**Decisión.** El informe declara el marco, la cobertura, las instrucciones modificadas, la revisión humana, las citas no verificadas y las interpretaciones descartadas. El investigador debe añadir el modelo, su versión y las fechas, además de conservar los materiales.
+**Decisión.** El informe declara el marco, la cobertura, las instrucciones modificadas, la revisión humana, las citas no verificadas y las interpretaciones descartadas. También dice qué modelo leyó el texto, con qué ajustes y cuándo. Si leyó un asistente, pone el modelo que él declaró, sin poder comprobarlo. El investigador debe verificar ese dato y conservar los materiales.
 
 ## 12. Lo que falta y búsquedas que conviene repetir
 
