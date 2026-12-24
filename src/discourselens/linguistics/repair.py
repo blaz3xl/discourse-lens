@@ -29,6 +29,12 @@ _ENDINGS = sorted(
 )
 _CLITIC = re.compile(r"(?:me|te|se|nos|os|lo|la|los|las|le|les){1,2}\Z")
 _STEM_SPELLING = (("zc", "c"), ("qu", "c"), ("gu", "g"), ("c", "z"), ("j", "g"), ("ue", "o"), ("ie", "e"), ("y", ""))
+# Singular words in -s whose shorter form is a word too, or nearly.
+_SINGULAR_IN_S = {"dios", "caos", "cosmos", "martes", "status", "blues", "logos"}
+# Endings of adjectives that change with the gender. Without them "casa", taken for an adjective, would become "caso".
+_FEMININE = re.compile(r".{2,}(?:ic|os|ad|id|iv|an|eñ|ari|ori|ern)a\Z")
+_ACCENTED = str.maketrans("aeiou", "áéíóú")
+_UNACCENTED = str.maketrans("áéíóú", "aeiou")
 GLUED_LANGUAGES = {"es": "yaoe", "ca": "iao", "pt": "eao", "it": "eao"}
 
 
@@ -92,6 +98,23 @@ def _spanish_infinitive(form: str) -> str | None:
     return best[1] if best else None
 
 
+@lru_cache(maxsize=100_000)
+def _spanish_singular(form: str) -> str | None:
+    """"cobardes" gives "cobarde", "veces" gives "vez" and "naciones" gives "nación"; "crisis" and "país" give nothing."""
+    if len(form) < 4 or not form.isalpha() or not form.endswith("s") or form in _SINGULAR_IN_S:
+        return None
+    candidates = [form[:-1]] if form[-2] in "aeiouáéíóú" else []
+    if form.endswith("es") and form[-3] not in "aeiouáéíóú":
+        stem = form[:-3] + "z" if form.endswith("ces") else form[:-2]
+        plain = stem.translate(_UNACCENTED)
+        vowel = max(map(plain.rfind, "aeiou"))
+        candidates += [stem, plain, plain[:vowel] + plain[vowel].translate(_ACCENTED) + plain[vowel + 1 :]] if vowel >= 0 else []
+    best = max(candidates, key=lambda word: zipf(word, "es"), default="")
+    # "cafés" is a plural and "cortés" is not: there the singular has to be the usual form.
+    margin = 0.0 if form[-2] in "áéíóú" else 1.0
+    return best if zipf(best, "es") >= max(2.0, zipf(form, "es") - margin) else None
+
+
 def repair_lemma(language: str, text: str, lemma: str, pos: str, morph: str) -> str:
     """Return a corrected lemma, or the original one when it is acceptable."""
     if " " in lemma:
@@ -105,6 +128,14 @@ def repair_lemma(language: str, text: str, lemma: str, pos: str, morph: str) -> 
         if not future and _is_infinitive(folded) and zipf(folded, "es") >= 1.5:
             return lemma
         return _spanish_infinitive(form) or lemma
+    if pos in {"NOUN", "ADJ"} and folded == form:
+        folded = _spanish_singular(form) or folded
+    if pos == "ADJ" and _FEMININE.fullmatch(folded):
+        masculine = folded[:-1] + "o"
+        if zipf(masculine, "es") >= max(2.0, zipf(folded, "es") - 0.5):
+            return masculine
+    if folded != lemma.casefold():
+        return folded
     # "caos" and "crisis" are singular: the shorter form barely exists.
     singular = pos == "NOUN" and form.endswith("s") and folded == form[:-1]
     return form if singular and zipf(form, "es") - zipf(folded, "es") > 1.5 else lemma

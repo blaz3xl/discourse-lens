@@ -27,7 +27,7 @@ from .repair import GLUED_LANGUAGES, repair_lemma, split_glued_words
 if TYPE_CHECKING:
     from ..project import Project
 
-ANNOTATION_VERSION = "annotation-v2"
+ANNOTATION_VERSION = "annotation-v3"
 # Larger model first: quality matters more than load time for a single reader.
 PARSER_MODELS: dict[str, tuple[str, ...]] = {
     "es": ("es_core_news_lg", "es_core_news_md", "es_core_news_sm"),
