@@ -50,7 +50,7 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
         judged: list[tuple[str, int]] = []
         for actor in p["actors"]:
             name = label_of.get(str(actor["name"]).casefold(), str(actor["name"]))
-            side = side_of.get(name, actor["side"])
+            side = side_of[name] if name in side_of else actor["side"]
             sides.add(side)
             judged.append((side, actor["evaluation"]))
             row = actors.setdefault(name, {"actor": name, "side": side, "propositions": 0, "values": [], "roles": Counter(), "ids": []})

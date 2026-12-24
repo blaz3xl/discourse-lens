@@ -176,7 +176,8 @@ def readers(engine: StudyEngine, study_id: str, language: str) -> list[str]:
         return text(language, f"report.{key}", **values)
 
     paragraphs = []
-    for r in engine.stage(study_id, "readers") or ([{"who": {}}] if engine.stage(study_id, "context") else []):
+    known: list[dict[str, Any]] = engine.stage(study_id, "readers") or ([{"who": {}}] if engine.stage(study_id, "context") else [])
+    for r in known:
         who = r["who"]
         if not who:
             paragraphs.append(say("reader_unknown"))

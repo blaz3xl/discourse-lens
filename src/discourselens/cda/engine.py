@@ -697,7 +697,7 @@ class StudyEngine:
             # A study that is already under way began before this was kept.
             readers = [] if task_id == "context" else [{"who": {}}]
         who = {**reader, "version": software_version()}
-        entry = next((r for r in readers if r["who"] == who), None)
+        entry: dict[str, Any] | None = next((r for r in readers if r["who"] == who), None)
         if entry is None:
             entry = {"who": who, "first": _now(), "accepted": 0, "returned": 0, "failed": 0}
             readers.append(entry)

@@ -384,7 +384,7 @@ def test_power_is_established_outside_the_text(project, revision):
     assert check(groups=[], orientation="unclear", why="No hay grupos enfrentados.")[0]
     for basis, provisional in (("source", False), ("background", True)):
         accepted, kept = check(groups=[relation | {"basis": basis}])
-        assert accepted
+        assert accepted and kept
         assert (kept["orientation"], kept["provisional"]) == ("supports", provisional)
 
 

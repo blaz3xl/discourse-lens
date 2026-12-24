@@ -191,7 +191,7 @@ def check(
 
 
 def total(answers: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    scores = [points(a) for a in answers if a["item"] not in CANDIDATES and a["score"] is not None]
+    scores = [value for a in answers if a["item"] not in CANDIDATES and (value := points(a)) is not None]
     return {"score": sum(scores), "maximum": 2 * len(scores), "answered": len(answers), "applicable": len(scores),
             "central": sum(s == 2 for s in scores), "comparable": len(scores) >= MIN_ANSWERED,
             "denounces": sum(a.get("voice") == "rejected" for a in answers)}
@@ -283,7 +283,7 @@ class Screenings:
                             (screening_id, revision_id, name, mode, resolve(language), status, "[]", None, _now(), _now(), VERSION, int(blind)))
         return screening_id
 
-    def _rows(self, where: str = "", values: Sequence[str] = ()) -> list[dict[str, Any]]:
+    def _rows(self, where: str = "", values: Sequence[object] = ()) -> list[dict[str, Any]]:
         rows = self.db.execute(
             "SELECT s.*,d.display_name,m.value_json AS verdict FROM cda_screenings s JOIN document_revisions r ON r.id=s.revision_id "
             "JOIN documents d ON d.id=r.document_id LEFT JOIN document_metadata m ON m.document_id=d.id AND m.key=? "
