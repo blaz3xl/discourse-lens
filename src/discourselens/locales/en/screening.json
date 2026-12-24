@@ -148,11 +148,11 @@
   },
   "political": {
    "name": "Political ideas",
-   "line": "The reason is ideas, a party or activism. If someone in politics is attacked for another reason on this list, choose that one."
+   "line": "The reason is the side they are on: their ideas, party or activism, or what they do as a government or a state. If someone in politics is attacked for another reason on this list, choose that one."
   },
   "none": {
    "name": "No particular form",
-   "line": "The text does not say why this group is attacked, or the reason is not on this list. It does not appear in the profile."
+   "line": "They are attacked for something they did or for their business, like a company, the media or a celebrity, or the text does not show the reason. It does not appear in the profile."
   }
  },
  "speakers": {

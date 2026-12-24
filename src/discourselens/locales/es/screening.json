@@ -148,11 +148,11 @@
   },
   "political": {
    "name": "Ideas políticas",
-   "line": "El motivo son las ideas, el partido o la militancia. Si a alguien de la política se le ataca por otro motivo de esta lista, elige ese."
+   "line": "El motivo es de qué lado está: sus ideas, su partido, su militancia, o lo que hace como gobierno o como Estado. Si a alguien de la política se le ataca por otro motivo de esta lista, elige ese."
   },
   "none": {
    "name": "Sin una forma concreta",
-   "line": "El texto no dice por qué se ataca a ese grupo, o el motivo no está en esta lista. No aparece en el perfil."
+   "line": "Se le ataca por algo que hizo o por su negocio, como a una empresa, un medio o alguien famoso, o el texto no deja ver el motivo. No aparece en el perfil."
   }
  },
  "speakers": {
