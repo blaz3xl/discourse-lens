@@ -5,7 +5,7 @@ import sqlite3
 from .errors import MigrationError
 from .revision_provenance import basic_extraction_manifest
 
-SCHEMA_VERSION = 53
+SCHEMA_VERSION = 54
 DDL = """
 CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS project_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS cda_studies(id TEXT PRIMARY KEY,title TEXT NOT NULL,s
 CREATE TABLE IF NOT EXISTS cda_stages(study_id TEXT NOT NULL,stage TEXT NOT NULL,payload_json TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(study_id,stage));
 CREATE TABLE IF NOT EXISTS cda_segments(study_id TEXT NOT NULL,ordinal INTEGER NOT NULL,revision_id TEXT NOT NULL,start_offset INTEGER NOT NULL,end_offset INTEGER NOT NULL,status TEXT NOT NULL,payload_json TEXT,PRIMARY KEY(study_id,ordinal));
 CREATE TABLE IF NOT EXISTS cda_propositions(study_id TEXT NOT NULL,ordinal INTEGER NOT NULL,segment_ordinal INTEGER NOT NULL,revision_id TEXT NOT NULL,start_offset INTEGER NOT NULL,end_offset INTEGER NOT NULL,payload_json TEXT NOT NULL,review TEXT,note TEXT,updated_at TEXT NOT NULL,PRIMARY KEY(study_id,ordinal));
-CREATE TABLE IF NOT EXISTS cda_screenings(id TEXT PRIMARY KEY,revision_id TEXT NOT NULL,rater TEXT NOT NULL,mode TEXT NOT NULL,language TEXT NOT NULL,status TEXT NOT NULL,answers_json TEXT NOT NULL,error TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS cda_screenings(id TEXT PRIMARY KEY,revision_id TEXT NOT NULL,rater TEXT NOT NULL,mode TEXT NOT NULL,language TEXT NOT NULL,status TEXT NOT NULL,answers_json TEXT NOT NULL,error TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,version INTEGER NOT NULL DEFAULT 1,relations_json TEXT NOT NULL DEFAULT '[]',blind INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS cda_instructions(key TEXT PRIMARY KEY,content TEXT NOT NULL,updated_at TEXT NOT NULL);
 CREATE VIRTUAL TABLE IF NOT EXISTS revision_fts USING fts5(revision_id UNINDEXED,paragraph_id UNINDEXED,text);
 """
@@ -364,6 +364,9 @@ def migrate(db: sqlite3.Connection) -> None:
                 "WHERE analysis_runs.id=findings.analysis_run_id AND status='COMPLETED')"
             )
             _make_retrieval_run_context_optional(db)
+            _add_column_if_missing(db, "cda_screenings", "version INTEGER NOT NULL DEFAULT 1")
+            _add_column_if_missing(db, "cda_screenings", "relations_json TEXT NOT NULL DEFAULT '[]'")
+            _add_column_if_missing(db, "cda_screenings", "blind INTEGER NOT NULL DEFAULT 0")
             db.execute("INSERT INTO schema_migrations VALUES(?,datetime('now'))", (SCHEMA_VERSION,))
         elif current > SCHEMA_VERSION:
             raise MigrationError("database schema is newer than this software")

@@ -35,6 +35,8 @@ ASSETS = {
             "library",
             "screening",
             "answers",
+            "thermometer",
+            "compare",
             "markers",
         )
     },

@@ -440,8 +440,30 @@ p+.figure,p+.table-block{margin-top:24px}
 .points{display:grid;gap:6px}
 .screens .points p{color:var(--ink);font-size:.9375rem}
 .points strong{font-weight:600;font-variant-numeric:tabular-nums}
-.points-bar{display:block;height:5px;background:#dfe5dc;border-radius:3px;overflow:hidden}
-.points-bar i{display:block;height:100%;background:var(--soft)}
+.points p>span{color:var(--soft);font-size:.875rem}
+.thermometer{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center}
+.thermometer i{position:absolute}
+.thermometer .bulb{position:relative;z-index:1;width:20px;height:20px;border-radius:50%;background:var(--soft)}
+.tube{position:relative;height:22px}
+.tube .error-band{inset-block:0;background:#cfdacb;border-inline:1px solid var(--edge)}
+.tube .glass{inset:6px 0;border:1px solid var(--edge);border-left:0;border-radius:0 5px 5px 0}
+.tube .filled{inset-block:7px;left:0;background:var(--soft)}
+.screens .points .ends{grid-column:2;font-size:.75rem;color:var(--soft)}
+.points .ends{grid-column:2}
+.choosing li{grid-template-columns:18px minmax(0,1fr) 250px 260px;column-gap:20px}
+.choose input{scroll-margin-bottom:140px}
+.earlier{margin-top:44px}
+.view .earlier>h2{margin-bottom:4px}
+.compare-bar{position:sticky;bottom:12px;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-top:16px;padding:10px 16px;background:var(--panel);border:1px solid var(--edge);border-radius:6px}
+.side-by-side li{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.side-by-side .standing{display:grid;gap:8px}
+.side-by-side+.summary{margin:22px 0 8px}
+.side-by-side+.table-block{margin:28px 0 8px}
+.forms tbody th[scope=rowgroup]{padding-top:16px;font-weight:600}
+.forms td,.forms thead th{min-width:9em}
+.careful{display:grid;gap:12px}
+.careful .summary{margin:0}
+.careful input{max-width:7em}
 .works{margin-top:64px;border-top:1px solid var(--line);padding-top:28px;display:grid;gap:14px}
 .view .works>h2{margin:0}
 .works>section{display:grid;gap:12px;margin-top:18px}
@@ -457,11 +479,20 @@ p+.figure,p+.table-block{margin-top:24px}
 .steps-list{list-style:decimal;padding-left:1.3em;display:grid;gap:8px}
 .view-screening .page-head .notice{margin:8px 0 0}
 .score{display:grid;gap:12px;margin-bottom:44px}
-.score .points{max-width:420px}
+.score .points{max-width:560px}
 .score .points strong{font:400 1.75rem/1.2 var(--serif)}
 .score .notice{margin:0}
+.profile{display:grid;gap:28px}
+.profile>section{display:grid;gap:10px}
+.found{border-top:1px solid var(--edge)}
+.found>li,.given li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 32px;padding:16px 0;border-bottom:1px solid var(--line)}
+.found .band{display:block;font:400 .875rem/1.4 var(--sans);color:var(--soft)}
+.behind{display:grid;gap:14px;max-width:72ch}
+.behind q{font:400 1.0625rem/1.55 var(--serif)}
+.rest{display:grid;gap:6px;max-width:72ch}
+.given h3 small{font:400 .8125rem/1.4 var(--sans)}
+.look{display:grid;gap:4px}
 .given{border-top:1px solid var(--ink)}
-.given li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 32px;padding:16px 0;border-bottom:1px solid var(--line)}
 .given li>div{display:grid;gap:8px;max-width:72ch}
 .given blockquote{font:400 1.0625rem/1.55 var(--serif)}
 .given .cite{font:400 .875rem/1.4 var(--sans)}
@@ -487,6 +518,15 @@ p+.figure,p+.table-block{margin-top:24px}
 .level input{margin-top:2px}
 .level b{font-weight:600}
 .evidence{display:grid;gap:10px}
+.ground{display:grid;gap:10px;padding-left:14px;border-left:1px solid var(--edge)}
+.asked .in-row{display:flex;flex-wrap:wrap;gap:8px 20px}
+.in-row label{display:inline-flex;gap:7px;align-items:center;font-size:.9375rem;cursor:pointer}
+.in-row input{margin:0}
+.grounds{padding:12px 0;border-bottom:1px solid var(--line)}
+.grounds .facts{margin-top:8px;font-size:.9375rem}
+.balance{padding-top:28px}
+.balance legend:focus{outline:none}
+.app:has(.sheet.blind) .chosen .names{display:none}
 .missing{font-size:.9375rem;font-weight:500}
 .missing:empty{display:none}
 .sheet-end{padding:24px 0;display:grid;gap:12px;justify-items:start}
@@ -582,8 +622,12 @@ p+.figure,p+.table-block{margin-top:24px}
   .panel{width:100vw;border:0;padding-inline:18px;box-shadow:none}
   .essay{font-size:1.0625rem;hyphens:auto}
   .thesis{font-size:1.1875rem}
-  .study-head,.with-action,.studies li,.screens li,.given li,.comparison ul:not(.legend) li{grid-template-columns:minmax(0,1fr)}
+  .study-head,.with-action,.studies li,.screens li,.given li,.found>li,.comparison ul:not(.legend) li{grid-template-columns:minmax(0,1fr)}
   .screens li>.actions{justify-content:flex-start}
+  .choosing li{grid-template-columns:18px minmax(0,1fr)}
+  .choosing li>*{grid-column:2}
+  .choosing li>.choose{grid-column:1}
+  .forms td,.forms thead th{min-width:5.5em}
   .sheet-bar{flex-wrap:wrap}
   .verdicts .name{flex-basis:100%}
   .menu-items{right:auto;left:0}

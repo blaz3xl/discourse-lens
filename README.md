@@ -5,7 +5,7 @@ Español: [README.es.md](README.es.md)
 DiscourseLens is an application for linguists, above all for critical discourse analysis. It has four parts that work on the same documents:
 
 - **A corpus linguistics laboratory.** Concordances, frequencies with dispersion, keywords, collocations, word sketches, grammar and social actors, comparison of groups of texts, and statistical tests. The program computes every figure, with no language model.
-- **A screen.** Twelve questions, each answer backed by a quotation, and ten computed markers, to decide which texts to analyse first. Read [what has been tested and what is missing](docs/METHOD.md#the-screen-and-the-markers).
+- **A screen.** Thirteen questions, each answer backed by a quotation, and ten computed markers, to decide which texts to analyse first. The result is shown as a thermometer with its margin of error, and says which forms of domination appear and against whom. Read [what has been tested and what is missing](docs/METHOD.md#the-screen-and-the-markers).
 - **A studio for critical discourse analysis.** A document is read segment by segment: context, coding, actors, findings, ideology, silences, critical examination and report, in a sociocognitive framework after van Dijk. Each quotation is checked against the text. You accept, edit or reject each coded proposition.
 - **A connection for assistants (MCP).** Claude, ChatGPT or another assistant can do the analysis with the program's tools. No API key is needed.
 

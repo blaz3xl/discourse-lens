@@ -200,14 +200,20 @@ async def test_an_assistant_screens_a_text(root):
         assert all(item in form for item in ITEMS)
         assert "screen_text(" in form
         answers = [{"item": item, "score": 0, "quote": "", "note": ""} for item in ITEMS]
-        answers[0] |= {"score": 2, "quote": "esto no lo dice nadie"}
+        answers[0] |= {"score": 2, "quote": "esto no lo dice nadie", "target": "los del barrio", "form": "class", "voice": "author"}
+        answers[-1] |= {"score": 1, "quote": "Nuestro barrio siempre ha sido", "voice": "rejected", "target": "los mayores", "form": "age"}
         _, returned = await _call(client, "screen_text", document="barrio", answers=answers)
-        assert "groups" in returned
+        assert "groups" in returned and "los del barrio: di cuánto poder" in returned
         answers[0]["quote"] = "Nuestro barrio siempre ha sido"
-        _, saved = await _call(client, "screen_text", document="barrio", answers=answers)
-        assert "2 de 24" in saved
+        relation = {"target": "los del barrio", "relation": "less", "reason": "No se les consulta.", "place": "Sevilla", "date": "2024"}
+        _, saved = await _call(client, "screen_text", document="barrio", answers=answers, relations=[relation])
+        assert "2 de 22 puntos; con el margen de error, entre 0 y 5" in saved
+        assert "cita para rechazarlo: 1" in saved and "Contra grupos con menos poder: Clase social (repetido)" in saved
+        assert "Clase social: ¿Explica la pobreza" in saved
         _, listed = await _call(client, "workspace")
-        assert "2/24" in listed
+        assert "cribado 2/22" in listed
+        _, hidden = await _call(client, "screen_text", document="barrio", blind=True)
+        assert "blind=true" in hidden and "barrio.txt" not in hidden
     with Project.open(root) as project:
         assert len(Workspace(project).screenings.all()) == 1
     async with Client(build_server(lambda: root, read_only=lambda: True, language="es")) as client:

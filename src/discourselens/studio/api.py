@@ -8,13 +8,13 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field, ValidationError
 
 from ..cda import sources
 from ..cda.engine import SECTIONS, SYNTHESIS, StudyConfig
 from ..cda.report import FORMATS, build, html_blocks, html_inline, render
-from ..cda.screening import CONTEXTUAL, ITEMS
+from ..cda.screening import CANDIDATES, CONTEXTUAL, ITEMS, STUDY, VERSION
 from ..errors import ProjectError
 from ..linguistics.annotate import installed_languages
 from ..locales import LocalizedError, text
@@ -59,10 +59,12 @@ class NewScreenings(BaseModel):
     language: str = Field(default="", max_length=20)
     preset: str = ""
     egress_acknowledged: bool = False
+    blind: bool = False
 
 
 class ScreeningAnswers(BaseModel):
     answers: list[dict[str, Any]] = Field(max_length=40)
+    relations: list[dict[str, Any]] = Field(default=[], max_length=40)
 
 
 class Verdict(BaseModel):
@@ -263,18 +265,28 @@ def register_studio(api: APIRouter, project_root: Callable[[], Path], runs: Stud
     @api.get("/studio/screenings")
     def screenings(request: Request) -> dict[str, Any]:
         with opened(request) as w:
-            return {"rows": [current(r) for r in w.screenings.all()], "items": ITEMS, "contextual": sorted(CONTEXTUAL),
-                    "agreement": w.screenings.agreement(), "calibration": w.screenings.calibration()}
+            rows = w.screenings.all()
+            # With no screen of the present questionnaire yet, the checks are those of the earlier one, which cannot be mixed with it.
+            version = VERSION if not rows or any(r["version"] == VERSION for r in rows) else max(r["version"] for r in rows)
+            return {"rows": [current(r) for r in rows], "items": ITEMS, "trial": CANDIDATES, "contextual": sorted(CONTEXTUAL), "version": version,
+                    "current": VERSION, "error_band": w.screenings.error(version), "study": STUDY[version], "agreement": w.screenings.agreement(version),
+                    "calibration": w.screenings.calibration(version)}
 
     @api.post("/studio/screenings", status_code=201)
     def create_screenings(request: Request, body: NewScreenings) -> dict[str, Any]:
         with opened(request) as w:
             preset = model(w, body.preset, body.egress_acknowledged) if body.mode == "api" else ""
             language = body.language or request_language(request)
-            created = [w.screenings.create(rid, rater=preset or body.rater, mode=body.mode, language=language) for rid in w.resolve(body.documents)]
+            created = [w.screenings.create(rid, rater=preset or body.rater, mode=body.mode, language=language, blind=body.blind)
+                       for rid in w.resolve(body.documents)]
             if preset:
                 runs.screen(project_root(), created, preset)
             return {"rows": [current(w.screenings.get(s)) for s in created]}
+
+    @api.get("/studio/screenings/compare")
+    def compare_screenings(request: Request, ids: Annotated[str, Query(max_length=2_000)] = "") -> dict[str, Any]:
+        with opened(request) as w:
+            return w.screenings.compare([i for i in ids.split(",") if i])
 
     @api.get("/studio/screenings/{screening_id}")
     def screening(request: Request, screening_id: str) -> dict[str, Any]:
@@ -286,7 +298,7 @@ def register_studio(api: APIRouter, project_root: Callable[[], Path], runs: Stud
         with opened(request) as w:
             if runs.active(project_root(), screening_id):
                 raise LocalizedError("screening.running")
-            return w.screenings.save(screening_id, body.answers, by_person=True)
+            return w.screenings.save(screening_id, body.answers, body.relations, by_person=True)
 
     @api.post("/studio/screenings/{screening_id}/run")
     def run_screening(request: Request, screening_id: str, body: RunRequest) -> dict[str, Any]:

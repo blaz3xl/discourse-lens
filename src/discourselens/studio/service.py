@@ -227,12 +227,9 @@ class Workspace:
         strata = {revision: _stratum(details[revision], by) for revision in self.resolve(documents)} if by else {}
         if by and not any(strata.values()):
             raise LocalizedError("choose.no_detail")
-        points: dict[str, list[float]] = {}
-        for row in self.screenings.all():
-            if row["status"] == "complete" and row["maximum"]:
-                points.setdefault(row["revision_id"], []).append(row["score"] / row["maximum"])
-        found = corpus_lab.choose(self.texts(documents), self.texts(reference) if reference else None, strata=strata,
-                                  scores={revision: sum(p) / len(p) for revision, p in points.items()}, **draws)
+        texts = self.texts(documents)
+        found = corpus_lab.choose(texts, self.texts(reference) if reference else None, strata=strata,
+                                  scores=self.screenings.shares({t.revision_id for t in texts}), **draws)
         return found | {"by": by, "sentence": _how_chosen(found, by, len(reference or ()), resolve(language))}
 
     def _lab_stylometry(self, documents, **options):

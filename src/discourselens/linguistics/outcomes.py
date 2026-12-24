@@ -6,6 +6,8 @@ explain it, and a hazard only exists where there is an order: words read, days, 
 
 from __future__ import annotations
 
+import math
+import random
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -48,6 +50,42 @@ def cutoff(scores: Sequence[float], outcomes: Sequence[int]) -> dict[str, Any]:
     return {"auc": round(curve["auc"], 3), "low": round(curve["low"], 3), "high": round(curve["high"], 3), "points": shown,
             "best": {k: None if v is None else round(v, 3) for k, v in curve["best"].items()},
             "positives": curve["positives"], "negatives": curve["negatives"], "warnings": ["in_sample"], "methods": ["roc"]}
+
+
+def cutoff_keeping(scores: Sequence[float], outcomes: Sequence[int], sensitivity: float, *, iterations: int = 1_000, seed: int = 20_08) -> dict[str, Any]:
+    """The highest cut, in whole points, that still finds this share of the texts looked for.
+
+    Chosen and judged on the same texts it looks better than it is. Both figures lose their optimism (Harrell et al.
+    1996): in each resample the rule picks its own cut, which is judged there and in the original texts, and the mean
+    of the differences is taken off.
+    """
+    if len(scores) != len(outcomes) or set(outcomes) != {0, 1}:
+        raise LocalizedError("outcomes.both")
+    cases = list(zip(scores, outcomes, strict=True))
+
+    def pick(sample: Sequence[tuple[float, int]]) -> int:
+        found = sorted((s for s, y in sample if y), reverse=True)
+        return math.floor(found[math.ceil(sensitivity * len(found) - 1e-9) - 1])
+
+    def judge(cut: int, sample: Sequence[tuple[float, int]]) -> tuple[float, float]:
+        right = [[s >= cut for s, y in sample if y], [s < cut for s, y in sample if not y]]
+        return sum(right[0]) / len(right[0]), sum(right[1]) / len(right[1])
+
+    cut = pick(cases)
+    seen = judge(cut, cases)
+    rng = random.Random(seed)
+    optimism = [0.0, 0.0]
+    for _ in range(iterations):
+        sample = rng.choices(cases, k=len(cases))
+        while len({y for _, y in sample}) < 2:
+            sample = rng.choices(cases, k=len(cases))
+        other = pick(sample)
+        for i, (inside, outside) in enumerate(zip(judge(other, sample), judge(other, cases), strict=True)):
+            optimism[i] += (inside - outside) / iterations
+    corrected = [round(min(1.0, max(0.0, value - extra)), 3) for value, extra in zip(seen, optimism, strict=True)]
+    return {"cut": cut, "wanted": sensitivity, "sensitivity": round(seen[0], 3), "specificity": round(seen[1], 3),
+            "corrected_sensitivity": corrected[0], "corrected_specificity": corrected[1],
+            "positives": sum(outcomes), "negatives": len(outcomes) - sum(outcomes)}
 
 
 def outcome_model(

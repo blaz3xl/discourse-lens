@@ -4,6 +4,7 @@ import sqlite3
 import pytest
 
 from discourselens import Project
+from discourselens.cda.screening import Screenings
 from discourselens.errors import MigrationError
 from discourselens.migrations import SCHEMA_VERSION, migrate
 from discourselens.types import (
@@ -1227,3 +1228,30 @@ def test_finding_lineage_cannot_be_reassigned_into_completed_run(tmp_path):
     ) == (active_target, source_finding)
     project.db.commit()
     project.close()
+
+
+def test_v53_screens_keep_their_questionnaire_and_their_total(tmp_path):
+    project = Project.init(tmp_path / "screen-migration")
+    _, revision_id = project.import_text("speech.txt", "The minister speaks about the neighbourhood.")
+    project.db.execute("DROP TABLE cda_screenings")
+    project.db.execute(
+        "CREATE TABLE cda_screenings(id TEXT PRIMARY KEY,revision_id TEXT NOT NULL,rater TEXT NOT NULL,mode TEXT NOT NULL,"
+        "language TEXT NOT NULL,status TEXT NOT NULL,answers_json TEXT NOT NULL,error TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)"
+    )
+    old = [{"item": "power", "score": 2, "quote": "", "note": "A minister.", "start": None, "end": None, "location": None},
+           {"item": "groups", "score": 1, "quote": "the neighbourhood", "note": "", "start": 26, "end": 43, "location": "p. 1"}]
+    project.db.execute("INSERT INTO cda_screenings VALUES('old',?,'ana','person','en','complete',?,NULL,'t','t')", (revision_id, json.dumps(old)))
+    project.db.execute("UPDATE schema_migrations SET version=53")
+    project.db.commit()
+    project.close()
+
+    migrated = Project.open(tmp_path / "screen-migration")
+    try:
+        screens = Screenings(migrated)
+        kept = screens.get("old")
+        assert (kept["version"], kept["score"], kept["maximum"], kept["blind"], kept["relations"]) == (1, 3, 4, False, [])
+        assert kept["profile"] is None
+        assert screens.get(screens.create(revision_id, rater="ana", mode="person", language="en"))["version"] == 2
+        assert migrated.db.execute("SELECT max(version) FROM schema_migrations").fetchone()[0] == SCHEMA_VERSION
+    finally:
+        migrated.close()

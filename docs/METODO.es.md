@@ -117,14 +117,26 @@ En el programa, cada medida va con su nombre, su fórmula, su lectura, una caute
 
 Analizar bien un texto lleva tiempo. Con muchos textos conviene saber por cuáles empezar. El programa ofrece dos ayudas, inspiradas en la nutrición clínica: un cuestionario breve, como el que se usa para detectar riesgo de desnutrición, y unas medidas que se calculan solas, como una analítica.
 
-### Doce preguntas
+### Trece preguntas
 
-Cada pregunta se responde con 0, 1 o 2 puntos, o con «no aplicable»: grupos con etiquetas, Nosotros y Ellos, rasgos negativos de un grupo, deshumanización, responsables visibles y ocultos, actos frente a carácter, valoración presentada como información, voces que faltan, culpa, amenaza, lo que se da por hecho y poder de quien habla. Puede responder usted, un modelo conectado o un asistente por MCP.
+Once suman puntos. Cada una se responde con 0, 1 o 2, o con «no aplicable»: grupos con etiquetas, Nosotros y Ellos, rasgos negativos de un grupo, deshumanización, responsables visibles y ocultos, actos frente a carácter, valoración presentada como información, voces que faltan, culpa, amenaza y lo que se da por hecho. El máximo es 22. Las otras dos están a prueba y no suman: negar que haya discriminación, y elogiar o proteger a un grupo decidiendo por él. Puede responder usted, un modelo conectado o un asistente por MCP.
 
-- **Cada punto lleva su prueba.** Hace falta una cita literal, que el programa busca en el texto. En «voces que faltan» y «poder de quien habla» basta una nota, porque la prueba es una ausencia o está fuera del texto.
-- **La suma ordena textos.** No mide un rasgo oculto ni dice que un texto sea racista, manipulador o ideológico. Con menos de ocho preguntas aplicables no se compara.
-- **No hay punto de corte.** Cuando haya analizado a fondo al menos diez textos que lo merecían y diez que no, el programa busca el corte en los suyos (en «¿Funciona?»). Ese corte vale para su tipo de textos.
-- **El acuerdo se mide.** Si dos personas criban los mismos textos, el programa calcula el alfa de Krippendorff por pregunta. Las respuestas de un modelo que usted corrige no cuentan, porque ya no son de ninguno de los dos.
+- **Cada punto lleva su prueba.** Hace falta una cita literal, que el programa busca en el texto. En «voces que faltan» basta una nota, porque la prueba es una ausencia.
+- **Cada respuesta con puntos dice contra quién, por qué motivo y quién lo hace.** Contra quién: el grupo que sale peor parado, con las palabras del texto, o nadie en concreto. El motivo es la forma de dominación, de una lista cerrada: racismo y xenofobia, sexismo, clase social, religión, sexualidad e identidad de género, discapacidad y salud, edad, nación y lengua, ideas políticas, o ninguna concreta. La segunda forma es solo para los ataques que unen dos. Quién lo hace: el autor, alguien a quien cita y acepta, o alguien a quien cita para rechazarlo.
+- **Lo que un texto cita para rechazarlo no suma.** Se cuenta aparte, como «denuncia».
+- **El poder de cada grupo se juzga una vez por texto.** Menos, parecido, más o no se sabe, solo en aquello por lo que se le ataca, y con un motivo, un lugar y una época. Lo que el texto dice de un grupo no sirve como prueba de su poder.
+- **Se puede responder sin saber de quién es.** Una casilla oculta el autor, la procedencia y el nombre del texto, y el cribado lo anota.
+- **El acuerdo se mide.** Si dos personas criban los mismos textos, el programa calcula el alfa de Krippendorff de cada pregunta. Las respuestas de un modelo que usted corrige no cuentan, porque ya no son de ninguno de los dos.
+
+### El termómetro crítico del discurso
+
+Es el nombre del dibujo con el que se ve el resultado: el total y, siempre, su margen de error. Un total alto quiere decir que conviene leer ese texto a fondo. Un cero quiere decir que con estas preguntas no se ha encontrado nada. No dice que un texto sea racista, manipulador o ideológico. Con menos de ocho preguntas aplicables no se compara.
+
+- **El perfil.** Cada forma de dominación aparece aislada (una pregunta con 1 punto), repetida (dos preguntas, o una con 2 puntos) u organizando el texto (al menos dos preguntas con 2 puntos), con los pasajes que la sostienen. Se agrupan según el ataque vaya contra grupos con menos poder, parecido o más. Las formas no se suman, no se restan y no se ordenan por importancia. De casi todas las formas presentes se muestran dos cosas que mirar en el análisis completo.
+- **El margen de error.** Dos evaluadores no dan siempre el mismo total al mismo texto. El programa mide cuánto se separan los suyos cuando comparten al menos 30 textos. Hasta entonces usa las cifras de nuestro estudio, y lo dice.
+- **La comparación.** Puede poner varios cribados terminados uno junto a otro. Si los separan menos puntos que la diferencia mínima, el programa dice «no se muestra una diferencia». También avisa si cambian la lengua, el género, la extensión o el evaluador.
+- **El corte.** No hay uno general. Cuando haya analizado a fondo al menos diez textos que lo merecían y diez que no, el programa busca en los suyos (en «¿Funciona?») el corte más alto que encuentra al menos 90 de cada 100 que lo merecían. Luego corrige la cifra, porque un corte siempre parece mejor en los textos con los que se eligió. Si usted escribe cuántos de cada 100 textos como los suyos cree que lo merecen, le dice cuántos leería y cuántos se le escaparían. Ese corte vale para su tipo de textos.
+- **Los cribados anteriores.** El primer cuestionario tenía doce preguntas y 24 puntos. Sus cribados se abren igual y conservan su total, pero no se comparan con los nuevos.
 
 ### Diez marcadores
 
@@ -153,9 +165,26 @@ Tres lecciones:
 2. **La longitud engaña.** En ese corpus los textos partidistas son más largos, y la longitud sola alcanza un AUC de 0,72. Compare textos de extensión parecida.
 3. **Las preguntas distinguen mejor que los marcadores.** En 60 de esas noticias, emparejadas por longitud, la puntuación del cribado alcanzó un AUC de 0,86 (0,76-0,96), y las palabras cargadas 0,71.
 
-Esas 60 noticias las cribaron dos modelos de lenguaje, sin saber de dónde venían ni qué etiqueta tenían. Coincidieron bien en el total (coeficiente de correlación intraclase 0,88; 0,77-0,94) y de forma provisional en las preguntas (alfa 0,76). «Voces que faltan» (0,45) y «poder de quien habla» (0,37) son las menos fiables. Sin esas dos preguntas el resultado no cambia (AUC 0,86).
+Esas 60 noticias las cribaron dos modelos de lenguaje con el primer cuestionario, sin saber de dónde venían ni qué etiqueta tenían. Las preguntas menos fiables fueron «voces que faltan» (alfa 0,45) y «poder de quien habla» (0,37). La segunda ya no suma: el poder se juzga ahora aparte, para cada grupo. Sin ella el resultado no cambia (AUC 0,87).
 
-En 48 textos en español (discursos políticos, noticias y artículos de enciclopedia), los mismos evaluadores coincidieron igual de bien en el total (0,91; 0,83-0,94) y la puntuación separó los discursos del resto (AUC 0,94; 0,84-1,00). Es un contraste fácil, porque también cambia el género. «Voces que faltan» no fue fiable en español (alfa 0,06): tome ese punto como una nota, no como una medida.
+Los mismos modelos cribaron 48 textos en español (discursos políticos, noticias y artículos de enciclopedia). La puntuación separó los discursos del resto (AUC 0,94; 0,84-1,00; sin «poder de quien habla», 0,90). Es un contraste fácil, porque también cambia el género. «Voces que faltan» no fue fiable en español (alfa 0,06): tome ese punto como una nota, no como una medida.
+
+| Acuerdo entre los dos modelos | Inglés, 59 textos | Español, 48 textos |
+|---|---|---|
+| Correlación intraclase del total (IC 95 %) | 0,88 (0,77-0,94) | 0,89 (0,80-0,94) |
+| Alfa de las preguntas, media (extremos) | 0,64 (0,37-0,85) | 0,62 (0,06-0,81) |
+| Total de 24 puntos: límites de acuerdo | −4,5 a 4,8 | −2,6 a 4,6 |
+| Total de 24 puntos: error de medida (SEM) | 1,68 | 1,29 |
+| Total de 24 puntos: diferencia mínima (IC 95 %) | 4,67 (3,3-6,0) | 3,57 (2,4-4,8) |
+| Total de 22 puntos: límites de acuerdo | −4,2 a 4,9 | −2,3 a 4,2 |
+| Total de 22 puntos: error de medida (SEM) | 1,64 | 1,17 |
+| Total de 22 puntos: diferencia mínima (IC 95 %) | 4,55 (3,1-6,1) | 3,25 (2,2-4,3) |
+
+La diferencia mínima son los puntos que deben separar a dos textos para decir que difieren, con un evaluador cada uno. El total de 22 puntos se ha calculado con las mismas respuestas, sin la pregunta que ya no suma. El programa redondea hacia arriba y pide 5 puntos, o 7 si los dos textos llegan a 10, porque con totales altos los modelos se separaron más. Usa las cifras de los textos en inglés para todas las lenguas: son las mayores.
+
+Con el total de 22, el corte que encuentra al menos 90 de cada 100 noticias partidistas está en 4 puntos, y descarta 57 de cada 100 de las demás. Es un ejemplo, no una norma.
+
+**Estas cifras son de dos modelos de lenguaje, no de personas.** Además, el grupo, la forma de dominación, quién lo hace, el poder y las dos preguntas a prueba no estaban en aquel cuestionario. Todavía no se sabe cuánto coinciden dos evaluadores al responderlos.
 
 **Lo que falta.** Que un texto sea partidista no equivale a que merezca un análisis crítico. Nadie ha comparado todavía el cribado con el juicio de analistas del discurso, ni ha medido el acuerdo entre personas. Los modelos podrían además haber visto esos corpus públicos durante su entrenamiento. Hasta que se haga esa validación, use la puntuación para ordenar la lectura, no para concluir.
 
