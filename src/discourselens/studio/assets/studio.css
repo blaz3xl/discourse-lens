@@ -249,6 +249,7 @@ p+.figure,p+.table-block{margin-top:24px}
 .column{max-width:760px;min-width:0}
 .column.broad{max-width:1120px}
 .part+.part{margin-top:52px}
+.measure+.part{margin-top:36px}
 .part>h2+.help{margin:-4px 0 18px}
 .part>p:not(.help){margin-bottom:22px}
 .column>.help:first-child{margin-bottom:22px}
@@ -286,13 +287,14 @@ p+.figure,p+.table-block{margin-top:24px}
 .square tbody td{border:1px solid var(--edge);padding:14px 16px;background:var(--panel)}
 .square tbody td>div{margin-top:10px;display:grid;gap:3px}
 .corner{font-weight:600;font-size:.875rem}
+.corner:not(:first-child){margin-top:18px}
 .tally{color:var(--soft);font-size:.875rem}
 .hits{display:grid;gap:4px}
 .hits code{background:#ebece4;border-radius:3px;padding:1px 6px;overflow-wrap:anywhere}
 .tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:8px 48px;align-items:start}
 .segments{display:grid;counter-reset:s}
 .segments li{counter-increment:s;display:grid;gap:3px;padding:12px 0 12px 2.6em;border-top:1px solid var(--line);position:relative}
-.segments li::before{content:counter(s);position:absolute;left:0;color:var(--soft);font-variant-numeric:tabular-nums}
+.segments li::before{content:counter(s);position:absolute;left:0;top:12px;color:var(--soft);font-variant-numeric:tabular-nums}
 .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;margin-bottom:18px}
 .filters input,.filters select{font-weight:400}
 .filters label{display:grid;gap:4px;font-size:.875rem;font-weight:600}
@@ -352,9 +354,9 @@ p+.figure,p+.table-block{margin-top:24px}
 .glossary{display:grid;gap:14px;max-width:76ch}
 .glossary dt{font-weight:600}
 .meanings .glossary{padding-top:10px;font-size:.875rem;gap:10px}
-.actor-rows{display:grid;gap:22px}
-.actor-rows fieldset{grid-template-columns:1fr 1fr;justify-items:stretch}
-.actor-rows .button{justify-self:start;align-self:end}
+.entries{display:grid;gap:22px}
+.entries fieldset{grid-template-columns:1fr 1fr;justify-items:stretch}
+.entries .button{justify-self:start;align-self:end}
 
 /* Annotated reading */
 .annotated{font:400 1.1875rem/1.95 var(--serif);max-width:66ch;outline-offset:14px}

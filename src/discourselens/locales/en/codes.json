@@ -4,7 +4,8 @@
   "endorsed": "another voice that the text adopts",
   "quoted": "quoted voice",
   "denied": "position the text rejects",
-  "hypothetical": "hypothesis or condition"
+  "hypothetical": "hypothesis or condition",
+  "unclear": "it is not clear whose voice it is"
  },
  "acts": {
   "assertion": "assertion",
@@ -49,6 +50,10 @@
   "them_bad": "emphasises their bad things",
   "us_bad_mitigated": "mitigates our bad things",
   "them_good_mitigated": "mitigates their good things",
+  "us_bad": "emphasises our bad things: self-criticism",
+  "them_good": "emphasises their good things: recognition",
+  "us_good_mitigated": "mitigates our good things: modesty",
+  "them_bad_mitigated": "mitigates their bad things: excuse",
   "none": "does not apply"
  },
  "implicit": {
@@ -116,6 +121,7 @@
  },
  "levels": {
   "macrostructure": "topics and macrostructure",
+  "superstructure": "schema and position",
   "lexicon": "lexicon",
   "syntax": "syntax and agency",
   "semantics": "implicit meaning",
@@ -146,6 +152,43 @@
   "researcher": "supplied by the researcher",
   "source": "consulted source",
   "background": "general knowledge, unverified"
+ },
+ "power": {
+  "less": "less power than the speaker",
+  "equal": "the same power as the speaker",
+  "more": "more power than the speaker",
+  "unclear": "how much power it has is not known"
+ },
+ "answers": {
+  "yes": "able to answer in the same place",
+  "no": "unable to answer in the same place",
+  "unclear": "not known whether an answer is possible"
+ },
+ "orientations": {
+  "supports": "supports domination",
+  "resists": "resists domination",
+  "solidarity": "stands with those who resist domination",
+  "accountability": "asks a power for accounts",
+  "equals": "dispute between equals",
+  "unclear": "cannot tell"
+ },
+ "knowledge": {
+  "known": "known to all",
+  "group": "held as true by one group",
+  "disputed": "disputed",
+  "false": "false",
+  "new": "new, and presented as known",
+  "unclear": "not known"
+ },
+ "rules": {
+  "delete": "left out as secondary",
+  "generalize": "generalised",
+  "construct": "built into a larger act"
+ },
+ "parts": {
+  "headline": "headline",
+  "lead": "lead",
+  "conclusion": "conclusion"
  },
  "layers": {
   "agency": "Agency and voice",
@@ -275,6 +318,12 @@
   "reliable": "reliable (≥ .80)",
   "tentative": "tentative (.667–.80)",
   "insufficient": "insufficient (< .667): revise the category definitions"
+ },
+ "failure": {
+  "refusal": "the model refused to answer",
+  "format": "the answer was of no use",
+  "connection": "the provider could not be reached",
+  "unknown": "the reason was not recorded"
  },
  "languages": {
   "es": "Spanish",

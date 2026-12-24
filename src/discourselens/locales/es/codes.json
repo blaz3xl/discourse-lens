@@ -4,7 +4,8 @@
   "endorsed": "voz ajena que el texto hace suya",
   "quoted": "voz ajena citada",
   "denied": "posición que el texto rechaza",
-  "hypothetical": "hipótesis o condición"
+  "hypothetical": "hipótesis o condición",
+  "unclear": "no queda claro de quién es la voz"
  },
  "acts": {
   "assertion": "aserción",
@@ -49,6 +50,10 @@
   "them_bad": "destaca lo malo de Ellos",
   "us_bad_mitigated": "atenúa lo malo de Nosotros",
   "them_good_mitigated": "atenúa lo bueno de Ellos",
+  "us_bad": "destaca lo malo de Nosotros: autocrítica",
+  "them_good": "destaca lo bueno de Ellos: reconocimiento",
+  "us_good_mitigated": "atenúa lo bueno de Nosotros: modestia",
+  "them_bad_mitigated": "atenúa lo malo de Ellos: disculpa",
   "none": "no aplica"
  },
  "implicit": {
@@ -116,6 +121,7 @@
  },
  "levels": {
   "macrostructure": "temas y macroestructura",
+  "superstructure": "esquema y posición",
   "lexicon": "léxico",
   "syntax": "sintaxis y agencia",
   "semantics": "significado implícito",
@@ -146,6 +152,43 @@
   "researcher": "lo aportó el investigador",
   "source": "fuente consultada",
   "background": "conocimiento general sin verificar"
+ },
+ "power": {
+  "less": "menos poder que quien habla",
+  "equal": "el mismo poder que quien habla",
+  "more": "más poder que quien habla",
+  "unclear": "no se sabe cuánto poder tiene"
+ },
+ "answers": {
+  "yes": "con posibilidad de responder en el mismo sitio",
+  "no": "sin posibilidad de responder en el mismo sitio",
+  "unclear": "no se sabe si hay posibilidad de responder"
+ },
+ "orientations": {
+  "supports": "sostiene una dominación",
+  "resists": "resiste una dominación",
+  "solidarity": "apoya a quienes resisten una dominación",
+  "accountability": "pide cuentas a un poder",
+  "equals": "disputa entre iguales",
+  "unclear": "no se puede saber"
+ },
+ "knowledge": {
+  "known": "lo sabe todo el mundo",
+  "group": "lo da por cierto un grupo",
+  "disputed": "se discute",
+  "false": "es falso",
+  "new": "es nuevo y se presenta como sabido",
+  "unclear": "no se sabe"
+ },
+ "rules": {
+  "delete": "se omite por secundario",
+  "generalize": "se generaliza",
+  "construct": "se integra en una acción mayor"
+ },
+ "parts": {
+  "headline": "titular",
+  "lead": "entrada",
+  "conclusion": "conclusión"
  },
  "layers": {
   "agency": "Agencia y voz",
@@ -275,6 +318,12 @@
   "reliable": "fiable (≥ 0,80)",
   "tentative": "provisional (0,667–0,80)",
   "insufficient": "insuficiente (< 0,667): revisa las definiciones de las categorías"
+ },
+ "failure": {
+  "refusal": "el modelo se negó a responder",
+  "format": "la respuesta no servía",
+  "connection": "no se pudo hablar con el proveedor",
+  "unknown": "no consta el motivo"
  },
  "languages": {
   "es": "español",

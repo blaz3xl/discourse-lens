@@ -86,7 +86,8 @@ export function showEvidence(context, id, { ids, from, focus = true, edit = fals
     h("details", { class: "meanings" }, h("summary", {}, t("evidence.terms")), h("dl", { class: "glossary" }, terms(["proposition", "voice", "act", "square", "presupposition", "implicature", "device", "topos", "warrant"]).map(([name, body]) => h("div", {}, h("dt", {}, name), h("dd", {}, body))))),
   ];
   openPanel({ title: t("evidence.title", { place: p.location }), content, from, focus });
-  const draw = (current) => fill(place, decision(context, current, draw), coding(current));
+  const unfit = context.results.tables?.coding.contradictions.includes(id);
+  const draw = (current) => fill(place, unfit && !current.review && h("p", { class: "notice" }, t("evidence.unfit")), decision(context, current, draw), coding(current), current.original && h("details", {}, h("summary", {}, t("evidence.original")), coding(current.original)));
   if (edit) correct(); else draw(p);
 
   function correct() {
@@ -98,7 +99,7 @@ export function showEvidence(context, id, { ids, from, focus = true, edit = fals
     const note = h("textarea", { rows: 2, value: current.note ?? "", maxlength: 2000 });
     const act = (review) => async (event) => attempt(event.currentTarget, async () => redraw(await decide(ctx, current.id, { review, note: note.value.trim() })));
     return h("section", { class: "decision", "aria-label": t("evidence.decision") },
-      h("p", { class: `state ${current.review ?? ""}` }, t(`review.${current.review ?? "none"}`)),
+      h("p", { class: `state ${current.review ?? ""}` }, [t(`review.${current.review ?? "none"}`), current.review && current.review_by && t(`review.by_${current.review_by}`)].filter(Boolean).join(" ")),
       h("p", { class: "actions" }, button(t("evidence.accept"), act("accepted"), { "aria-pressed": String(current.review === "accepted") }), quiet(t("evidence.correct"), correct, { "aria-pressed": String(current.review === "edited") }), quiet(t("evidence.reject"), act("rejected"), { class: "danger", "aria-pressed": String(current.review === "rejected") })),
       h("details", { open: Boolean(current.note) }, h("summary", {}, t("evidence.note")), field(t("evidence.note_label"), note)));
   }
@@ -132,38 +133,54 @@ function coding(p) {
 
 const options = (group) => codeKeys(group).map((key) => [key, capital(code(group, key))]);
 
+/** Any number of small forms of the same kind: each one can be changed or removed, and others added. */
+function entries(texts, items, controls) {
+  const rows = new Set(), holder = h("div", { class: "entries" });
+  const add = (item) => {
+    const row = controls(item);
+    rows.add(row);
+    const block = h("fieldset", {}, h("legend", { class: "unseen" }, texts.one), Object.values(row).map(([label, input, wide]) => field(label, input, { wide })), quiet(texts.remove, () => { rows.delete(row); block.remove(); }));
+    holder.append(block);
+    return Object.values(row)[0][1];
+  };
+  items.forEach((item) => add(item));
+  return { shown: [h("h3", {}, texts.title), holder, h("p", {}, quiet(texts.add, () => add().focus()))],
+    read: () => [...rows].map((row) => Object.fromEntries(Object.entries(row).map(([key, [, input]]) => [key, input.value.trim()]))) };
+}
+
 /** The coding as a form. The quotation is not part of it: it never changes. */
 function correction(context, p, done) {
+  const line = (value, props = {}) => h("input", { type: "text", value, ...props });
+  const area = (value, props = {}) => h("textarea", { rows: 2, value, ...props });
   const inputs = {
     proposition: h("textarea", { rows: 3, value: p.proposition, required: true, minlength: 5 }),
     voice: select(options("voices"), p.voice), act: select(options("acts"), p.act), category: select(options("categories"), p.category), square: select(options("square"), p.square),
-    issue: h("input", { type: "text", value: p.issue }), stance: h("input", { type: "text", value: p.stance }),
+    issue: line(p.issue), stance: line(p.stance),
     salience: select([1, 2, 3].map((n) => [String(n), t(`evidence.salience_${n}`)]), String(p.salience)),
-    alternative: h("textarea", { rows: 2, value: p.alternative }),
+    alternative: area(p.alternative),
   };
-  const actors = h("div", { class: "actor-rows" });
-  const rows = new Set();
-  const add = (a = { name: "", side: "unclear", role: "topic", evaluation: 0 }) => {
-    const row = { name: h("input", { type: "text", value: a.name, maxlength: 120 }), side: select(options("sides"), a.side), role: select(options("roles"), a.role), evaluation: select([-2, -1, 0, 1, 2].map((v) => [String(v), signed(v, 0)]), String(a.evaluation)) };
-    rows.add(row);
-    const block = h("fieldset", {}, h("legend", { class: "unseen" }, t("evidence.actor")), field(t("evidence.actor"), row.name), field(t("evidence.side"), row.side), field(t("evidence.role"), row.role), field(t("evidence.evaluation_label"), row.evaluation), quiet(t("evidence.remove_actor"), () => { rows.delete(row); block.remove(); }));
-    actors.append(block);
-    return row.name;
-  };
-  p.actors.forEach(add);
-  const note = h("textarea", { rows: 2, value: p.note ?? "", maxlength: 2000 });
+  const actors = entries({ title: t("evidence.actors"), one: t("evidence.actor"), add: t("evidence.add_actor"), remove: t("evidence.remove_actor") }, p.actors, (a = { name: "", side: "unclear", role: "topic", evaluation: 0 }) => ({
+    name: [t("evidence.actor"), line(a.name, { maxlength: 120, required: true })], side: [t("evidence.side"), select(options("sides"), a.side)], role: [t("evidence.role"), select(options("roles"), a.role)],
+    evaluation: [t("evidence.evaluation_label"), select([-2, -1, 0, 1, 2].map((v) => [String(v), signed(v, 0)]), String(a.evaluation))] }));
+  const devices = entries({ title: t("evidence.devices"), one: t("evidence.device"), add: t("evidence.add_device"), remove: t("evidence.remove_device") }, p.devices, (d = {}) => ({
+    code: [t("evidence.device"), select(options("devices"), d.code)], form: [t("evidence.form"), line(d.form, { required: true })], function: [t("evidence.function"), area(d.function, { required: true }), true] }));
+  const implicit = entries({ title: t("evidence.implicit"), one: t("evidence.implicit"), add: t("evidence.add_implicit"), remove: t("evidence.remove_implicit") }, p.implicit, (i = {}) => ({
+    content: [t("evidence.content"), area(i.content, { required: true, minlength: 3 }), true], kind: [t("evidence.kind"), select(options("implicit"), i.kind)], trigger: [t("evidence.trigger"), line(i.trigger)] }));
+  const topos = { name: select([["", t("evidence.no_argument")], ...options("topoi")], p.topos?.name, { onchange: () => { argument.hidden = argument.disabled = !topos.name.value; } }), data: area(p.topos?.data), warrant: area(p.topos?.warrant, { required: true }), conclusion: area(p.topos?.conclusion, { required: true }) };
+  const argument = h("fieldset", { hidden: !p.topos, disabled: !p.topos }, field(t("evidence.data"), topos.data), field(t("evidence.warrant"), topos.warrant), field(t("evidence.conclusion"), topos.conclusion));
+  const read = (controls) => Object.fromEntries(Object.entries(controls).map(([key, input]) => [key, input.value.trim()]));
+  const note = area(p.note ?? "", { maxlength: 2000 });
   const submit = h("button", { class: "button" }, t("evidence.save"));
   return h("form", { class: "form stacked", onsubmit: (event) => {
     event.preventDefault();
     attempt(submit, async () => {
-      const changes = Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, key === "salience" ? Number(input.value) : input.value.trim()]));
-      changes.actors = [...rows].filter((r) => r.name.value.trim()).map((r) => ({ name: r.name.value.trim(), side: r.side.value, role: r.role.value, evaluation: Number(r.evaluation.value) }));
+      const changes = { ...read(inputs), actors: actors.read(), devices: devices.read(), implicit: implicit.read(), topos: topos.name.value ? read(topos) : null };
       const next = await decide(context, p.id, { changes, note: note.value.trim() });
       toast(t("evidence.saved"));
       done(next);
     });
   } }, h("p", { class: "help" }, t("evidence.correct_help")),
   field(t("evidence.proposition"), inputs.proposition), field(t("evidence.voice"), inputs.voice), field(t("evidence.act"), inputs.act), field(t("evidence.category"), inputs.category), field(t("evidence.square"), inputs.square),
-  field(t("evidence.issue"), inputs.issue), field(t("evidence.stance"), inputs.stance), field(t("evidence.salience"), inputs.salience), h("h3", {}, t("evidence.actors")), actors, h("p", {}, quiet(t("evidence.add_actor"), () => add().focus())),
+  field(t("evidence.issue"), inputs.issue), field(t("evidence.stance"), inputs.stance), field(t("evidence.salience"), inputs.salience), actors.shown, implicit.shown, devices.shown, field(t("evidence.argument"), topos.name), argument,
   field(t("evidence.alternative"), inputs.alternative), field(t("evidence.note_label"), note), h("p", { class: "actions" }, submit, quiet(t("app.cancel"), () => done(p))));
 }

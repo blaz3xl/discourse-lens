@@ -44,12 +44,15 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
     issues: dict[str, dict[str, Any]] = {}
     us_values: list[int] = []
     them_values: list[int] = []
+    contradictions: list[str] = []
     for p in own:
         sides = set()
+        judged: list[tuple[str, int]] = []
         for actor in p["actors"]:
             name = label_of.get(str(actor["name"]).casefold(), str(actor["name"]))
             side = side_of.get(name, actor["side"])
             sides.add(side)
+            judged.append((side, actor["evaluation"]))
             row = actors.setdefault(name, {"actor": name, "side": side, "propositions": 0, "values": [], "roles": Counter(), "ids": []})
             row["propositions"] += 1
             row["values"].append(actor["evaluation"])
@@ -59,6 +62,8 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
                 us_values.append(actor["evaluation"])
             elif side == "them":
                 them_values.append(actor["evaluation"])
+        if not p["review"] and not _fits(p["square"], judged):
+            contradictions.append(p["id"])
         if p["category"] in categories:
             for side in sides or {"unclear"}:
                 categories[p["category"]][side] += 1
@@ -76,10 +81,9 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
     actor_rows = []
     for row in actors.values():
         values = row.pop("values")
-        judged = [v for v in values if v]
         actor_rows.append(row | {
             "mean": round(sum(values) / len(values), 2), "positive": sum(v > 0 for v in values),
-            "negative": sum(v < 0 for v in values), "neutral": len(values) - len(judged), "roles": dict(row["roles"].most_common()),
+            "negative": sum(v < 0 for v in values), "neutral": values.count(0), "roles": dict(row["roles"].most_common()),
         })
     actor_rows.sort(key=lambda r: -r["propositions"])
     top = [d for d, _ in Counter({k: sum(v.values()) for k, v in device_side.items()}).most_common(12) if sum(device_side[d].values()) >= 5]
@@ -103,8 +107,16 @@ def proposition_tables(propositions: Sequence[Mapping[str, Any]], consolidation:
         "devices": [{"device": d, "count": len(ids), "ids": ids} for d, ids in sorted(device_ids.items(), key=lambda x: -len(x[1]))],
         "device_contrast": contrast, "polarization": polarization,
         "topoi": [{"topos": t, "count": n} for t, n in Counter(p["topos"]["name"] for p in own if p.get("topos")).most_common()],
-        "implicit": dict(Counter(i["kind"] for p in own for i in p["implicit"])),
+        "implicit": dict(Counter(i["kind"] for p in own for i in p["implicit"])), "contradictions": contradictions,
     }
+
+
+def _fits(move: str, judged: Sequence[tuple[str, int]]) -> bool:
+    """Whether an actor of that side is judged that way. A softened move leaves no judgement to see: the actor is enough."""
+    if move == "none":
+        return True
+    side, tone, *softened = move.split("_")
+    return any(who == side and (softened or (value > 0 if tone == "good" else value < 0)) for who, value in judged)
 
 
 def _counts(rows: Sequence[Mapping[str, Any]], field: str, codes: Sequence[str]) -> dict[str, int]:
@@ -210,14 +222,44 @@ def coding_consistency(pairs: Sequence[tuple[Sequence[Mapping[str, Any]], Sequen
         "segments": len(pairs), "first": first_total, "second": second_total, "matched": len(matched),
         "detection": round(2 * len(matched) / (first_total + second_total), 3), "categories": [],
     }
-    if len(matched) >= 5:
-        for field in ("voice", "act", "category", "square"):
-            left, right = [a[field] for a, _ in matched], [b[field] for _, b in matched]
-            alpha = stats.krippendorff_alpha(list(zip(left, right, strict=True)))
-            result["categories"].append({
-                "field": field, "percent": round(stats.percent_agreement(left, right), 3),
-                "alpha": None if alpha is None else round(alpha, 3), "ac1": _maybe(stats.gwet_ac1(left, right))})
+    # Earlier versions kept only four codes of the second coding.
+    whole = [(a, b) for a, b in matched if "devices" in b]
+    people = [({x["name"].casefold(): x for x in a["actors"]}, {y["name"].casefold(): y for y in b["actors"]}) for a, b in whole]
+    named = [(a[name], b[name]) for a, b in people for name in a.keys() & b.keys()]
+    rows = [*(_decisions(field, [(a[field], b[field]) for a, b in matched]) for field in ("voice", "act", "category", "square")),
+            _decisions("topos", [((a["topos"] or {}).get("name"), (b["topos"] or {}).get("name")) for a, b in whole]),
+            _shared("actors", [(list(a), list(b)) for a, b in people]),
+            *(_decisions(field, [(x[field], y[field]) for x, y in named]) for field in ("side", "evaluation")),
+            _shared("devices", [([d["code"] for d in a["devices"]], [d["code"] for d in b["devices"]]) for a, b in whole]),
+            _shared("implicit", [([i["trigger"].casefold() or i["kind"] for i in a["implicit"]], [i["trigger"].casefold() or i["kind"] for i in b["implicit"]]) for a, b in whole])]
+    result["categories"] = [row for row in rows if row["n"] >= 5]
     return result
+
+
+def _decisions(field: str, units: Sequence[tuple[Any, Any]]) -> dict[str, Any]:
+    """One code for each case: how often both codings chose the same."""
+    if not units:
+        return {"field": field, "n": 0}
+    left, right = zip(*((str(a), str(b)) for a, b in units), strict=True)
+    scale = field == "evaluation"  # from −2 to 2: a near miss counts less, and AC1 has no order
+    alpha = stats.krippendorff_alpha(units, "ordinal") if scale else stats.krippendorff_alpha(list(zip(left, right, strict=True)))
+    return {"field": field, "n": len(units), "percent": round(stats.percent_agreement(left, right), 3), "alpha": _maybe(alpha),
+            "ac1": None if scale else _maybe(stats.gwet_ac1(left, right))}
+
+
+def _shared(field: str, units: Sequence[tuple[Sequence[str], Sequence[str]]]) -> dict[str, Any]:
+    """Several codes for each case: of all that either coding pointed out, the share that both did."""
+    common = total = 0
+    for first, second in units:
+        free = list(second)
+        for x in first:
+            # The words that trigger a meaning may be quoted at different lengths.
+            same = next((y for y in free if x == y or (field == "implicit" and (x in y or y in x))), None)
+            if same is not None:
+                free.remove(same)
+                common += 1
+        total += len(first) + len(free)
+    return {"field": field, "n": total, "percent": round(common / total, 3) if total else 0.0, "alpha": None, "ac1": None, "shared": True}
 
 
 def _maybe(value: float | None) -> float | None:

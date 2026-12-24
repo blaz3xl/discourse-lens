@@ -18,7 +18,42 @@ The frame is the sociocognitive approach of Teun A. van Dijk. Discourse and soci
 
 A study first builds a **context model**: genre, date, place, occasion, the action the text performs, who speaks and in which role, to whom, with what goals and what knowledge is taken for granted. Each item is marked with its origin: the text says it, you supplied it, a source says it, or it is the analyst's unverified background knowledge. What cannot be known is listed as unknown.
 
-The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. All four cells must be filled, even to say that one is empty. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
+### Power is established outside the text
+
+Domination is a relation between groups, not a feature of the words. A harsh text against those in charge and one against those who cannot answer look alike in form and do opposite things. That is why the context model carries a block on power, before any coding:
+
+- what power the speaker has and how many people they reach;
+- each group: whether it has less, equal or more power than the speaker, here and now, and whether it can answer in the same place;
+- which right, resource or interest is at stake, and which norm protects it;
+- the **orientation** of the text: it supports domination, resists it, stands with those who resist it, asks a power for accounts, is a dispute between equals, or cannot be told.
+
+What the text says about who is in charge is what it represents, not evidence: the program does not accept a relation of power that rests on the text alone. Without a known relation, the orientation stays at "cannot tell". If it rests only on the analyst's general knowledge, the report gives it as provisional. **This is the block that you should most want to fill in yourself**, in the context notes, with facts and sources.
+
+The coding receives who has power over whom, but not the orientation, so that it does not condition the reading.
+
+The ideological reconstruction uses van Dijk's six-slot schema (identity, activities, goals, norms and values, group relations, resources) and the **ideological square**: stress Our good points and Their bad ones, play down Our bad points and Their good ones. The opposite moves (self-criticism, modesty, recognising and excusing the other) are added to those four, because texts of resistance and solidarity use them. No cell is compulsory: the program only asks for an explanation of those that the text itself repeats in three propositions or more. Populism, authoritarianism and polarisation are not accepted as names of ideologies: they are listed apart, as strategies, ways of exercising power or resources.
+
+Ideologies are few, general and belong to a group, and one text seldom proves one. So the analyst says which group shares it, which attitudes of this text support it and what is known of that group outside it. If nothing is known, the report says so: it is a reading of this text. The analyst may also conclude that none can be established from this text, and why. That is a result, not a defect.
+
+**Setting Us against Them is not the same as dominating.** An antiracist manifesto and an editorial against immigration can polarise equally. What sets them apart is who has power over whom. That is why each attitude and each argument says whether it supports domination or resists it, and only when the relation of power is known.
+
+### From label to explanation
+
+Saying that a text uses a metaphor is not analysing it. Van Dijk asks three things of every form, and here each finding has to give them:
+
+1. **Which other forms it works with.** It must cite another passage, where the other form is.
+2. **What it invites readers to picture, take as known or think.** It is what the text proposes. Whether readers accept it cannot be known by reading the text.
+3. **What it does in society**: which group gains or loses, in which conflict, and whether that supports domination, resists it or neither. It must name an actor of the study or say that it cannot be established.
+
+Each finding also notes what it takes as known, and whether it is known to all, held by one group, disputed, false or new. For what is disputed or false it must say who disputes it and with which source.
+
+The program checks that all three are there, that the passage exists and that the group has a name. It cannot check that the explanation is good. The critical examination, the essay and the report receive the three steps.
+
+`tests/examples/` has two invented texts read by hand from beginning to end: an editorial that supports domination and a protest leaflet that resists it. Both separate Us from Them in the same way. What tells them apart is who has power over whom.
+
+### Manipulation is a judgement
+
+Manipulation is not a device of language: the same forms serve honest persuasion. Van Dijk defines it by the situation. So the essay may use the word only if it answers four questions with passages: which power or access the speaker uses, why those who receive it cannot resist, whom it benefits and whom it harms, and in which specific event it happens. It must also say what a reader would need to know to resist. The answers are printed in the report. If they are missing, the text comes back.
 
 ### Practical argumentation
 
@@ -36,15 +71,15 @@ A topos is a general rule that lets an argument pass from data to conclusion. He
 
 | Stage | What the analyst does | What the program checks |
 |---|---|---|
-| 1. Context | Builds the context model from the list of documents, your notes and the opening of the text | The shape of the answer |
+| 1. Context | Builds the context model, with the relation of power, from the list of documents, your notes and the opening of the text | That the relation of power is there, or said to be unknown, and does not rest on the text alone |
 | 2. Coding | Codes every segment: literal quotation, proposition, voice, speech act, actors, schema category, square cell, issue, implicit meaning, devices, topos, alternative wording, salience | Quotations, devices, topoi and uncovered stretches |
 | 3. Second coding | Codes one segment in five again (not in MCP studies) | Compares both codings |
 | 4. Actors and issues | Groups names that refer to the same actor or issue and writes searches for each actor | That the searches are valid |
-| 5. Findings | Writes 8 to 12 claims about how the text builds its version of reality | At least five findings, three levels, two passages each, an alternative, a function and a rival reading |
-| 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | All slots and cells; a rival ideology; a "central" ideology needs four passages from at least two thirds of the text |
+| 5. Findings | Sums up the text in one idea and says how it is reached: what is left out, generalised and built in. Writes 8 to 12 claims (fewer in a short text) about how the text builds its version of reality and explains each one in three steps | That the summary skips no segment; at least five findings from three levels (fewer in a short text), with two passages each, the three steps, an alternative and a rival reading |
+| 6. Ideology | Schema, square, attitudes, ideologies, their relations and the arguments | That the slots and cells the text repeats are explained; that each ideology has a group, attitudes and a rival ideology, or that the reason for having none is given; a "central" ideology needs four passages from at least two thirds of the text |
 | 7. Silences and surprises | Proposes what is missing but could be expected, with searches that would find it | Runs those searches on the documents |
-| 8. Critical examination | Tries to prove each finding, ideology, relation and silence wrong: keep, revise or drop | That every item gets a verdict |
-| 9. Report | Writes five sections: context and thesis; actors and agency; strategies and argumentation; ideological configuration; silences, counter-evidence and conclusion | Cited identifiers, length, number of citations, figures, empty formulas, excess hedging, devices named without explanation, piles of quotations |
+| 8. Critical examination | Tries to prove each finding, attitude, square cell, argument, ideology, relation and silence wrong: keep, revise or drop. What is dropped does not reach the essay | That every item gets a verdict |
+| 9. Report | Writes five sections: context and thesis; actors and agency; strategies and argumentation; ideological configuration; silences, counter-evidence and conclusion | Cited identifiers, length, number of citations, figures, empty formulas, excess hedging, devices named without explanation, piles of quotations, and the word "manipulate" without its four answers |
 | 10. Hypothesis | Only if you gave one: confronts it with the finished analysis | Cited identifiers |
 
 The quality checks are fixed rules. When an answer fails them, it comes back once with the reasons. The second answer is accepted, and the defects that remain are written into the report. These rules catch habits of weak analysis. They do not judge whether an analysis is good.
@@ -52,6 +87,10 @@ The quality checks are fixed rules. When an answer fails them, it comes back onc
 Points worth knowing:
 
 - **Segments** are about 5,000 characters, cut between paragraphs or sentences. By default at most 80 are read. A longer corpus is sampled at regular intervals, and the report states how much was read.
+- **How much is asked for** depends on the length. From 40 coded propositions on, everything is: 8 to 12 findings, up to 8 silences, up to 6 arguments and the whole report. With fewer, a proportional share is asked for, and never less than a quarter. The checks go down in the same measure. Those figures are our judgement, not a measurement.
+- **A text may have no ideology.** A recipe or a timetable ends without one, and without defects, if the analyst explains why. The same holds for a text whose attitudes are not enough to prove any.
+- **Parts not read.** If a segment fails several times, the study goes on without it. The report says which one it is and why it was not read: the model refused, the answer was of no use or the provider could not be reached. Models may refuse to read insults or threats, so a gap of that kind matters more than the others.
+- **Coding without names** (optional, off at first). While coding and grouping actors, the name of the document, the name of whoever speaks and the context fields that repeat it are not given. The research question is left out too if it names them. From the findings on, everything is given again. The text is not touched: if it says who speaks, the analyst reads it. It does not exist in MCP studies, because the assistant has already read the context.
 - **The examination** is done by the same model, or the same assistant, that wrote the analysis. It is a second look, not an independent judge. In an MCP study it happens in the same conversation.
 - **Silences**: the program counts the matches of each proposed search and shows the counts to the examiner. It does not delete a silence by itself. Read the counts before repeating that something is absent.
 - **Comparison**: without comparison documents, keywords are measured against general frequency lists. Claims about what is distinctive or missing are then weaker.
@@ -64,7 +103,8 @@ For each coded proposition the program looks for the quotation inside its segmen
 - The match must begin and end at word boundaries and have at least six letters or digits.
 - What is stored and shown is the text of the document, not the analyst's copy.
 - A quotation that is not found is returned once for correction. If it fails again it is discarded and counted in the report.
-- A device whose exact form is not in the segment is discarded.
+- A device whose exact form is not in the segment is discarded. If what is missing is the word that would trigger an implicit meaning, the word is removed and the meaning is kept. The program counts both cases.
+- A code that is missing or not in the list is changed for a neutral value, and the report says how many there were. A voice that is not given stays as "not clear", never as the author's, and is left out of the counts of the text's own voice.
 - If a third or more of a long segment has no proposition, the analyst is asked once to read that stretch.
 
 In the report, each reference such as [P3.7] leads to the literal passage with its page or paragraph. P3.7 is the seventh proposition stored for segment 3.
@@ -82,11 +122,15 @@ This protects the program's tasks, not your conversation. If you tell the assist
 When a connected model runs the study, one segment in five (at least two, in studies with three or more segments) is coded again from scratch. The program pairs the propositions of both codings that overlap in the text and reports:
 
 - **detection**: how many propositions both codings found;
-- for voice, speech act, schema category and square cell (when at least five pairs exist): percentage agreement, Krippendorff's alpha and Gwet's AC1.
+- for voice, speech act, schema category, square cell and topos: percentage agreement, Krippendorff's alpha and Gwet's AC1;
+- the same for the side and the evaluation of the actors that both name alike. For evaluation, alpha takes the order into account (1 and 2 disagree less than −2 and 2) and AC1 is not given;
+- for actors, devices and implicit meanings, of which each proposition may have several: the share in common, that is, what both codings pointed out of everything that either did. Implicit meanings are compared by the words that trigger them.
+
+Each row says how many cases it compares. With fewer than five it is not calculated.
 
 It measures whether the same method gives the same result twice. It does **not** measure whether the coding is right: one model can repeat the same error with great consistency. It is not inter-coder reliability between people. For that, code a sample yourself, blind, and compare.
 
-The second coding does not exist in MCP studies, because the assistant would see its own first coding. The comparison uses the propositions as they are now, so your corrections change the figures. Record them before you review.
+The second coding does not exist in MCP studies, because the assistant would see its own first coding. The comparison uses the original coding, so your corrections do not change the figures. What was corrected with earlier versions did not keep the original.
 
 ## What the statistics are and are not
 
@@ -192,16 +236,18 @@ With the total of 22, the cut-off that finds at least 90 of every 100 partisan a
 
 Review before you cite. The minimum is every passage cited in the report.
 
-- **Each proposition** can be accepted, edited or rejected, with a note. You can change the labels and the paraphrase, not the quotation. Rejected propositions leave the tables and every later task.
+- **Each proposition** can be accepted, edited or rejected, with a note. You can change the labels and the paraphrase, and add or remove actors, devices, implicit meanings and the topos. The quotation does not change, and the words that you attribute to the text go through the same check as the analyst's. The original coding is kept beside yours, and the report says which fields were corrected. Rejected propositions leave the tables and every later task.
+- **Contradictions in the square.** The program compares the square cell with the side and the evaluation of the actors. If a proposition "emphasises our good things" and no actor on our side has a positive evaluation, it is pointed out for you to reread. The program does not change it or say which of the two codes is wrong. It is no longer pointed out once you review it.
 - **Text already written does not change by itself.** After a correction, discard the stage you want redone (from actors and issues onwards, or one report section). That stage and all that follow are redone. Context and coding cannot be reopened this way: for that, start a new study.
-- **The report** says how many propositions were accepted, edited and rejected, or that nobody reviewed them. It lists the discarded interpretations with the objection.
+- **The report** prints the context used, with the origin of each item. It lists the discarded interpretations, with the objection, and the defects that remained in each stage.
+- **Who read and who reviewed.** The report says which model read the text, from which provider, with which settings, when and in how many requests. When an assistant read it, the report gives the model that it declared: the program cannot check this. Reviews done on the page are kept apart from those that an assistant recorded. For studies made before this record existed, the report says that there is none.
 - **Export** as Markdown, HTML, DOCX or PDF.
 
-Through MCP, ask the assistant to record your decision (tool `review_proposition`). Reopening a stage is done in the studio.
+Through MCP, ask the assistant to record your decision (tool `review_proposition`). The report counts it as recorded by the assistant, because the program does not know who took it. Reopening a stage is done in the studio.
 
 ## Editing the instructions
 
-The analyst works from eleven texts: role, context, coding, actors and issues, findings, ideology, silences, critical examination, report writing, hypothesis and screen. You can edit each one, per language, and restore the original. Edits are kept in your workspace, apply to tasks not yet done and are named in the report.
+The analyst works from eleven texts: role, context, coding, actors and issues, findings, ideology, silences, critical examination, report writing, hypothesis and screen. You can edit each one, per language, and restore the original. Edits are kept in your workspace and apply to tasks not yet done. The report reproduces in an annex the modified instructions that the analysis followed.
 
 The shape of the answers, the closed lists of codes and the automatic checks cannot be edited from the program. An edited instruction can ask for more than the checks allow for, so test a change on a short text first. The originals are in `src/discourselens/locales/<language>/instructions/`.
 
@@ -228,7 +274,7 @@ Without discourse-form lists, modality, presupposition, evidentiality and simila
 
 ## Describing the method in a paper
 
-State what was done, by whom and with what. Take the details from the report and your notes. A model to adapt:
+State what was done, by whom and with what. Take the details from the section "Method and scope" of the report and from your notes. A model to adapt:
 
 > We analysed [corpus: documents, dates, size] with DiscourseLens [version or commit], following a sociocognitive approach (van Dijk) with reconstruction of practical arguments and topoi. [How the texts were chosen: the sentence given by “Choose texts to read”.] The text was split into [n] segments, of which [n] were coded ([percentage]). Coding and synthesis were carried out by [model or assistant, exact version, dates] using the program's instructions [unchanged / modified as follows]. The program verified that each quotation appears in the source. [We] reviewed [n] propositions: [n] accepted, [n] edited and [n] rejected. [A second automatic coding of n segments matched x % of propositions; this indicates stability, not validity.] [A person coded a blind sample of n segments; agreement was α = x.] The hypothesis was [withheld until the analysis was complete / not withheld]. Frequencies and keywords were computed with [measure, reference, thresholds].
 

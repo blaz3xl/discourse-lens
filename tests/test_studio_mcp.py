@@ -10,6 +10,7 @@ from test_cda_engine import TEXT, Analyst
 
 from discourselens import Project
 from discourselens.cda.engine import StudyEngine
+from discourselens.cda.report import readers
 from discourselens.cda.screening import ITEMS
 from discourselens.locales import catalog, languages
 
@@ -149,8 +150,32 @@ async def test_an_assistant_completes_a_study(root, monkeypatch, size):
             failed, body = await _call(client, "analysis_report", study=study, section=section)
             assert not failed
             assert body.strip()
-        failed, body = await _call(client, "review_proposition", study=study, proposition="P1.1", decision="accepted")
+        failed, body = await _call(client, "review_proposition", study=study, proposition="P1.1", decision="edited", changes={"issue": "vivienda"})
         assert not failed
+        _, found = await _call(client, "analysis_report", study=study, section="propositions", query="convivencia")
+        assert "P1.2 " in found
+        assert "P1.1 " not in found, "a corrected code still finds the proposition"
+
+
+@pytest.mark.anyio
+async def test_an_assistant_declares_its_model_and_its_reviews_say_so(root):
+    analyst = Analyst()
+    async with Client(build_server(lambda: root, language="es")) as client:
+        _, body = await _call(client, "start_critical_analysis", documents=["otro"])
+        study = re.findall(r"Estudio (\w+)", body)[0]
+        for declared in ({"model": "Modelo 9"}, {}):
+            _, body = await _call(client, "next_analysis_task", study=study)
+            assert 'model="…"' in body
+            with Project.open(root) as project:
+                task = StudyEngine(project).tasks(study)[0]
+            await _call(client, "submit_analysis_task", study=study, task=task.id, result=analyst.answer(task), **declared)
+        await _call(client, "review_proposition", study=study, proposition="P1.1", decision="accepted")
+    with Project.open(root) as project:
+        engine = StudyEngine(project)
+        named, silent = readers(engine, study, "es")
+        assert "Dijo ser Modelo 9: el programa no puede comprobarlo." in named
+        assert "No consta qué modelo era." in silent
+        assert engine.propositions(study)[0]["review_by"] == "assistant"
 
 
 @pytest.mark.parametrize("arguments, expected", [

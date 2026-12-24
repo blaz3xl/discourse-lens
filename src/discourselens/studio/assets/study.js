@@ -159,6 +159,7 @@ function essay(host, context) {
       anchor.href = context.address(anchor.dataset.id);
       anchor.title = context.propositions.get(anchor.dataset.id)?.quote.slice(0, 140) ?? "";
     }
+    if (section.manipulation) part.append(h("p", { class: "help" }, h("strong", {}, `${t("study.manipulation")} `), ["speaker", "recipients", "interests", "event", "defence"].map((key) => section.manipulation[key]).join(" "), " ", cites(context, section.manipulation.evidence)));
     if (section.problems.length) part.append(h("details", { class: "defects" }, h("summary", {}, tn("study.defects", section.problems.length)), h("ul", {}, section.problems.map((problem) => h("li", {}, problem)))));
   }
   if (hypothesis) block(t("study.hypothesis"), h("p", {}, h("em", {}, s.config.hypothesis)), h("p", {}, h("strong", {}, `${capital(code("hypothesis", hypothesis.verdict))}. `), hypothesis.text, " ", cites(context, hypothesis.evidence)), h("p", { class: "help" }, t("study.hypothesis_blind")));
@@ -175,13 +176,15 @@ function essay(host, context) {
 
 // Propositions: filters and quick review ----------------------------------------- //
 
-const filters = { text: "", actor: "", issue: "", device: "", voice: "", category: "", review: "" };
+const filters = { text: "", actor: "", issue: "", device: "", voice: "", category: "", review: "", check: "" };
 
 function propositions(host, context) {
   const all = [...context.propositions.values()];
   if (!all.length) { fill(host, pending(context, "propositions")); return; }
   const coded = context.results.tables?.coding;
   const groups = { actor: new Map(coded?.actors.map((a) => [a.actor, new Set(a.ids)])), issue: new Map(coded?.issues.map((i) => [i.issue, new Set(i.ids)])) };
+  const unfit = new Set(coded?.contradictions);
+  if (!unfit.size) filters.check = "";
   const present = (values) => new Set(all.flatMap(values));
   const choose = (key, options) => {
     if (filters[key] && !options.some(([value]) => value === filters[key])) filters[key] = "";
@@ -198,7 +201,7 @@ function propositions(host, context) {
     const f = filters, needle = f.text.trim().toLocaleLowerCase();
     return (!f.actor || groups.actor.get(f.actor)?.has(p.id) || p.actors.some((a) => a.name === f.actor)) && (!f.issue || groups.issue.get(f.issue)?.has(p.id) || p.issue === f.issue)
       && (!f.device || p.devices.some((d) => d.code === f.device)) && (!f.voice || p.voice === f.voice) && (!f.category || p.category === f.category)
-      && (!f.review || (p.review ?? "none") === f.review) && (!needle || `${p.quote} ${p.proposition} ${p.id}`.toLocaleLowerCase().includes(needle));
+      && (!f.review || (p.review ?? "none") === f.review) && (!f.check || unfit.has(p.id)) && (!needle || `${p.quote} ${p.proposition} ${p.id}`.toLocaleLowerCase().includes(needle));
   };
   const item = (p) => h("div", { role: "option", id: `row-${p.id}`, class: p.review ?? "", "aria-selected": String(p.id === current), data: { id: p.id } },
     h("p", { class: "where" }, p.location, h("span", { class: "state" }, p.review ? t(`review.${p.review}`) : "")), h("div", {}, h("p", { class: "quote" }, p.quote), h("p", {}, p.proposition),
@@ -260,7 +263,7 @@ function propositions(host, context) {
   fill(host, h("div", { class: "filters" }, h("label", { class: "grow" }, h("span", {}, t("propositions.text")), search),
     choose("actor", [...groups.actor].map(([name]) => [name, name])), choose("issue", [...groups.issue].map(([name]) => [name, name])),
     choose("device", coding("devices", present((p) => p.devices.map((d) => d.code)))), choose("voice", coding("voices", present((p) => [p.voice]))), choose("category", coding("categories", present((p) => [p.category]))),
-    choose("review", ["none", "accepted", "edited", "rejected"].map((key) => [key, t(`review.${key}`)]))),
+    choose("review", ["none", "accepted", "edited", "rejected"].map((key) => [key, t(`review.${key}`)])), unfit.size > 0 && choose("check", [["unfit", t("propositions.unfit")]])),
   h("div", { class: "list-head" }, count, h("p", { class: "help", id: help }, t("propositions.keys"))), h("div", { class: "with-side" }, h("div", {}, list, more), beside(t("evidence.title_empty"), [], h("p", { class: "help" }, t("propositions.pick")))));
   draw();
 }

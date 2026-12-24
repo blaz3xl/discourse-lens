@@ -18,7 +18,42 @@ El marco es el enfoque sociocognitivo de Teun A. van Dijk. El discurso y la soci
 
 El estudio construye primero un **modelo de contexto**: género, fecha, lugar, ocasión, acción que realiza el texto, quién habla y con qué papel, a quién, con qué metas y qué conocimiento da por sabido. Cada dato lleva su origen: lo dice el texto, lo aportó usted, lo dice una fuente o es conocimiento general del analista, sin verificar. Lo que no se puede saber queda anotado como desconocido.
 
-La reconstrucción ideológica usa el esquema de seis casillas de van Dijk (identidad, actividades, metas, normas y valores, relaciones entre grupos, recursos) y el **cuadrado ideológico**: destacar lo bueno de Nosotros y lo malo de Ellos, atenuar lo malo de Nosotros y lo bueno de Ellos. Las cuatro casillas deben rellenarse, aunque sea para decir que una está vacía. El populismo, el autoritarismo y la polarización no se admiten como nombres de ideologías: se anotan aparte, como estrategias, formas de ejercer el poder o recursos.
+### El poder se establece fuera del texto
+
+La dominación es una relación entre grupos, no un rasgo de las palabras. Un texto duro contra quien manda y otro contra quien no puede responder se parecen en la forma y hacen cosas opuestas. Por eso el modelo de contexto lleva, antes de codificar, un bloque sobre el poder:
+
+- qué poder tiene quien habla y a cuánta gente llega;
+- cada grupo: si tiene menos, igual o más poder que quien habla, aquí y ahora, y si puede responder en el mismo sitio;
+- qué derecho, recurso o interés está en juego, y qué norma lo protege;
+- la **orientación** del texto: sostiene una dominación, la resiste, apoya a quienes la resisten, pide cuentas a un poder, es una disputa entre iguales o no se puede saber.
+
+Lo que el texto dice sobre quién manda es lo que representa, no una prueba: el programa no acepta que la relación de poder se apoye solo en él. Sin una relación conocida, la orientación queda en «no se puede saber». Si solo se apoya en el conocimiento general del analista, el informe la da como provisional. **Este bloque es el que más conviene que complete usted** en las notas de contexto, con datos y fuentes.
+
+La codificación recibe quién tiene poder sobre quién, pero no la orientación, para que no condicione la lectura.
+
+La reconstrucción ideológica usa el esquema de seis casillas de van Dijk (identidad, actividades, metas, normas y valores, relaciones entre grupos, recursos) y el **cuadrado ideológico**: destacar lo bueno de Nosotros y lo malo de Ellos, atenuar lo malo de Nosotros y lo bueno de Ellos. A esos cuatro movimientos se añaden los contrarios (autocrítica, modestia, reconocimiento y disculpa del otro), porque los textos de resistencia y de solidaridad los usan. Ninguna casilla es obligatoria: el programa solo pide que se expliquen las que el propio texto repite en tres proposiciones o más. El populismo, el autoritarismo y la polarización no se admiten como nombres de ideologías: se anotan aparte, como estrategias, formas de ejercer el poder o recursos.
+
+Las ideologías son pocas, generales y de un grupo, y un solo texto rara vez prueba una. Por eso el analista dice qué grupo la comparte, qué actitudes de este texto la apoyan y qué se sabe de ese grupo fuera de él. Si no consta nada, el informe lo dice: es una lectura de este texto. También puede concluir que con este texto no se puede establecer ninguna, y por qué. Es un resultado, no un defecto.
+
+**Separar a Nosotros de Ellos no es lo mismo que dominar.** Un manifiesto antirracista y un editorial contra la inmigración pueden polarizar igual. Lo que los distingue es quién tiene poder sobre quién. Por eso cada actitud y cada argumento dicen si sostienen una dominación o la resisten, y solo cuando la relación de poder se conoce.
+
+### De la etiqueta a la explicación
+
+Decir que un texto usa una metáfora no es analizarlo. Van Dijk pide tres cosas de cada forma, y aquí cada hallazgo tiene que darlas:
+
+1. **Con qué otras formas trabaja.** Ha de citar otro pasaje, donde está la otra forma.
+2. **Qué invita a imaginar, a dar por sabido o a opinar.** Es lo que el texto propone. Si los lectores lo aceptan no se puede saber leyendo el texto.
+3. **Qué hace en la sociedad**: qué grupo gana o pierde, en qué conflicto, y si eso sostiene una dominación, la resiste o ninguna de las dos cosas. Ha de nombrar a un actor del estudio o decir que no se puede establecer.
+
+Además, cada hallazgo anota lo que da por sabido y si es sabido de todos, solo de un grupo, discutido, falso o nuevo. De lo discutido y de lo falso hay que decir quién lo discute y con qué fuente.
+
+El programa comprueba que las tres estén, que el pasaje exista y que el grupo tenga nombre. No puede comprobar que la explicación sea buena. El examen crítico, el ensayo y el informe reciben los tres pasos.
+
+En `tests/examples/` hay dos textos inventados y leídos a mano de principio a fin: un editorial que sostiene una dominación y una hoja de protesta que la resiste. Los dos separan a Nosotros de Ellos de la misma manera. Lo que los distingue es quién tiene poder sobre quién.
+
+### Manipular es un juicio
+
+La manipulación no es un recurso del lenguaje: las mismas formas sirven para persuadir con honradez. Van Dijk la define por la situación. Por eso el ensayo solo puede usar la palabra si responde a cuatro preguntas con pasajes: qué poder o acceso usa quien habla, por qué quienes lo reciben no pueden resistirse, a quién beneficia y a quién perjudica, y en qué hecho concreto ocurre. Ha de decir también qué necesitaría saber un lector para resistirse. Las respuestas se imprimen en el informe. Si faltan, el texto se devuelve.
 
 ### Argumentación práctica
 
@@ -36,15 +71,15 @@ Un topos es una regla general que permite pasar de un dato a una conclusión. Aq
 
 | Etapa | Qué hace el analista | Qué comprueba el programa |
 |---|---|---|
-| 1. Contexto | Construye el modelo de contexto con la lista de documentos, sus notas y el comienzo del texto | La forma de la respuesta |
+| 1. Contexto | Construye el modelo de contexto, con la relación de poder, a partir de la lista de documentos, sus notas y el comienzo del texto | Que la relación de poder esté, o que se diga que no se conoce, y que no se apoye solo en el texto |
 | 2. Codificación | Codifica cada segmento: cita literal, proposición, voz, acto de habla, actores, casilla del esquema, casilla del cuadrado, tema, sentido implícito, recursos, topos, formulación alternativa y relevancia | Citas, recursos, topoi y tramos sin codificar |
 | 3. Segunda codificación | Vuelve a codificar un segmento de cada cinco (no en los estudios por MCP) | Compara las dos codificaciones |
 | 4. Actores y temas | Agrupa los nombres de un mismo actor o tema y escribe búsquedas para cada actor | Que las búsquedas sean válidas |
-| 5. Hallazgos | Formula de 8 a 12 tesis sobre cómo construye el texto su versión de la realidad | Al menos cinco hallazgos, tres niveles, dos pasajes cada uno, una alternativa, una función y una lectura rival |
-| 6. Ideología | Esquema, cuadrado, actitudes, ideologías, sus relaciones y los argumentos | Todas las casillas; una ideología rival; una ideología «central» necesita cuatro pasajes de al menos dos tercios del texto |
+| 5. Hallazgos | Resume el texto en una idea y dice cómo se llega a ella: qué se omite, qué se generaliza y qué se integra. Formula de 8 a 12 tesis (menos en un texto corto) sobre cómo construye el texto su versión de la realidad y explica cada una en tres pasos | Que el resumen no se salte ningún segmento; al menos cinco hallazgos de tres niveles (menos en un texto corto), con dos pasajes cada uno, los tres pasos, una alternativa y una lectura rival |
+| 6. Ideología | Esquema, cuadrado, actitudes, ideologías, sus relaciones y los argumentos | Que se expliquen las casillas que el texto repite; que cada ideología tenga grupo, actitudes y una ideología rival, o que se diga por qué no hay ninguna; una ideología «central» necesita cuatro pasajes de al menos dos tercios del texto |
 | 7. Silencios y sorpresas | Propone lo que falta y cabía esperar, con las búsquedas que lo encontrarían | Ejecuta esas búsquedas en los documentos |
-| 8. Examen crítico | Intenta demostrar que cada hallazgo, ideología, relación y silencio está mal: mantener, revisar o descartar | Que todos los elementos tengan veredicto |
-| 9. Informe | Redacta cinco secciones: contexto y tesis; actores y agencia; estrategias y argumentación; configuración ideológica; silencios, contraevidencia y conclusión | Identificadores citados, extensión, número de citas, cifras, fórmulas vacías, exceso de atenuaciones, recursos nombrados sin explicación y citas amontonadas |
+| 8. Examen crítico | Intenta demostrar que cada hallazgo, actitud, casilla del cuadrado, argumento, ideología, relación y silencio está mal: mantener, revisar o descartar. Lo descartado no llega al ensayo | Que todos los elementos tengan veredicto |
+| 9. Informe | Redacta cinco secciones: contexto y tesis; actores y agencia; estrategias y argumentación; configuración ideológica; silencios, contraevidencia y conclusión | Identificadores citados, extensión, número de citas, cifras, fórmulas vacías, exceso de atenuaciones, recursos nombrados sin explicación, citas amontonadas y la palabra «manipular» sin sus cuatro respuestas |
 | 10. Hipótesis | Solo si la dio: la confronta con el análisis terminado | Identificadores citados |
 
 Los controles de calidad son reglas fijas. Cuando una respuesta no los cumple, se devuelve una vez con los motivos. La segunda se acepta, y los defectos que quedan constan en el informe. Estas reglas detectan vicios de un mal análisis. No juzgan si un análisis es bueno.
@@ -52,6 +87,10 @@ Los controles de calidad son reglas fijas. Cuando una respuesta no los cumple, s
 Conviene saber además:
 
 - Los **segmentos** tienen unos 5000 caracteres y se cortan entre párrafos u oraciones. Por defecto se leen como máximo 80. De un corpus mayor se toma una muestra a intervalos regulares, y el informe dice cuánto se ha leído.
+- **Cuánto se pide** depende de la longitud. Desde 40 proposiciones codificadas se pide todo: de 8 a 12 hallazgos, hasta 8 silencios, hasta 6 argumentos y el informe entero. Con menos se pide la parte proporcional, y nunca menos de la cuarta parte. Los controles bajan en la misma medida. Esas cifras son un criterio nuestro, no una medida.
+- **Un texto puede no tener ideología.** Una receta o un horario terminan sin ella y sin defectos si el analista explica por qué. Lo mismo vale para un texto con actitudes que no bastan para probar ninguna.
+- **Partes sin leer.** Si un segmento falla varias veces, el estudio sigue sin él. El informe dice cuál es y por qué no se leyó: el modelo se negó, la respuesta no servía o no se pudo hablar con el proveedor. Los modelos pueden negarse a leer insultos o amenazas, así que un hueco de este tipo importa más que los otros.
+- **Codificar sin nombres** (opcional, desactivado al principio). Al codificar y al agrupar actores no se da el nombre del documento, ni el de quien habla, ni los datos del contexto que lo repiten. La pregunta de investigación también se retira si lo nombra. Desde los hallazgos se vuelve a dar todo. El texto no se toca: si él mismo dice quién habla, el analista lo lee. No existe en los estudios por MCP, porque el asistente ya ha leído el contexto.
 - El **examen crítico** lo hace el mismo modelo, o el mismo asistente, que escribió el análisis. Es una segunda mirada, no un juez independiente. En un estudio por MCP ocurre en la misma conversación.
 - **Silencios**: el programa cuenta las apariciones de cada búsqueda propuesta y se las muestra al examinador. No elimina por sí solo ningún silencio. Mire esas cifras antes de repetir que algo falta.
 - **Comparación**: sin documentos de comparación, las palabras clave se miden frente a listas de frecuencia generales. Lo que se afirme como distintivo o ausente queda entonces peor fundado.
@@ -64,7 +103,8 @@ Para cada proposición codificada, el programa busca la cita dentro de su segmen
 - La coincidencia debe empezar y terminar en límite de palabra y tener al menos seis letras o cifras.
 - Lo que se guarda y se muestra es el texto del documento, no la copia del analista.
 - Una cita que no aparece se devuelve una vez para que se corrija. Si vuelve a fallar, se descarta y se cuenta en el informe.
-- Un recurso cuya forma exacta no está en el segmento se descarta.
+- Un recurso cuya forma exacta no está en el segmento se descarta. Si lo que no está es la palabra que activaría un sentido implícito, se quita la palabra y se conserva el sentido. El programa cuenta los dos casos.
+- Un código que falta o no está en la lista se cambia por un valor neutro, y el informe dice cuántos fueron. Una voz sin indicar queda como «no queda claro», nunca como la del autor, y no entra en los recuentos de la voz propia.
 - Si un tercio o más de un segmento largo queda sin ninguna proposición, se pide una vez que se lea ese tramo.
 
 En el informe, cada referencia como [P3.7] remite al pasaje literal con su página o párrafo. P3.7 es la séptima proposición guardada del segmento 3.
@@ -82,11 +122,15 @@ Esto protege las tareas del programa, no su conversación. Si le cuenta la hipó
 Cuando el estudio lo ejecuta un modelo conectado, uno de cada cinco segmentos (al menos dos, en estudios de tres segmentos o más) se codifica otra vez desde cero. El programa empareja las proposiciones de ambas codificaciones que se solapan en el texto y ofrece:
 
 - **detección**: cuántas proposiciones encontraron las dos;
-- para la voz, el acto de habla, la casilla del esquema y la del cuadrado (si hay al menos cinco parejas): porcentaje de acuerdo, alfa de Krippendorff y AC1 de Gwet.
+- para la voz, el acto de habla, la casilla del esquema, la del cuadrado y el topos: porcentaje de acuerdo, alfa de Krippendorff y AC1 de Gwet;
+- lo mismo para el lado y la evaluación de los actores que las dos nombran igual. En la evaluación, el alfa tiene en cuenta el orden (de 1 a 2 hay menos desacuerdo que de −2 a 2) y no se da el AC1;
+- para los actores, los recursos y los sentidos implícitos, que pueden ser varios en cada proposición: la parte en común, es decir, lo que señalaron las dos codificaciones de todo lo que señaló alguna. Los sentidos implícitos se comparan por las palabras que los activan.
+
+Cada fila dice cuántos casos compara. Con menos de cinco no se calcula.
 
 Mide si el mismo método da dos veces el mismo resultado. **No** mide si la codificación es correcta: un modelo puede repetir un error con gran constancia. Tampoco es fiabilidad entre codificadores humanos. Para eso, codifique usted una muestra, sin ver la del programa, y compare.
 
-En los estudios por MCP no hay segunda codificación, porque el asistente vería la primera. La comparación usa las proposiciones tal como están en cada momento, así que sus correcciones cambian las cifras. Anótelas antes de revisar.
+En los estudios por MCP no hay segunda codificación, porque el asistente vería la primera. La comparación usa la codificación original, así que sus correcciones no cambian las cifras. Lo que se corrigió con versiones anteriores no conservó la original.
 
 ## Qué son y qué no son las estadísticas
 
@@ -192,16 +236,18 @@ Con el total de 22, el corte que encuentra al menos 90 de cada 100 noticias part
 
 Revise antes de citar. Como mínimo, todos los pasajes citados en el informe.
 
-- **Cada proposición** se puede aceptar, corregir o rechazar, con una nota. Puede cambiar las etiquetas y la paráfrasis, no la cita. Las rechazadas salen de las tablas y de todas las tareas posteriores.
+- **Cada proposición** se puede aceptar, corregir o rechazar, con una nota. Puede cambiar las etiquetas y la paráfrasis, y añadir o quitar actores, recursos, sentidos implícitos y el topos. La cita no cambia, y las palabras que usted atribuya al texto pasan la misma comprobación que las del analista. La codificación original se conserva al lado, y el informe dice qué campos se corrigieron. Las rechazadas salen de las tablas y de todas las tareas posteriores.
+- **Las contradicciones del cuadrado.** El programa compara la casilla del cuadrado con el lado y la evaluación de los actores. Si una proposición «destaca lo bueno de Nosotros» y ningún actor de Nosotros tiene una evaluación positiva, la señala para que usted la relea. No la cambia, ni dice cuál de los dos códigos está mal. Deja de señalarla cuando usted la revisa.
 - **Lo ya redactado no cambia solo.** Tras una corrección, descarte la etapa que quiera rehacer (de actores y temas en adelante, o una sección del informe). Se rehacen esa etapa y las siguientes. El contexto y la codificación no se pueden reabrir así: para eso, cree un estudio nuevo.
-- **El informe** dice cuántas proposiciones se aceptaron, corrigieron y rechazaron, o que nadie las revisó. Recoge además las interpretaciones descartadas con su objeción.
+- **El informe** imprime el contexto usado, con el origen de cada dato. Recoge las interpretaciones descartadas, con su objeción, y los defectos que quedaron en cada etapa.
+- **Quién leyó y quién revisó.** El informe dice qué modelo leyó el texto, de qué proveedor, con qué ajustes, cuándo y en cuántas peticiones. Si leyó un asistente, pone el modelo que él declaró: el programa no puede comprobarlo. Las revisiones hechas en la página van aparte de las que anotó un asistente. En los estudios anteriores a este registro, el informe dice que no consta.
 - **Exportación** a Markdown, HTML, DOCX o PDF.
 
-Por MCP, pida al asistente que registre su decisión (herramienta `review_proposition`). Las etapas se reabren en el Estudio web.
+Por MCP, pida al asistente que registre su decisión (herramienta `review_proposition`). El informe la contará como anotada por él, porque el programa no sabe quién la tomó. Las etapas se reabren en el Estudio web.
 
 ## Editar las instrucciones
 
-El analista trabaja con once textos: papel, contexto, codificación, actores y temas, hallazgos, ideología, silencios, examen crítico, redacción, hipótesis y cribado. Puede editar cada uno, por idioma, y recuperar el original. Los cambios se guardan en su espacio de trabajo, afectan a las tareas pendientes y se nombran en el informe.
+El analista trabaja con once textos: papel, contexto, codificación, actores y temas, hallazgos, ideología, silencios, examen crítico, redacción, hipótesis y cribado. Puede editar cada uno, por idioma, y recuperar el original. Los cambios se guardan en su espacio de trabajo y afectan a las tareas pendientes. El informe reproduce en un anexo las instrucciones modificadas que siguió el análisis.
 
 La forma de las respuestas, las listas cerradas de códigos y los controles automáticos no se pueden editar desde el programa. Una instrucción modificada puede pedir más de lo que los controles admiten, así que pruebe el cambio con un texto corto. Los originales están en `src/discourselens/locales/<idioma>/instructions/`.
 
@@ -228,7 +274,7 @@ Sin listas de formas no se localizan la modalidad, la presuposición, la evidenc
 
 ## Cómo describir el método en un artículo
 
-Diga qué se hizo, quién lo hizo y con qué. Saque los datos del informe y de sus notas. Un modelo que puede adaptar:
+Diga qué se hizo, quién lo hizo y con qué. Saque los datos del apartado «Método y alcance» del informe y de sus notas. Un modelo que puede adaptar:
 
 > Analizamos [corpus: documentos, fechas, extensión] con DiscourseLens [versión o revisión del código], desde un enfoque sociocognitivo (van Dijk) con reconstrucción de argumentos prácticos y topoi. [Cómo se eligieron los textos: la frase que da «Elegir textos para leer».] El texto se dividió en [n] segmentos, de los que se codificaron [n] ([porcentaje]). La codificación y la síntesis las realizó [modelo o asistente, versión exacta, fechas] con las instrucciones del programa [sin cambios / modificadas así]. El programa verificó que cada cita figura en la fuente. [Los autores] revisamos [n] proposiciones: [n] aceptadas, [n] corregidas y [n] rechazadas. [Una segunda codificación automática de n segmentos coincidió en el x % de las proposiciones; indica estabilidad, no validez.] [Una persona codificó sin ver la anterior una muestra de n segmentos; el acuerdo fue α = x.] La hipótesis [se ocultó hasta terminar el análisis / no se ocultó]. Las frecuencias y palabras clave se calcularon con [medida, referencia, umbrales].
 

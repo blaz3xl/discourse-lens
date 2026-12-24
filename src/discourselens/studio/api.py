@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from ..cda import sources
 from ..cda.engine import SECTIONS, SYNTHESIS, StudyConfig
-from ..cda.report import FORMATS, build, html_blocks, html_inline, render
+from ..cda.report import FORMATS, build, html_blocks, html_inline, readers, render
 from ..cda.screening import CANDIDATES, CONTEXTUAL, ITEMS, STUDY, VERSION
 from ..errors import ProjectError
 from ..linguistics.annotate import installed_languages
@@ -215,7 +215,7 @@ def register_studio(api: APIRouter, project_root: Callable[[], Path], runs: Stud
                 section = engine.stage(study_id, f"essay:{key}")
                 if section:
                     paragraphs = [p for p in re.split(r"\n\s*\n", section["text"]) if p.strip()]
-                    essay.append({"key": key, "problems": section["problems"], "html": "".join(
+                    essay.append({"key": key, "problems": section["problems"], "manipulation": section.get("manipulation"), "html": "".join(
                         f"<h3>{html_inline(p.lstrip('# '), places)}</h3>" if p.startswith("#") else f"<p>{html_inline(p, places)}</p>"
                         for p in paragraphs)})
             done = engine.stage(study_id, "challenge")
@@ -225,7 +225,7 @@ def register_studio(api: APIRouter, project_root: Callable[[], Path], runs: Stud
                 "ideology": engine.stage(study_id, "ideology"), "silences": engine.stage(study_id, "silences"),
                 "challenge": done, "approved": engine.approved(study_id) if done else [],
                 "hypothesis": engine.stage(study_id, "hypothesis"), "tables": engine.tables(study_id) if propositions else None,
-                "consistency": engine.consistency(study_id),
+                "consistency": engine.consistency(study_id), "readers": readers(engine, study_id, request_language(request)),
             }
 
     @api.get("/studio/studies/{study_id}/report")
@@ -245,7 +245,7 @@ def register_studio(api: APIRouter, project_root: Callable[[], Path], runs: Stud
     @api.patch("/studio/studies/{study_id}/propositions/{proposition_id}")
     def review(request: Request, study_id: str, proposition_id: str, body: PropositionReview) -> dict[str, Any]:
         with opened(request) as w:
-            return w.engine.update_proposition(study_id, proposition_id, changes=body.changes, review=body.review, note=body.note)
+            return w.engine.update_proposition(study_id, proposition_id, by="page", changes=body.changes, review=body.review, note=body.note)
 
     # Screens -------------------------------------------------------------- #
 

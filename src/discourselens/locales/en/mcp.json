@@ -63,7 +63,7 @@
   ],
   "submit_analysis_task": [
    "Submit a task",
-   "Submits the answer to a task as a JSON object with the requested shape. The program verifies quotations and quality: if it returns problems, fix them and submit the same task again."
+   "Submits the answer to a task as a JSON object with the requested shape. model: your name and version, if you know them; the report will say that you declared them. The program verifies quotations and quality: if it returns problems, fix them and submit the same task again."
   ],
   "analysis_report": [
    "Read the report",
@@ -71,7 +71,7 @@
   ],
   "review_proposition": [
    "Review a proposition",
-   "Saves the person's decision on a proposition. decision: accepted, edited or rejected. changes: corrected fields when edited. Use it only when the person asks for it."
+   "Saves the person's decision on a proposition. decision: accepted, edited or rejected. changes: corrected fields when edited. Use it only when the person asks for it: the report counts it apart, as recorded by you."
   ],
   "screen_text": [
    "Screen a text",
@@ -120,7 +120,7 @@
   "study_created": "Study {id} created: {segments} segments to read ({coverage}% of the text) and {tasks} tasks in total. Ask for the first one with next_analysis_task.",
   "task": "Task {task} · {title} · {done} of {total}",
   "same_instructions": "Same instructions as in the previous task of this type. Ask for instructions=true if you need them.",
-  "submit_hint": "Submit with submit_analysis_task(study=\"{study}\", task=\"{task}\", result={{…}}).",
+  "submit_hint": "Submit with submit_analysis_task(study=\"{study}\", task=\"{task}\", model=\"…\", result={{…}}).",
   "finished": "The study is finished. Read it with analysis_report.",
   "accepted": "Accepted. {done} of {total} done.",
   "accepted_with": "Accepted with defects that will be stated in the report:",

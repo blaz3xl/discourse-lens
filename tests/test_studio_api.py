@@ -78,12 +78,14 @@ def test_a_study_runs_in_the_background_and_exports(client):
     assert len(results["essay"]) == 5
     assert 'data-id="P' in results["essay"][0]["html"]
     assert results["tables"]["coding"]["actors"]
+    assert "sin memoria de las demás" in client.get(f"/api/studio/studies/{study}/results?lang=es").json()["readers"][0]
     for fmt in ("md", "html", "docx", "pdf"):
         response = client.get(f"/api/studio/studies/{study}/report.{fmt}")
         assert response.status_code == 200
         assert "attachment" in response.headers["content-disposition"]
     pid = results["propositions"][0]["id"]
-    assert client.patch(f"/api/studio/studies/{study}/propositions/{pid}", json={"review": "accepted"}).json()["review"] == "accepted"
+    reviewed = client.patch(f"/api/studio/studies/{study}/propositions/{pid}", json={"review": "accepted"}).json()
+    assert (reviewed["review"], reviewed["review_by"]) == ("accepted", "page")
     assert client.post(f"/api/studio/studies/{study}/reopen/ideology").json()["progress"]["next"] == ["ideology"]
     assert client.delete(f"/api/studio/studies/{study}").status_code == 204
     assert client.get(f"/api/studio/studies/{study}").status_code == 404

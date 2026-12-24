@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ..cda.engine import StudyEngine
-from ..cda.runner import MAX_PARALLEL, StudyRunner, provider_completion
+from ..cda.runner import MAX_PARALLEL, ProviderCompletion, StudyRunner
 from ..cda.screening import Screenings
 from ..errors import ProjectError
 
@@ -19,7 +19,7 @@ _LOG = logging.getLogger(__name__)
 class StudyRuns:
     """At most one runner per study. A restart leaves studies paused, never lost."""
 
-    def __init__(self, completion=provider_completion) -> None:
+    def __init__(self, completion=ProviderCompletion) -> None:
         self._completion = completion
         self._stops: dict[tuple[str, str], threading.Event] = {}
         self._lock = threading.Lock()
