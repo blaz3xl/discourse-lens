@@ -49,7 +49,7 @@ Además, cada hallazgo anota lo que da por sabido y si es sabido de todos, solo 
 
 El programa comprueba que las tres estén, que el pasaje exista y que el grupo tenga nombre. No puede comprobar que la explicación sea buena. El examen crítico, el ensayo y el informe reciben los tres pasos.
 
-En `tests/examples/` hay dos textos inventados y leídos a mano de principio a fin: un editorial que sostiene una dominación y una hoja de protesta que la resiste. Los dos separan a Nosotros de Ellos de la misma manera. Lo que los distingue es quién tiene poder sobre quién.
+En `tests/examples/` hay dos textos inventados: un editorial que sostiene una dominación y una hoja de protesta que la resiste. Los textos y sus análisis completos se hicieron con Claude. Sirven de ejemplo y de prueba del programa, no de validación. Los dos separan a Nosotros de Ellos de la misma manera. Lo que los distingue es quién tiene poder sobre quién.
 
 ### Manipular es un juicio
 

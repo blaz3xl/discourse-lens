@@ -49,7 +49,7 @@ Each finding also notes what it takes as known, and whether it is known to all, 
 
 The program checks that all three are there, that the passage exists and that the group has a name. It cannot check that the explanation is good. The critical examination, the essay and the report receive the three steps.
 
-`tests/examples/` has two invented texts read by hand from beginning to end: an editorial that supports domination and a protest leaflet that resists it. Both separate Us from Them in the same way. What tells them apart is who has power over whom.
+`tests/examples/` has two invented texts: an editorial that supports domination and a protest leaflet that resists it. The texts and their complete analyses were made with Claude. They serve as an example and as a test of the program, not as validation. Both separate Us from Them in the same way. What tells them apart is who has power over whom.
 
 ### Manipulation is a judgement
 

@@ -1,4 +1,4 @@
-"""Two short invented texts read by hand, from the context to the essay: what an explanation is, and what the report makes of it."""
+"""Two short invented texts and their analyses, made with Claude, from the context to the essay: what an explanation is, and what the report makes of it."""
 
 from __future__ import annotations
 
